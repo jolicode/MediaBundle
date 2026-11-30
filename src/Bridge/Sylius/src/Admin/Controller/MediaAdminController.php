@@ -66,7 +66,7 @@ class MediaAdminController extends AbstractController
     public function createDirectory(Request $request): Response
     {
         $csrfToken = $request->request->getString('_csrf_token');
-        $parentPath = urldecode(Resolver::normalizePath($request->request->getString('parentPath')));
+        $parentPath = Resolver::normalizePath(urldecode($request->request->getString('parentPath')));
         $name = trim($request->request->getString('name'));
         $searchValue = $request->request->getString('_search', '');
 

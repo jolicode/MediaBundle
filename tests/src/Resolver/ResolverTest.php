@@ -13,6 +13,7 @@ use JoliCode\MediaBundle\Resolver\Resolver;
 use JoliCode\MediaBundle\Tests\BaseTestCase;
 use JoliCode\MediaBundle\Transformer\TransformerChain;
 use JoliCode\MediaBundle\Variation\Variation;
+use League\Flysystem\PathTraversalDetected;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class ResolverTest extends BaseTestCase
@@ -95,6 +96,29 @@ class ResolverTest extends BaseTestCase
         yield ['/./foo././//./.bar', 'foo./.bar'];
         yield ['./././foo/bar', 'foo/bar'];
         yield ['', ''];
+        yield ['foo/..', ''];
+        yield ['foo/../', ''];
+        yield ['foo/bar/../baz', 'foo/baz'];
+        yield ['foo/../.trash', '.trash'];
+        yield ['foo\bar', 'foo/bar'];
+        yield ['foo\..', ''];
+        yield ['foo..bar/..baz', 'foo..bar/..baz'];
+    }
+
+    #[DataProvider('providePathsGoingAboveTheRoot')]
+    public function testPathNormalizationRefusesToGoAboveTheRoot(string $input): void
+    {
+        $this->expectException(PathTraversalDetected::class);
+        Resolver::normalizePath($input);
+    }
+
+    public static function providePathsGoingAboveTheRoot(): \Generator
+    {
+        yield ['..'];
+        yield ['../foo'];
+        yield ['/../foo'];
+        yield ['foo/../..'];
+        yield ['foo\..\..'];
     }
 
     public function testResolveMedia(): void

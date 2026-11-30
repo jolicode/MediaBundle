@@ -12,7 +12,9 @@ use JoliCode\MediaBundle\Model\Format;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Storage\OriginalStorage;
 use JoliCode\MediaBundle\Tests\BaseTestCase;
+use League\Flysystem\PathTraversalDetected;
 use League\Flysystem\UnableToGenerateTemporaryUrl;
+use League\Flysystem\UnableToMoveFile;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class OriginalStorageTest extends BaseTestCase
@@ -313,6 +315,67 @@ class OriginalStorageTest extends BaseTestCase
         $media = $this->originalStorage->resolve($path);
         $this->assertInstanceOf(Media::class, $media);
         $this->assertSame($path, $media->getPath());
+    }
+
+    #[DataProvider('providePathsResolvingToTheRoot')]
+    public function testDeleteDirectoryForbidsAPathResolvingToTheRoot(string $path): void
+    {
+        $this->originalFilesystem->write('sub/test.png', BaseTestCase::getFixtureBinaryContent(BaseTestCase::PNG_FIXTURE_PATH));
+        $this->originalFilesystem->write('test.png', BaseTestCase::getFixtureBinaryContent(BaseTestCase::PNG_FIXTURE_PATH));
+
+        try {
+            $this->originalStorage->deleteDirectory($path);
+            $this->fail('The root directory must not be deleted.');
+        } catch (ForbiddenPathException) {
+        }
+
+        $this->assertTrue($this->originalFilesystem->fileExists('test.png'));
+        $this->assertTrue($this->originalFilesystem->fileExists('sub/test.png'));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function providePathsResolvingToTheRoot(): iterable
+    {
+        yield 'a parent segment' => ['sub/..'];
+        yield 'a parent segment with a trailing slash' => ['sub/../'];
+        yield 'nested parent segments' => ['sub/folder/../..'];
+        yield 'a backslash separator' => ['sub\..'];
+    }
+
+    public function testDeleteDirectoryForbidsAPathResolvingToTheTrash(): void
+    {
+        $this->originalFilesystem->createDirectory('sub');
+        $this->originalFilesystem->write('.trash/test.png', BaseTestCase::getFixtureBinaryContent(BaseTestCase::PNG_FIXTURE_PATH));
+
+        try {
+            $this->originalStorage->deleteDirectory('sub/../.trash');
+            $this->fail('The trash directory must not be deleted.');
+        } catch (ForbiddenPathException) {
+        }
+
+        $this->assertTrue($this->originalFilesystem->fileExists('.trash/test.png'));
+    }
+
+    public function testDeleteDirectoryRefusesAPathGoingAboveTheRoot(): void
+    {
+        $this->expectException(PathTraversalDetected::class);
+        $this->originalStorage->deleteDirectory('sub/../..');
+    }
+
+    public function testMoveFolderRefusesToMoveAPathResolvingToTheRoot(): void
+    {
+        $this->originalFilesystem->write('sub/test.png', BaseTestCase::getFixtureBinaryContent(BaseTestCase::PNG_FIXTURE_PATH));
+
+        try {
+            $this->originalStorage->moveFolder('sub/..', 'elsewhere');
+            $this->fail('The root directory must not be moved.');
+        } catch (UnableToMoveFile) {
+        }
+
+        $this->assertTrue($this->originalFilesystem->fileExists('sub/test.png'));
+        $this->assertFalse($this->originalFilesystem->directoryExists('elsewhere'));
     }
 
     public function testDeleteDirectoryForbidsTrashPathWithTrailingSlash(): void

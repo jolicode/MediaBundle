@@ -316,7 +316,7 @@ class ImgTest extends BaseTestCase
                 'path' => self::BROKEN_FILENAME,
                 'variation' => 'variation-standard',
             ],
-            '<img src="/media/cache/variation-standard/some%5C%20filename.jpg" loading="lazy" decoding="async" width="145" height="109">',
+            '<img src="/media/cache/variation-standard/some/%20filename.jpg" loading="lazy" decoding="async" width="145" height="109">',
         ];
         yield 'existing-media-variation-cannot-be-read-srcset' => [
             Img::class,
@@ -324,7 +324,7 @@ class ImgTest extends BaseTestCase
                 'path' => self::BROKEN_FILENAME,
                 'variation' => ['variation-standard'],
             ],
-            '<img src="/media/cache/variation-standard/some%5C%20filename.jpg" loading="lazy" decoding="async" width="145" height="109">',
+            '<img src="/media/cache/variation-standard/some/%20filename.jpg" loading="lazy" decoding="async" width="145" height="109">',
         ];
         yield 'existing-media-variation-cannot-be-read-srcset-multiple' => [
             Img::class,
@@ -334,7 +334,7 @@ class ImgTest extends BaseTestCase
             ],
             // the srcset variations are not eagerly generated anymore, as the
             // library does not enable must_store_when_generating_url
-            '<img src="/media/cache/variation-standard/some%5C%20filename.jpg" loading="lazy" decoding="async" srcset="/media/cache/variation-standard/some%5C%20filename.jpg 145w, /media/cache/variation-large/some%5C%20filename.jpg 800w, /media/cache/variation-extra-large/some%5C%20filename.jpg 1800w" sizes="145px" width="145" height="109">',
+            '<img src="/media/cache/variation-standard/some/%20filename.jpg" loading="lazy" decoding="async" srcset="/media/cache/variation-standard/some/%20filename.jpg 145w, /media/cache/variation-large/some/%20filename.jpg 800w, /media/cache/variation-extra-large/some/%20filename.jpg 1800w" sizes="145px" width="145" height="109">',
         ];
         yield 'non-existing-media-variation' => [
             Img::class,
@@ -373,7 +373,7 @@ class ImgTest extends BaseTestCase
                 [
                     'media' => $nonResolvedMedia,
                 ],
-                '<img src="/media/original/some%5C%20filename%5C%20that%5C%20does%5C%20not%5C%20exist.jpg" loading="lazy" decoding="async">',
+                '<img src="/media/original/some/%20filename/%20that/%20does/%20not/%20exist.jpg" loading="lazy" decoding="async">',
             ],
             'non-resolved-media-variation' => [
                 [

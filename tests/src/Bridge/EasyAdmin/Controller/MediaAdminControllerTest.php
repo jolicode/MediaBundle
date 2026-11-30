@@ -90,6 +90,24 @@ class MediaAdminControllerTest extends WebTestCase
         $this->assertSame('default.pdf', $page->getMediaDefault()->getPath());
     }
 
+    public function testDeleteDirectoryRefusesAPathResolvingToTheRoot(): void
+    {
+        $crawler = $this->client->request(Request::METHOD_GET, '/admin/media/explore/not_used');
+        $this->assertResponseIsSuccessful();
+        $form = $crawler->filter('#delete-directory-form')->form();
+
+        $phpValues = $form->getPhpValues();
+        $formName = array_key_first($phpValues);
+        $phpValues[$formName]['path'] = 'not_used/..';
+        $this->client->request($form->getMethod(), $form->getUri(), $phpValues);
+
+        $this->assertResponseRedirects('/admin/media/explore');
+        $this->client->followRedirect();
+        $this->assertSelectorExists('.alert-danger');
+        $this->assertTrue($this->getOriginalStorage()->has('default.pdf'));
+        $this->assertTrue($this->getOriginalStorage()->has('not_used/default.pdf'));
+    }
+
     public function testUploadAtRoot(): void
     {
         // test upload at the root of the media library
