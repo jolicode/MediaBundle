@@ -10,6 +10,8 @@ use JoliCode\MediaBundle\Model\MediaVariation;
 use JoliCode\MediaBundle\Model\NullMedia;
 use JoliCode\MediaBundle\Processor\ProcessorContainer;
 use JoliCode\MediaBundle\Variation\Variation;
+use League\Flysystem\PathTraversalDetected;
+use League\Flysystem\WhitespacePathNormalizer;
 
 readonly class Resolver
 {
@@ -108,13 +110,13 @@ readonly class Resolver
         return $this->processorContainer->canProcessInputFormat(pathinfo($path, \PATHINFO_EXTENSION));
     }
 
+    /**
+     * @throws PathTraversalDetected when the path goes above the root
+     */
     public static function normalizePath(string $path): string
     {
-        return (string) preg_replace(
-            ['/\/\/+/u', '/^(\.\/)+/u', '/\/(\.\/)+/u'],
-            ['/', '', '/'],
-            trim($path, '/'),
-        );
+        // the same normalization as Flysystem, so that the guards check the path it acts on
+        return (new WhitespacePathNormalizer())->normalizePath($path);
     }
 
     public function resolveMedia(Media|string $path, ?string $libraryName = null): Media

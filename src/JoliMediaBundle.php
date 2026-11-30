@@ -21,6 +21,7 @@ use JoliCode\MediaBundle\PreProcessor\HeifPreProcessor;
 use JoliCode\MediaBundle\Processor\Imagine;
 use JoliCode\MediaBundle\Resolver\Resolver;
 use JoliCode\MediaBundle\Transformer\Resize\Mode;
+use League\Flysystem\PathTraversalDetected;
 use Symfony\Component\Config\Definition\Builder\FloatNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\NodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
@@ -323,7 +324,14 @@ class JoliMediaBundle extends AbstractBundle
                     ->info('Path to the trash directory where deleted files are moved. This path is relative to the original storage root and is hidden when listing files using the bridges.')
                     ->beforeNormalization()
                         ->ifString()
-                        ->then(static fn (string $value): string => Resolver::normalizePath($value))
+                        ->then(static function (string $value): string {
+                            try {
+                                return Resolver::normalizePath($value);
+                            } catch (PathTraversalDetected) {
+                                // kept as is, so that the validation below rejects it
+                                return $value;
+                            }
+                        })
                     ->end()
                     ->validate()
                         // a "." segment resolves to the storage root and a ".." one escapes
