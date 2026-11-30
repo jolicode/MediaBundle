@@ -5,11 +5,10 @@ namespace JoliCode\MediaBundle\Routing;
 use JoliCode\MediaBundle\Controller\MediaController;
 use JoliCode\MediaBundle\Library\LibraryContainer;
 use JoliCode\MediaBundle\Storage\Strategy\IdentityStorageStrategy;
-use Symfony\Bundle\FrameworkBundle\Routing\RouteLoaderInterface;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 
-readonly class RouteLoader implements RouteLoaderInterface
+readonly class RouteLoader
 {
     public function __construct(
         private LibraryContainer $libraries,
