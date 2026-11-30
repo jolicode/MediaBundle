@@ -8,6 +8,7 @@
 - fix - The assets of the Sonata Admin bridge are now found when the application runs in a subfolder: their URLs lacked its base path
 - fix - Moving or deleting a media or a folder of a library other than the default one no longer updates, nullifies or protects the Doctrine `media` columns referencing the file at the same path in the default library
 - fix - A post-processor can be disabled in the global `joli_media.post_processors` configuration, with `enabled: false` or `jpegoptim: false` as a shortcut, and a library or a variation can enable it again. The `joli:media:debug:processors` command reports it as disabled, and no longer fails when its binary is missing
+- fix - Remove the Symfony 8.2 deprecations triggered by the route loader, which implemented `RouteLoaderInterface`, and by the original storage, which received the event dispatcher through its deprecated class alias
 - security - The flash messages of the EasyAdmin and SonataAdmin bridges are now escaped: both admins render them as raw HTML, so a crafted path or file name could run a script in the browser of an administrator
 - security - A path containing a `..` segment, such as `folder/..`, could get past the checks of the admin bridges and of the storage (the library root, the trash directory, the voter) and delete or move the whole library. `Resolver::normalizePath()` now normalizes the paths like Flysystem does: it resolves the `.` and `..` segments, turns backslashes into slashes, and throws a `PathTraversalDetected` exception for a path going above the root
 

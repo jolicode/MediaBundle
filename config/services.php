@@ -69,7 +69,6 @@ use JoliCode\MediaBundle\Variation\Voter\MimeTypeVoter;
 use JoliCode\MediaBundle\Variation\Voter\OneOfVoter;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Adapter\ChainAdapter;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Mime\FileBinaryMimeTypeGuesser;
 use Symfony\Component\Mime\MimeTypesInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -396,7 +395,7 @@ return static function (ContainerConfigurator $container): void {
         ->arg('$enableServeUsingPhp', param('joli_media.storage.enable_serve_using_php'))
         ->arg('$trashPath', param('joli_media.storage.trash_path'))
         ->arg('$mimeTypeGuesser', service('joli_media.mime_type_guesser'))
-        ->arg('$dispatcher', service(EventDispatcherInterface::class))
+        ->arg('$dispatcher', service('event_dispatcher'))
         ->arg('$mediaPropertyAccessor', abstract_arg('joli_media.media_property_accessor.abstract'))
 
         ->set('.joli_media.storage.cache.abstract', CacheStorage::class)

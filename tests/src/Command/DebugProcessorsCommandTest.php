@@ -93,6 +93,7 @@ class DebugProcessorsCommandTest extends TestCase
     {
         $processorContainer = new ProcessorContainer();
         $processorContainer->add('imagine', new Imagine(new ImagickImagine()));
+
         $postProcessorContainer = new PostProcessorContainer();
         $postProcessorContainer->add('jpegoptim', new Jpegoptim('/nonexistent/jpegoptim', ['enabled' => false]));
 
