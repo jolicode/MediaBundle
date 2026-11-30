@@ -289,6 +289,19 @@ class MediaAdminControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
+    public function testFlashMessagesEscapeThePathFromTheRequest(): void
+    {
+        $payload = '<img src=x onerror=alert(1)>';
+        $this->client->request(Request::METHOD_GET, '/admin/media/explore/.trash/' . rawurlencode($payload));
+        $this->assertResponseRedirects();
+
+        $crawler = $this->client->followRedirect();
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('.alert-danger', \sprintf('Failed to list the directory ".trash/%s"', $payload));
+        $this->assertCount(0, $crawler->filter('#flash-messages img'));
+        $this->assertStringNotContainsString($payload, (string) $this->client->getResponse()->getContent());
+    }
+
     public function testExploringAMissingDirectoryShowsAnEmptyFolder(): void
     {
         $crawler = $this->client->request(Request::METHOD_GET, '/admin/media/explore/does-not-exist');

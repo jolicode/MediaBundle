@@ -2,6 +2,8 @@
 
 namespace JoliCode\MediaBundle\Bridge\EasyAdmin\Form\Type;
 
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Context\AdminContextInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\CrudDto;
 use EasyCorp\Bundle\EasyAdminBundle\Provider\AdminContextProvider;
 use JoliCode\MediaBundle\Bridge\EasyAdmin\Asset\AssetRegistrar;
 use JoliCode\MediaBundle\Bridge\Form\DataTransformer\MediaTransformer;
@@ -39,13 +41,13 @@ class MediaChoiceType extends AbstractMediaChoiceType
         // of the page when rendering it, which happens after the form is built
         $adminContext = $this->adminContextProvider?->getContext();
 
-        if (null === $adminContext) {
+        if (!$adminContext instanceof AdminContextInterface) {
             return;
         }
 
         $crud = $adminContext->getCrud();
 
-        if (null !== $crud && !\in_array(self::FORM_THEME, $crud->getFormThemes(), true)) {
+        if ($crud instanceof CrudDto && !\in_array(self::FORM_THEME, $crud->getFormThemes(), true)) {
             $crud->addFormTheme(self::FORM_THEME);
         }
 
