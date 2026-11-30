@@ -23,10 +23,7 @@ final class MediaTextEditorField
 {
     public const OPTION_VARIATION = 'jolimediaVariation';
 
-    /**
-     * @param TranslatableInterface|string|false|null $label
-     */
-    public static function new(string $propertyName, $label = null, ?string $variation = null): TextEditorField
+    public static function new(string $propertyName, TranslatableInterface|string|bool|null $label = null, ?string $variation = null): TextEditorField
     {
         return TextEditorField::new($propertyName, $label)
             ->setCustomOption(self::OPTION_VARIATION, $variation)

@@ -17,11 +17,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
     name: 'joli_media_sylius_admin_media',
     provider: 'joli_media_sylius_admin.grid_provider.media',
 )]
-final class MediaGrid
+final readonly class MediaGrid
 {
     public function __construct(
-        private readonly Config $config,
-        private readonly TranslatorInterface $translator,
+        private Config $config,
+        private TranslatorInterface $translator,
     ) {
     }
 
