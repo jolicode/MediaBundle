@@ -680,6 +680,12 @@ class MediaAdminController extends AbstractController
         ], Response::HTTP_BAD_REQUEST);
     }
 
+    protected function addFlash(string $type, mixed $message): void
+    {
+        // EasyAdmin renders the flash messages with the "raw" filter
+        parent::addFlash($type, \is_string($message) ? htmlspecialchars($message) : $message);
+    }
+
     protected function denyAccessUnlessGranted(mixed $attribute, mixed $subject = null, string $message = 'Access Denied.'): void
     {
         if (!$this->authorizationChecker instanceof AuthorizationCheckerInterface) {
