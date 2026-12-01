@@ -508,6 +508,7 @@ return static function (ContainerConfigurator $container): void {
         ->args([
             '$resolver' => service('joli_media.resolver'),
             '$srcsetBuilder' => service('joli_media.srcset_builder'),
+            '$dimensionPredictor' => service('joli_media.dimension_predictor'),
             '$logger' => service('logger')->ignoreOnInvalid(),
         ])
         ->tag('twig.extension')

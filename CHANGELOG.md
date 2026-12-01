@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feature - Add the `joli_media_pixel_dimensions` Twig filter, returning the `width` and `height` in pixels of a media or of one of its variations, or `false` when the media cannot be found or its dimensions cannot be read. The dimensions of a variation which has not been generated yet are predicted, without generating it - see the [URL generation documentation](doc/misc-features/url-generation.rst#twig-extension)
 - fix - The `joli_media`, `joli_media_url` and `joli_media_absolute_url` Twig filters now return `null` and log a warning when the media cannot be found, instead of throwing a `MediaNotFoundException` that a template cannot catch
 
 ## [0.12.0] - 2026-11-30

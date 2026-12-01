@@ -8,6 +8,7 @@ use JoliCode\MediaBundle\Model\MediaVariation;
 use JoliCode\MediaBundle\Model\Srcset;
 use JoliCode\MediaBundle\Resolver\Resolver;
 use JoliCode\MediaBundle\Srcset\SrcsetBuilder;
+use JoliCode\MediaBundle\Transformation\DimensionPredictor;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Extension\AbstractExtension;
@@ -18,6 +19,7 @@ class JoliMediaExtension extends AbstractExtension
     public function __construct(
         private readonly Resolver $resolver,
         private readonly SrcsetBuilder $srcsetBuilder,
+        private readonly DimensionPredictor $dimensionPredictor,
         private readonly ?LoggerInterface $logger = null,
     ) {
     }
@@ -27,9 +29,10 @@ class JoliMediaExtension extends AbstractExtension
     {
         return [
             new TwigFilter('joli_media', $this->getMediaVariation(...)),
-            new TwigFilter('joli_media_url', $this->getUrl(...)),
             new TwigFilter('joli_media_absolute_url', $this->getAbsoluteUrl(...)),
+            new TwigFilter('joli_media_pixel_dimensions', $this->getPixelDimensions(...)),
             new TwigFilter('joli_media_srcset', $this->getSrcset(...)),
+            new TwigFilter('joli_media_url', $this->getUrl(...)),
         ];
     }
 
@@ -112,5 +115,22 @@ class JoliMediaExtension extends AbstractExtension
 
             return null;
         }
+    }
+
+    /**
+     * @return false|array{height: int, width: int}
+     */
+    private function getPixelDimensions(
+        string|Media|MediaVariation $path,
+        ?string $variationName = null,
+        ?string $libraryName = null,
+    ): array|false {
+        $media = $this->getMediaVariation($path, $variationName, $libraryName);
+
+        if ($media instanceof MediaVariation && !$media->isStored()) {
+            return $this->dimensionPredictor->predict($media) ?? false;
+        }
+
+        return $media?->getPixelDimensions() ?? false;
     }
 }

@@ -111,7 +111,7 @@ Pre-signed URLs are mostly useful on private buckets. The bundle writes the medi
 Twig extension
 --------------
 
-The bundle provides Twig filters to get a media or a media variation, and to generate its URL:
+The bundle provides Twig filters to get a media or a media variation, to generate its URL, and to read its pixel dimensions:
 
 - ``joli_media()`` to get the ``Media`` or ``MediaVariation`` object of a path, a media or a media variation. When the variation cannot be resolved for this media, the original media is returned, and ``null`` when the media cannot be found. Available parameters are:
 
@@ -129,6 +129,11 @@ The bundle provides Twig filters to get a media or a media variation, and to gen
 - ``joli_media_srcset()`` to generate the value of a ``srcset`` attribute out of several variations of a media - see the `srcset generation documentation <srcset.rst#in-twig>`_. Available parameters are:
 
   - the list of variation names, or a map of descriptors to variation names
+  - the library name
+
+- ``joli_media_pixel_dimensions()`` to get the pixel dimensions of a media or one of its variations, as a ``{ width, height }`` array, or ``false`` when the media cannot be found or its dimensions cannot be read. The dimensions of a variation which has not been generated yet are predicted from its transformers, without generating it. Available parameters are:
+
+  - the variation name
   - the library name
 
 Example
@@ -174,3 +179,8 @@ Imagine the following configuration:
     {% set variation = 'example-image.png'|joli_media('variation_name') %}
     {{ variation.format }}
     {# output: webp #}
+
+    {# get the pixel dimensions of the 'example-image.png' media from the default library, in the variation 'variation_name' #}
+    {% set dimensions = 'example-image.png'|joli_media_pixel_dimensions('variation_name') %}
+    {% if dimensions %}{{ dimensions.width }}x{{ dimensions.height }}{% endif %}
+    {# output: 800x600 #}

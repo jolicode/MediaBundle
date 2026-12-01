@@ -124,6 +124,21 @@ class JoliMediaExtensionTest extends BaseTestCase
         );
     }
 
+    public function testThePixelDimensionsFilterReturnsTheDimensionsOfTheOriginalMedia(): void
+    {
+        self::assertSame('2560x1920', $this->renderPixelDimensionsFilter(self::FILTER_MEDIA, "null, 'default'"));
+    }
+
+    public function testThePixelDimensionsFilterReturnsTheDimensionsOfAVariation(): void
+    {
+        self::assertSame('145x109', $this->renderPixelDimensionsFilter(self::FILTER_MEDIA, "'variation-standard', 'default'"));
+    }
+
+    public function testThePixelDimensionsFilterReturnsFalseForAMissingMedia(): void
+    {
+        self::assertSame('false', $this->renderPixelDimensionsFilter('missing.jpg', "'variation-standard', 'default'"));
+    }
+
     public function testTheMediaAndUrlFiltersReturnNullForAMissingMedia(): void
     {
         /** @var Environment $twig */
@@ -157,6 +172,17 @@ class JoliMediaExtensionTest extends BaseTestCase
 
         return $twig
             ->createTemplate(\sprintf("{{ path|joli_media_url('%s', '%s') }}", $variation, $library))
+            ->render(['path' => $path])
+        ;
+    }
+
+    private function renderPixelDimensionsFilter(string $path, string $arguments): string
+    {
+        /** @var Environment $twig */
+        $twig = static::getContainer()->get('twig');
+
+        return $twig
+            ->createTemplate(\sprintf("{%% set dimensions = path|joli_media_pixel_dimensions(%s) %%}{{ dimensions is same as(false) ? 'false' : dimensions.width ~ 'x' ~ dimensions.height }}", $arguments))
             ->render(['path' => $path])
         ;
     }
