@@ -111,7 +111,12 @@ Pre-signed URLs are mostly useful on private buckets. The bundle writes the medi
 Twig extension
 --------------
 
-The bundle provides Twig filters to generate the URL of a media or a media variation:
+The bundle provides Twig filters to get a media or a media variation, and to generate its URL:
+
+- ``joli_media()`` to get the ``Media`` or ``MediaVariation`` object of a path, a media or a media variation. When the variation cannot be resolved for this media, the original media is returned, and ``null`` when the media cannot be found. Available parameters are:
+
+  - the variation name
+  - the library name
 
 - ``joli_media_url()`` to generate the URL of a media or one of its variations. Available parameters are:
 
@@ -164,3 +169,8 @@ Imagine the following configuration:
     {# get the absolute URL of the 'example-image.png' media from the default library, in the variation 'variation_name' #}
     {{ 'example-image.png'|joli_media_absolute_url('variation_name') }}
     {# output: https://example.com/path/to/cache/variation-name/example-image.png #}
+
+    {# get the 'variation_name' variation of the 'example-image.png' media from the default library, and read its properties #}
+    {% set variation = 'example-image.png'|joli_media('variation_name') %}
+    {{ variation.format }}
+    {# output: webp #}

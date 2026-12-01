@@ -2,11 +2,13 @@
 
 namespace JoliCode\MediaBundle\Twig;
 
+use JoliCode\MediaBundle\Exception\MediaNotFoundException;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Model\MediaVariation;
 use JoliCode\MediaBundle\Model\Srcset;
 use JoliCode\MediaBundle\Resolver\Resolver;
 use JoliCode\MediaBundle\Srcset\SrcsetBuilder;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
@@ -16,6 +18,7 @@ class JoliMediaExtension extends AbstractExtension
     public function __construct(
         private readonly Resolver $resolver,
         private readonly SrcsetBuilder $srcsetBuilder,
+        private readonly ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -98,6 +101,16 @@ class JoliMediaExtension extends AbstractExtension
         // either no variation name was passed or the variation could not be
         // resolved (it maybe the variation is not processable for this media),
         // let's try to resolve the original media
-        return $this->resolver->resolve($path, $libraryName);
+        try {
+            return $this->resolver->resolve($path, $libraryName);
+        } catch (MediaNotFoundException $mediaNotFoundException) {
+            $this->logger?->warning('Could not resolve media', [
+                'exception' => $mediaNotFoundException,
+                'media' => $path,
+                'library' => $libraryName,
+            ]);
+
+            return null;
+        }
     }
 }

@@ -124,6 +124,19 @@ class JoliMediaExtensionTest extends BaseTestCase
         );
     }
 
+    public function testTheMediaAndUrlFiltersReturnNullForAMissingMedia(): void
+    {
+        /** @var Environment $twig */
+        $twig = static::getContainer()->get('twig');
+
+        $output = $twig
+            ->createTemplate("{{ path|joli_media is null ? 'null' : 'media' }} {{ path|joli_media_url('variation-standard', 'default') is null ? 'null' : 'url' }} {{ path|joli_media_absolute_url is null ? 'null' : 'url' }}")
+            ->render(['path' => 'missing.jpg'])
+        ;
+
+        self::assertSame('null null null', $output);
+    }
+
     protected static function getKernelClass(): string
     {
         return Kernel::class;
