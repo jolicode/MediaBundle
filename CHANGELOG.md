@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- feature - Add the `joli_media_pixel_dimensions` Twig filter, returning the `width` and `height` in pixels of a media or of one of its variations, or `false` when the media cannot be found or its dimensions cannot be read. The dimensions of a variation which has not been generated yet are predicted, without generating it - see the [URL generation documentation](doc/misc-features/url-generation.rst#twig-extension)
+- fix - The `joli_media`, `joli_media_url` and `joli_media_absolute_url` Twig filters now return `null` and log a warning when the media cannot be found, instead of throwing a `MediaNotFoundException` that a template cannot catch
+
+## [0.12.0] - 2026-11-30
+
 - feature - The EasyAdmin, SonataAdmin and Sylius bridges have a new `accepted_extensions` upload option, listing the extensions a file may have when it is uploaded or renamed. It is empty by default, which accepts any extension. The [storage documentation](doc/storage/storage.rst) explains why a web server may serve a file whose extension does not match its content as another type
 - feature - Add German, Romanian and Russian translations to the EasyAdmin and SonataAdmin bridges
 - fix - Add the missing English translations of the EasyAdmin and SonataAdmin bridges (the "General" tab, and the media deletion confirmation and renaming messages of SonataAdmin), the missing French translation of the EasyAdmin media field error, and the missing French translation of the Sylius directory name
@@ -230,3 +235,4 @@ This is the initial release of the bundle.
 [0.9.0]: https://github.com/jolicode/mediabundle/releases/tag/v0.9.0
 [0.10.0]: https://github.com/jolicode/mediabundle/releases/tag/v0.10.0
 [0.11.0]: https://github.com/jolicode/mediabundle/releases/tag/v0.11.0
+[0.12.0]: https://github.com/jolicode/mediabundle/releases/tag/v0.12.0
