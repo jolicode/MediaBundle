@@ -101,7 +101,7 @@ A ``JoliCode\MediaBundle\Message\GenerateVariations`` message is then dispatched
             routing:
                 JoliCode\MediaBundle\Message\GenerateVariations: async
 
-The ``JoliCode\MediaBundle\Conversion\VariationGenerator`` service is the single entry point that decides, for each variation, whether to generate it right away or to dispatch it: use it in your own code to generate the variations of a media. The ``joli:media:convert`` command uses it too, and generates every variation right away when its ``--sync`` option is set - see the `commands documentation <commands.rst#joli-media-convert>`_.
+The ``JoliCode\MediaBundle\Conversion\VariationGenerator`` service is the single entry point that decides, for each variation, whether to generate it right away or to dispatch it: use it in your own code to generate the variations of a media. The ``joli:media:convert`` command uses it too, and generates every variation right away when its ``--sync`` option is set - see the `commands documentation <commands.rst#jolimediaconvert>`_.
 
 .. warning::
 

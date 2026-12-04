@@ -28,9 +28,9 @@ trait VariationGenerationTestTrait
     private function createVariation(string $name, \Closure $transform, ?bool $mustGenerateAsynchronously = null): Variation
     {
         return new Variation($name, null, new TransformerChain([
-            new readonly class($transform) implements TransformerInterface {
+            new class($transform) implements TransformerInterface {
                 public function __construct(
-                    private \Closure $transform,
+                    private readonly \Closure $transform,
                 ) {
                 }
 
