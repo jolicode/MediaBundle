@@ -17,7 +17,7 @@ class TemporaryUrlS3Test extends S3TestCase
      */
     private $previousConverterInitializer;
 
-    private CacheInterface $cache;
+    private ArrayAdapter $cache;
 
     protected function setUp(): void
     {
