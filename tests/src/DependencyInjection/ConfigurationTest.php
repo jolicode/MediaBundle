@@ -297,6 +297,42 @@ class ConfigurationTest extends TestCase
         $this->assertNull($variations['large']['must_store_when_generating_url']);
     }
 
+    public function testMustStoreWhenCreatingMediaConfiguration(): void
+    {
+        $config = $this->processConfiguration([
+            [
+                'libraries' => [
+                    'default' => [
+                        'original' => ['flysystem' => 'flysystem.original'],
+                        'cache' => ['flysystem' => 'flysystem.cache'],
+                        'variations' => [
+                            'thumbnail' => [
+                                'must_store_when_creating_media' => true,
+                            ],
+                            'large' => [],
+                        ],
+                    ],
+                    'bucket' => [
+                        'original' => ['flysystem' => 'flysystem.original'],
+                        'cache' => [
+                            'flysystem' => 'flysystem.cache',
+                            'must_store_when_creating_media' => true,
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+
+        $this->assertFalse($config['libraries']['default']['cache']['must_store_when_creating_media']);
+        $this->assertTrue($config['libraries']['bucket']['cache']['must_store_when_creating_media']);
+
+        $variations = $config['libraries']['default']['variations'];
+
+        $this->assertTrue($variations['thumbnail']['must_store_when_creating_media']);
+        // when not set, the value is null and falls back to the library-level setting
+        $this->assertNull($variations['large']['must_store_when_creating_media']);
+    }
+
     public function testDefaultTrashPathConfiguration(): void
     {
         // the default value bypasses the normalization, so it must already be normalized

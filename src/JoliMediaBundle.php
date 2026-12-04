@@ -368,6 +368,10 @@ class JoliMediaBundle extends AbstractBundle
                     ->defaultFalse()
                     ->info('If true, variation files will be generated, if missing, when their URL is generated.')
                 ->end()
+                ->booleanNode('must_store_when_creating_media')
+                    ->defaultFalse()
+                    ->info('If true, variation files will be generated and stored as soon as a media is created or moved.')
+                ->end()
                 ->arrayNode('url_generator')
                     ->children()
                         ->scalarNode('path')
@@ -405,6 +409,10 @@ class JoliMediaBundle extends AbstractBundle
                     ->booleanNode('must_store_when_generating_url')
                         ->defaultNull()
                         ->info('If true, this variation file will be generated, if missing, when its URL is generated. Overrides the library-level cache.must_store_when_generating_url setting; when null, falls back to it.')
+                    ->end()
+                    ->booleanNode('must_store_when_creating_media')
+                        ->defaultNull()
+                        ->info('If true, this variation file will be generated and stored as soon as a media is created or moved. Overrides the library-level cache.must_store_when_creating_media setting; when null, falls back to it.')
                     ->end()
                     ->append($this->addPixelRatiosNode())
                     ->arrayNode('transformers')
@@ -1366,6 +1374,7 @@ class JoliMediaBundle extends AbstractBundle
             ->arg('$urlPath', $libraryConfig['cache']['url_generator']['path'])
             ->arg('$mustStoreWhenGeneratingUrl', $libraryConfig['cache']['must_store_when_generating_url'])
             ->arg('$mediaVariationPropertyAccessor', service($mediaVariationPropertyAccessorServiceId))
+            ->arg('$mustStoreWhenCreatingMedia', $libraryConfig['cache']['must_store_when_creating_media'])
         ;
 
         // variations
@@ -1655,6 +1664,7 @@ class JoliMediaBundle extends AbstractBundle
                 '$multiplier' => $variationConfig['pixel_ratio'],
                 '$mustStoreWhenGeneratingUrl' => $variationConfig['must_store_when_generating_url'] ?? null,
                 '$rasterizeSvg' => $rasterizeSvg,
+                '$mustStoreWhenCreatingMedia' => $variationConfig['must_store_when_creating_media'] ?? null,
             ])
             ->tag($variationServiceTag, ['name' => $slugger->slug($variationName)->lower()->toString()])
         ;

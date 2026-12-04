@@ -2,14 +2,62 @@
 
 namespace JoliCode\MediaBundle\Tests\Storage;
 
+use JoliCode\MediaBundle\Binary\MimeTypeGuesser;
 use JoliCode\MediaBundle\Library\Library;
+use JoliCode\MediaBundle\Model\Format;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Model\MediaVariation;
+use JoliCode\MediaBundle\Storage\CacheStorage;
+use JoliCode\MediaBundle\Storage\MediaVariationPropertyAccessor;
+use JoliCode\MediaBundle\Storage\Strategy\FolderStorageStrategy;
 use JoliCode\MediaBundle\Tests\BaseTestCase;
+use JoliCode\MediaBundle\Transformer\TransformerChain;
+use JoliCode\MediaBundle\Variation\Variation;
 use League\Flysystem\UnableToGenerateTemporaryUrl;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Mime\FileBinaryMimeTypeGuesser;
+use Symfony\Component\Mime\MimeTypes;
 
 class CacheStorageTest extends BaseTestCase
 {
+    public function testMustStoreWhenCreatingMediaFallsBackToTheLibrarySetting(): void
+    {
+        $enabled = $this->createCacheStorage('default', $this->createFilesystem(), '/cache', $this->urlGenerator, mustStoreWhenCreatingMedia: true);
+
+        $this->assertFalse($this->cacheStorage->mustStoreWhenCreatingMedia($this->variation));
+        $this->assertTrue($enabled->mustStoreWhenCreatingMedia($this->variation));
+    }
+
+    public function testMustStoreWhenCreatingMediaHonorsTheVariationOverride(): void
+    {
+        $enabled = $this->createCacheStorage('default', $this->createFilesystem(), '/cache', $this->urlGenerator, mustStoreWhenCreatingMedia: true);
+
+        $this->assertTrue($this->cacheStorage->mustStoreWhenCreatingMedia(new Variation('thumbnail', Format::WEBP, new TransformerChain([]), mustStoreWhenCreatingMedia: true)));
+        $this->assertFalse($enabled->mustStoreWhenCreatingMedia(new Variation('thumbnail', Format::WEBP, new TransformerChain([]), mustStoreWhenCreatingMedia: false)));
+    }
+
+    public function testStoreMarksTheVariationAsStored(): void
+    {
+        $filesystem = $this->createFilesystem();
+        $cacheStorage = new CacheStorage(
+            new FolderStorageStrategy(),
+            $filesystem,
+            '/cache',
+            false,
+            $this->urlGenerator,
+            new MimeTypeGuesser(new MimeTypes(), new FileBinaryMimeTypeGuesser()),
+            new MediaVariationPropertyAccessor('default', new FolderStorageStrategy(), $filesystem, new MimeTypeGuesser(new MimeTypes(), new FileBinaryMimeTypeGuesser()), new ArrayAdapter()),
+        );
+        new Library('default', $this->originalStorage, $cacheStorage, $this->createVariationContainer($cacheStorage));
+
+        $media = new Media('test.jpg', $this->originalStorage, self::getFixtureBinary('jpeg'));
+        (new MediaVariation($media, $this->variation, self::getFixtureBinary('webp')))->store();
+        // removed behind the back of the bundle: the cached value is used
+        $filesystem->delete($cacheStorage->getPath('test.jpg', $this->variation));
+
+        $this->assertTrue($cacheStorage->isStored('test.jpg', $this->variation));
+    }
+
     public function testGetFilesystem(): void
     {
         $this->assertSame($this->cacheFilesystem, $this->cacheStorage->getFilesystem());

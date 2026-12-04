@@ -36,6 +36,21 @@ class MediaVariationPropertyAccessor
         $this->cache->delete($this->getStoredCacheKey($path, $variation));
     }
 
+    /**
+     * Records that the variation file has just been written, so that the next
+     * isStored() call does not have to reach the storage backend.
+     */
+    public function markAsStored(string $path, Variation $variation): void
+    {
+        $key = $this->getStoredCacheKey($path, $variation);
+        $this->cache->delete($key);
+        $this->cache->get($key, function (ItemInterface $item): bool {
+            $item->expiresAfter($this->expiresAfter);
+
+            return true;
+        });
+    }
+
     public function isStored(string $path, Variation $variation): bool
     {
         return $this->cache->get(

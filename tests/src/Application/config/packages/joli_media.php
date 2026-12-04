@@ -146,6 +146,36 @@ return static function (ContainerConfigurator $container): void {
                     ],
                 ],
             ],
+
+            // This storage is used to test the "must_store_when_creating_media" feature
+            'store_on_create' => [
+                'original' => [
+                    'flysystem' => 'store_on_create.original.storage',
+                    'url_generator' => [
+                        'path' => '/media-store-on-create/original/',
+                    ],
+                ],
+                'cache' => [
+                    'flysystem' => 'store_on_create.cache.storage',
+                    'must_store_when_creating_media' => true,
+                    'url_generator' => [
+                        'path' => '/media-store-on-create/cache/',
+                    ],
+                ],
+                'variations' => [
+                    // its clones inherit the library-level setting
+                    'variation-stored' => [
+                        'enable_auto_webp' => true,
+                        'pixel_ratios' => [1, 2],
+                    ],
+                    // overrides the library-level "must_store_when_creating_media" setting
+                    'variation-not-stored' => [
+                        'must_store_when_creating_media' => false,
+                        'enable_auto_webp' => true,
+                        'pixel_ratios' => [1, 2],
+                    ],
+                ],
+            ],
         ],
     ]);
 };
