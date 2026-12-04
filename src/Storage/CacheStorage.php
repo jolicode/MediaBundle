@@ -25,6 +25,7 @@ class CacheStorage
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly MimeTypeGuesser $mimeTypeGuesser,
         private readonly MediaVariationPropertyAccessor $mediaVariationPropertyAccessor,
+        private readonly bool $mustStoreWhenCreatingMedia = false,
     ) {
     }
 
@@ -260,6 +261,16 @@ class CacheStorage
             ?? $this->mustStoreWhenGeneratingUrl;
 
         return $mustStore && !$mediaVariation->isStored();
+    }
+
+    /**
+     * Whether the variation is generated and stored as soon as a media is
+     * created or moved: the setting of the variation, or that of the library
+     * when the variation leaves it to null.
+     */
+    public function mustStoreWhenCreatingMedia(Variation $variation): bool
+    {
+        return $variation->mustStoreWhenCreatingMedia() ?? $this->mustStoreWhenCreatingMedia;
     }
 
     private function getRouteName(): string

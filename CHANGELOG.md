@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feature - Add a `must_store_when_creating_media` setting to the library `cache` configuration, which can be overridden for a single variation, generating and storing the variation files as soon as a media is created or moved, for the storage backends on which generating them lazily is costly or impossible, such as buckets served through a CDN. A conversion failure is logged and never makes the creation or the move fail - see the [URL generation documentation](doc/misc-features/url-generation.rst#generating-the-variation-files-when-a-media-is-created)
 - improvement - A variation file is known to be stored as soon as it is written, so that checking its existence afterwards no longer reaches the storage backend
 - feature - Add the `joli_media_pixel_dimensions` Twig filter, returning the `width` and `height` in pixels of a media or of one of its variations, or `false` when the media cannot be found or its dimensions cannot be read. The dimensions of a variation which has not been generated yet are predicted, without generating it - see the [URL generation documentation](doc/misc-features/url-generation.rst#twig-extension)
 - fix - The `joli_media`, `joli_media_url` and `joli_media_absolute_url` Twig filters now return `null` and log a warning when the media cannot be found, instead of throwing a `MediaNotFoundException` that a template cannot catch
