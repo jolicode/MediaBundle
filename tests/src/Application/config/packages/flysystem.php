@@ -30,6 +30,13 @@ return static function (ContainerConfigurator $container): void {
                     'directory' => '%kernel.project_dir%/public/media-auto-generate/cache',
                 ],
             ],
+
+            'async_generation.original.storage' => [
+                'adapter' => 'memory',
+            ],
+            'async_generation.cache.storage' => [
+                'adapter' => 'memory',
+            ],
         ],
     ]);
 };

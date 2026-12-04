@@ -4,9 +4,11 @@ namespace JoliCode\MediaBundle\Tests\Command;
 
 use JoliCode\MediaBundle\Binary\Binary;
 use JoliCode\MediaBundle\Command\ConvertCommand;
+use JoliCode\MediaBundle\Conversion\VariationGenerator;
 use JoliCode\MediaBundle\Model\Format;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Tests\BaseTestCase;
+use JoliCode\MediaBundle\Tests\Conversion\VariationGenerationTestTrait;
 use JoliCode\MediaBundle\Transformer\Resize;
 use JoliCode\MediaBundle\Transformer\TransformerChain;
 use JoliCode\MediaBundle\Variation\Variation;
@@ -15,6 +17,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 class ConvertCommandTest extends BaseTestCase
 {
+    use VariationGenerationTestTrait;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -33,7 +37,7 @@ class ConvertCommandTest extends BaseTestCase
         $this->storeMedia('test/broken.jpeg', new Binary('image/jpeg', 'jpeg', ''));
         $this->storeMedia('test/c.jpeg', self::getFixtureBinary('jpeg'));
 
-        $commandTester = new CommandTester(new ConvertCommand($this->converter, $this->libraries));
+        $commandTester = new CommandTester(new ConvertCommand(new VariationGenerator($this->converter, $this->resolver), $this->libraries));
         $exitCode = $commandTester->execute([
             'filename' => ['test/a.jpeg', 'test/broken.jpeg', 'test/c.jpeg'],
         ]);
@@ -51,13 +55,42 @@ class ConvertCommandTest extends BaseTestCase
     {
         $this->storeMedia('test/a.jpeg', self::getFixtureBinary('jpeg'));
 
-        $commandTester = new CommandTester(new ConvertCommand($this->converter, $this->libraries));
+        $commandTester = new CommandTester(new ConvertCommand(new VariationGenerator($this->converter, $this->resolver), $this->libraries));
         $exitCode = $commandTester->execute([
             'filename' => ['test/a.jpeg'],
         ]);
 
         self::assertSame(Command::SUCCESS, $exitCode);
         self::assertTrue($this->cacheStorage->has('test/a.jpeg', $this->variation));
+    }
+
+    public function testTheAsynchronousVariationsAreDispatched(): void
+    {
+        $bus = $this->createMessageBus();
+        $this->useVariations(true, $this->createCopyVariation('copy'));
+        $this->originalStorage->createMedia('test.png', self::getFixtureBinaryContent(self::PNG_FIXTURE_PATH));
+
+        $commandTester = new CommandTester(new ConvertCommand(new VariationGenerator($this->converter, $this->resolver, messageBus: $bus), $this->libraries));
+        $exitCode = $commandTester->execute(['filename' => ['test.png']]);
+
+        self::assertSame(Command::SUCCESS, $exitCode);
+        self::assertCount(1, $bus->messages);
+        self::assertStringContainsString('1 variation(s) has been dispatched', $commandTester->getDisplay());
+    }
+
+    public function testTheSyncOptionGeneratesEveryVariationRightAway(): void
+    {
+        $bus = $this->createMessageBus();
+        $copy = $this->createCopyVariation('copy');
+        $this->useVariations(true, $copy);
+        $this->originalStorage->createMedia('test.png', self::getFixtureBinaryContent(self::PNG_FIXTURE_PATH));
+
+        $commandTester = new CommandTester(new ConvertCommand(new VariationGenerator($this->converter, $this->resolver, messageBus: $bus), $this->libraries));
+        $exitCode = $commandTester->execute(['filename' => ['test.png'], '--sync' => true]);
+
+        self::assertSame(Command::SUCCESS, $exitCode);
+        self::assertSame([], $bus->messages);
+        self::assertTrue($this->cacheStorage->has('test.png', $copy));
     }
 
     private function storeMedia(string $path, Binary $binary): void
