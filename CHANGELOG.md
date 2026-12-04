@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - feature - Generate the variations in the background through Symfony Messenger: name the bus in the new `message_bus` setting, and enable the `generate_asynchronously` setting in the library `cache` configuration, or on the variations to defer. The new `VariationGenerator` service decides, for each variation, whether to generate it right away or to dispatch it, and a `PostStoreVariationsEvent` is dispatched once variations have been stored - see the [URL generation documentation](doc/misc-features/url-generation.rst#generating-the-variation-files-in-the-background)
+- feature - The `joli:media:convert` command dispatches the variations configured to be generated in the background to the Messenger bus, unless its new `--sync` option is set
 - feature - Add the `joli_media_pixel_dimensions` Twig filter, returning the `width` and `height` in pixels of a media or of one of its variations, or `false` when the media cannot be found or its dimensions cannot be read. The dimensions of a variation which has not been generated yet are predicted, without generating it - see the [URL generation documentation](doc/misc-features/url-generation.rst#twig-extension)
 - fix - The `joli_media`, `joli_media_url` and `joli_media_absolute_url` Twig filters now return `null` and log a warning when the media cannot be found, instead of throwing a `MediaNotFoundException` that a template cannot catch
 

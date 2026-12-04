@@ -2,7 +2,7 @@
 
 namespace JoliCode\MediaBundle\Command;
 
-use JoliCode\MediaBundle\Conversion\Converter;
+use JoliCode\MediaBundle\Conversion\VariationGenerator;
 use JoliCode\MediaBundle\Library\LibraryContainer;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -19,7 +19,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class ConvertCommand extends Command
 {
     public function __construct(
-        private readonly Converter $converter,
+        private readonly VariationGenerator $variationGenerator,
         private readonly LibraryContainer $libraries,
     ) {
         parent::__construct();
@@ -52,6 +52,12 @@ class ConvertCommand extends Command
                 InputOption::VALUE_NONE,
                 'Force the generation of the cache file, even if it already exists',
             )
+            ->addOption(
+                'sync',
+                null,
+                InputOption::VALUE_NONE,
+                'Generate every variation right away, including those configured to be generated asynchronously',
+            )
         ;
     }
 
@@ -62,11 +68,13 @@ class ConvertCommand extends Command
 
         foreach ($input->getArgument('filename') as $filename) {
             try {
-                $this->converter->convert(
+                $variation = $input->getOption('variation');
+                $result = $this->variationGenerator->generate(
                     $filename,
                     $input->getOption('library'),
-                    $input->getOption('variation'),
+                    null === $variation ? null : [$variation],
                     $input->getOption('force'),
+                    !$input->getOption('sync'),
                 );
             } catch (\Throwable $e) {
                 $failures[] = $filename;
@@ -77,6 +85,16 @@ class ConvertCommand extends Command
                 $ioStyle->error(
                     $e->getMessage(),
                 );
+
+                continue;
+            }
+
+            if ([] !== $result->dispatched) {
+                $ioStyle->success(\sprintf('The file "%s" from the library "%s" has been converted successfully, and the generation of %d variation(s) has been dispatched to the message bus.',
+                    $filename,
+                    $input->getOption('library'),
+                    \count($result->dispatched),
+                ));
 
                 continue;
             }
