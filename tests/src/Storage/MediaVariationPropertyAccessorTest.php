@@ -50,6 +50,23 @@ class MediaVariationPropertyAccessorTest extends TestCase
         self::assertTrue($this->accessor->isStored('test.png', $this->variation));
     }
 
+    public function testAVariationMarkedAsStoredDoesNotReachTheStorage(): void
+    {
+        $this->accessor->markAsStored('test.png', $this->variation);
+
+        // the file is not there: the cached value is used
+        self::assertTrue($this->accessor->isStored('test.png', $this->variation));
+    }
+
+    public function testMarkingAsStoredOverridesACachedMissingVariation(): void
+    {
+        self::assertFalse($this->accessor->isStored('test.png', $this->variation));
+
+        $this->accessor->markAsStored('test.png', $this->variation);
+
+        self::assertTrue($this->accessor->isStored('test.png', $this->variation));
+    }
+
     public function testAMissingVariationIsNotCached(): void
     {
         self::assertFalse($this->accessor->isStored('test.png', $this->variation));

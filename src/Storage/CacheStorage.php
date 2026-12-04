@@ -248,6 +248,10 @@ class CacheStorage
             $mediaVariation->getVariation(),
         );
         $this->filesystem->write($path, $mediaVariation->getBinary()->getContent());
+        $this->mediaVariationPropertyAccessor->markAsStored(
+            $mediaVariation->getMedia()->getPath(),
+            $mediaVariation->getVariation(),
+        );
     }
 
     public function mustStoreWhenGeneratingUrl(MediaVariation $mediaVariation): bool
