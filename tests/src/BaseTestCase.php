@@ -256,6 +256,7 @@ class BaseTestCase extends WebTestCase
         UrlGeneratorInterface $urlGenerator,
         bool $mustStoreWhenGeneratingUrl = false,
         bool $mustStoreWhenCreatingMedia = false,
+        bool $mustGenerateAsynchronously = false,
     ): CacheStorage {
         $cache = $this->createCache();
         $mimeTypeGuesser = new MimeTypeGuesser(
@@ -280,6 +281,7 @@ class BaseTestCase extends WebTestCase
             $mimeTypeGuesser,
             $mediaVariationPropertyAccessor,
             $mustStoreWhenCreatingMedia,
+            $mustGenerateAsynchronously,
         );
     }
 

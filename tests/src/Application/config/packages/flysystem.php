@@ -37,6 +37,13 @@ return static function (ContainerConfigurator $container): void {
             'store_on_create.cache.storage' => [
                 'adapter' => 'memory',
             ],
+
+            'async_generation.original.storage' => [
+                'adapter' => 'memory',
+            ],
+            'async_generation.cache.storage' => [
+                'adapter' => 'memory',
+            ],
         ],
     ]);
 };

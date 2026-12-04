@@ -190,6 +190,14 @@ class VariationTest extends BaseTestCase
         self::assertNull((new Variation('test_variation', Format::JPEG, $this->transformerChain))->mustStoreWhenCreatingMedia());
     }
 
+    public function testCloneWithOutputFormatPreservesMustGenerateAsynchronously(): void
+    {
+        $variation = new Variation('test_variation', Format::JPEG, $this->transformerChain, mustGenerateAsynchronously: true);
+
+        self::assertTrue($variation->cloneWithOutputFormat(Format::PNG)->mustGenerateAsynchronously());
+        self::assertNull((new Variation('test_variation', Format::JPEG, $this->transformerChain))->mustGenerateAsynchronously());
+    }
+
     public function testAlternativeVariations(): void
     {
         $webpVariation = new Variation('test_variation.webp', Format::WEBP, $this->transformerChain);

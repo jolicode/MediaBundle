@@ -12,6 +12,7 @@ use JoliCode\MediaBundle\Command\ConvertCommand;
 use JoliCode\MediaBundle\Command\Debug\ProcessorsCommand;
 use JoliCode\MediaBundle\Controller\MediaController;
 use JoliCode\MediaBundle\Conversion\Converter;
+use JoliCode\MediaBundle\Conversion\VariationGenerator;
 use JoliCode\MediaBundle\Event\Listener\DeleteFolderEventListener;
 use JoliCode\MediaBundle\Event\Listener\DeleteMediaEventListener;
 use JoliCode\MediaBundle\Event\Listener\MoveFolderEventListener;
@@ -138,6 +139,19 @@ return static function (ContainerConfigurator $container): void {
             service('logger')->ignoreOnInvalid(),
         ])
         ->call('setContainer', [service('service_container')])
+
+        // variation generator: the single entry point deciding whether a variation
+        // is generated right away or through the Messenger bus
+        ->set('joli_media.variation_generator', VariationGenerator::class)
+        ->public()
+        ->args([
+            '$converter' => service('joli_media.converter'),
+            '$resolver' => service('joli_media.resolver'),
+            '$eventDispatcher' => service('event_dispatcher')->ignoreOnInvalid(),
+            '$logger' => service('logger')->ignoreOnInvalid(),
+        ])
+        ->alias(VariationGenerator::class, 'joli_media.variation_generator')
+        ->public()
 
         // converter
         ->set('joli_media.converter', Converter::class)

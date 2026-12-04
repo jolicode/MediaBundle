@@ -26,6 +26,7 @@ class CacheStorage
         private readonly MimeTypeGuesser $mimeTypeGuesser,
         private readonly MediaVariationPropertyAccessor $mediaVariationPropertyAccessor,
         private readonly bool $mustStoreWhenCreatingMedia = false,
+        private readonly bool $mustGenerateAsynchronously = false,
     ) {
     }
 
@@ -271,6 +272,16 @@ class CacheStorage
     public function mustStoreWhenCreatingMedia(Variation $variation): bool
     {
         return $variation->mustStoreWhenCreatingMedia() ?? $this->mustStoreWhenCreatingMedia;
+    }
+
+    /**
+     * Whether the variation is generated through the Messenger bus rather than
+     * right away: the setting of the variation, or that of the library when the
+     * variation leaves it to null.
+     */
+    public function mustGenerateAsynchronously(Variation $variation): bool
+    {
+        return $variation->mustGenerateAsynchronously() ?? $this->mustGenerateAsynchronously;
     }
 
     private function getRouteName(): string

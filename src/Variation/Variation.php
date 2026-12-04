@@ -37,6 +37,7 @@ class Variation
         private array $pixelRatioVariations = [],
         private readonly bool $rasterizeSvg = false,
         private readonly ?bool $mustStoreWhenCreatingMedia = null,
+        private readonly ?bool $mustGenerateAsynchronously = null,
     ) {
     }
 
@@ -74,6 +75,7 @@ class Variation
             $this->pixelRatioVariations,
             $this->rasterizeSvg,
             $this->mustStoreWhenCreatingMedia,
+            $this->mustGenerateAsynchronously,
         );
     }
 
@@ -124,6 +126,11 @@ class Variation
     public function mustStoreWhenCreatingMedia(): ?bool
     {
         return $this->mustStoreWhenCreatingMedia;
+    }
+
+    public function mustGenerateAsynchronously(): ?bool
+    {
+        return $this->mustGenerateAsynchronously;
     }
 
     public function rasterizesSvg(): bool

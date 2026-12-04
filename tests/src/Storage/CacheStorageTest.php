@@ -58,6 +58,16 @@ class CacheStorageTest extends BaseTestCase
         $this->assertTrue($cacheStorage->isStored('test.jpg', $this->variation));
     }
 
+    public function testMustGenerateAsynchronouslyFallsBackToTheLibrarySetting(): void
+    {
+        $asynchronous = $this->createCacheStorage('default', $this->createFilesystem(), '/cache', $this->urlGenerator, mustGenerateAsynchronously: true);
+
+        $this->assertFalse($this->cacheStorage->mustGenerateAsynchronously($this->variation));
+        $this->assertTrue($asynchronous->mustGenerateAsynchronously($this->variation));
+        $this->assertTrue($this->cacheStorage->mustGenerateAsynchronously(new Variation('thumbnail', Format::WEBP, new TransformerChain([]), mustGenerateAsynchronously: true)));
+        $this->assertFalse($asynchronous->mustGenerateAsynchronously(new Variation('thumbnail', Format::WEBP, new TransformerChain([]), mustGenerateAsynchronously: false)));
+    }
+
     public function testGetFilesystem(): void
     {
         $this->assertSame($this->cacheFilesystem, $this->cacheStorage->getFilesystem());
