@@ -57,7 +57,11 @@ readonly class Converter
         }
     }
 
-    public function convertMediaVariation(MediaVariation $mediaVariation, bool $force = true): void
+    /**
+     * @param (\Closure(MediaVariation): void)|null $beforeStore called once the variation is generated, right
+     *                                                           before it is stored: it may throw to prevent the write
+     */
+    public function convertMediaVariation(MediaVariation $mediaVariation, bool $force = true, ?\Closure $beforeStore = null): void
     {
         if (!$this->resolver->isMediaProcessable($mediaVariation->getMedia(), $mediaVariation->getVariation())) {
             return;
@@ -71,9 +75,13 @@ readonly class Converter
             $mediaVariation->getMedia()->getBinary(),
             $mediaVariation,
         );
-        $mediaVariation->store(
-            $this->transformationProcessor->process($transformation),
-        );
+        $binary = $this->transformationProcessor->process($transformation);
+
+        if ($beforeStore instanceof \Closure) {
+            $beforeStore($mediaVariation);
+        }
+
+        $mediaVariation->store($binary);
     }
 
     public function convertIfMustStoreWhenGeneratingUrl(MediaVariation $mediaVariation): void

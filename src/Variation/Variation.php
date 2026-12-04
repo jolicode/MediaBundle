@@ -35,6 +35,7 @@ class Variation
         private readonly ?bool $mustStoreWhenGeneratingUrl = null,
         private array $pixelRatioVariations = [],
         private readonly bool $rasterizeSvg = false,
+        private readonly ?bool $mustGenerateAsynchronously = null,
     ) {
     }
 
@@ -71,6 +72,7 @@ class Variation
             $this->mustStoreWhenGeneratingUrl,
             $this->pixelRatioVariations,
             $this->rasterizeSvg,
+            $this->mustGenerateAsynchronously,
         );
     }
 
@@ -116,6 +118,11 @@ class Variation
     public function mustStoreWhenGeneratingUrl(): ?bool
     {
         return $this->mustStoreWhenGeneratingUrl;
+    }
+
+    public function mustGenerateAsynchronously(): ?bool
+    {
+        return $this->mustGenerateAsynchronously;
     }
 
     public function rasterizesSvg(): bool

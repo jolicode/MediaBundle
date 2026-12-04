@@ -3,13 +3,26 @@
 namespace JoliCode\MediaBundle\Tests\Storage;
 
 use JoliCode\MediaBundle\Library\Library;
+use JoliCode\MediaBundle\Model\Format;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Model\MediaVariation;
 use JoliCode\MediaBundle\Tests\BaseTestCase;
+use JoliCode\MediaBundle\Transformer\TransformerChain;
+use JoliCode\MediaBundle\Variation\Variation;
 use League\Flysystem\UnableToGenerateTemporaryUrl;
 
 class CacheStorageTest extends BaseTestCase
 {
+    public function testMustGenerateAsynchronouslyFallsBackToTheLibrarySetting(): void
+    {
+        $asynchronous = $this->createCacheStorage('default', $this->createFilesystem(), '/cache', $this->urlGenerator, mustGenerateAsynchronously: true);
+
+        $this->assertFalse($this->cacheStorage->mustGenerateAsynchronously($this->variation));
+        $this->assertTrue($asynchronous->mustGenerateAsynchronously($this->variation));
+        $this->assertTrue($this->cacheStorage->mustGenerateAsynchronously(new Variation('thumbnail', Format::WEBP, new TransformerChain([]), mustGenerateAsynchronously: true)));
+        $this->assertFalse($asynchronous->mustGenerateAsynchronously(new Variation('thumbnail', Format::WEBP, new TransformerChain([]), mustGenerateAsynchronously: false)));
+    }
+
     public function testGetFilesystem(): void
     {
         $this->assertSame($this->cacheFilesystem, $this->cacheStorage->getFilesystem());

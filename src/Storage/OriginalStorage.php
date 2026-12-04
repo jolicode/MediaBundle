@@ -19,6 +19,7 @@ use JoliCode\MediaBundle\Event\PreMoveFolderEvent;
 use JoliCode\MediaBundle\Event\PreMoveMediaEvent;
 use JoliCode\MediaBundle\Event\PreResolveMediaEvent;
 use JoliCode\MediaBundle\Exception\ForbiddenPathException;
+use JoliCode\MediaBundle\Exception\MediaNotFoundException;
 use JoliCode\MediaBundle\Exception\PathAlreadyExistsException;
 use JoliCode\MediaBundle\Library\Library;
 use JoliCode\MediaBundle\Model\Media;
@@ -182,6 +183,23 @@ class OriginalStorage
 
             $this->filesystem->deleteDirectory($path);
         }
+    }
+
+    /**
+     * The checksum of the original file, read from the storage backend and
+     * never cached, so that it tells whether the media was replaced.
+     *
+     * @throws MediaNotFoundException
+     */
+    public function getChecksum(string $path): string
+    {
+        $path = Resolver::normalizePath($path);
+
+        if (!$this->has($path)) {
+            throw new MediaNotFoundException(\sprintf('The media "%s" does not exist in the library "%s".', $path, $this->getLibrary()->getName()));
+        }
+
+        return $this->filesystem->checksum($this->strategy->getPath($path));
     }
 
     public function get(string $path): Binary

@@ -9,10 +9,12 @@ use Imagine\Gmagick\Imagine as GmagickImagine;
 use Imagine\Imagick\Imagine as ImagickImagine;
 use JoliCode\MediaBundle\DependencyInjection\Compiler\CollectorPass;
 use JoliCode\MediaBundle\DependencyInjection\Compiler\DoctrinePass;
+use JoliCode\MediaBundle\DependencyInjection\Compiler\MessageBusPass;
 use JoliCode\MediaBundle\DependencyInjection\Compiler\SvgRasterizationPass;
 use JoliCode\MediaBundle\Doctrine\Type\MediaLongType;
 use JoliCode\MediaBundle\Doctrine\Type\MediaType;
 use JoliCode\MediaBundle\Doctrine\Types;
+use JoliCode\MediaBundle\Message\GenerateVariationsHandler;
 use JoliCode\MediaBundle\Model\Format;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Model\MediaVariation;
@@ -79,6 +81,7 @@ class JoliMediaBundle extends AbstractBundle
         $container->addCompilerPass(new CollectorPass());
         $container->addCompilerPass(new DoctrinePass());
         $container->addCompilerPass(new SvgRasterizationPass());
+        $container->addCompilerPass(new MessageBusPass());
     }
 
     public function configure(DefinitionConfigurator $definition): void
@@ -93,12 +96,40 @@ class JoliMediaBundle extends AbstractBundle
                     ->defaultValue(60.0)
                     ->info('Default timeout, in seconds, of the external binary processes created by the processors, pre-processors and post-processors. Use 0 to disable the timeout.')
                 ->end()
+                ->scalarNode('message_bus')
+                    ->defaultNull()
+                    ->info('The id of the Messenger bus (e.g. "messenger.default_bus") to which the generation of the variations where generate_asynchronously is enabled is dispatched.')
+                ->end()
                 ->append($this->addLibrariesNode())
                 ->append($this->addPreProcessorsNode())
                 ->append($this->addProcessorsNode())
                 ->append($this->addPostProcessorsNode())
             ->end()
+            ->validate()
+                ->ifTrue(static fn (array $config): bool => null === $config['message_bus'] && self::generatesAsynchronously($config))
+                ->thenInvalid('The "generate_asynchronously" setting is enabled, which requires the "message_bus" setting to name a Messenger bus.')
+            ->end()
         ;
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private static function generatesAsynchronously(array $config): bool
+    {
+        foreach ($config['libraries'] ?? [] as $libraryConfig) {
+            if ($libraryConfig['cache']['generate_asynchronously'] ?? false) {
+                return true;
+            }
+
+            foreach ($libraryConfig['variations'] ?? [] as $variationConfig) {
+                if ($variationConfig['generate_asynchronously'] ?? false) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
@@ -128,6 +159,25 @@ class JoliMediaBundle extends AbstractBundle
         $builder->setParameter('joli_media.binary.rsvg_convert', '%env(JOLI_MEDIA_RSVG_CONVERT_BINARY)%');
 
         $builder->setParameter('joli_media.process_timeout', $config['process_timeout']);
+
+        if (null !== $config['message_bus']) {
+            $container->services()->get('joli_media.variation_generator')
+                ->arg('$messageBus', service($config['message_bus']))
+            ;
+            $container->services()
+                ->set('joli_media.message_handler.generate_variations', GenerateVariationsHandler::class)
+                ->args([
+                    '$converter' => service('joli_media.converter'),
+                    '$resolver' => service('joli_media.resolver'),
+                    '$libraries' => service('joli_media.library_container'),
+                    '$variationGenerator' => service('joli_media.variation_generator'),
+                    '$messageBus' => service($config['message_bus']),
+                    '$eventDispatcher' => service('event_dispatcher')->ignoreOnInvalid(),
+                    '$logger' => service('logger')->ignoreOnInvalid(),
+                ])
+                ->tag('messenger.message_handler')
+            ;
+        }
 
         $this->imagineProcessorEnabled = isset($config['processors']['imagine']) && $config['processors']['imagine']['options']['enabled'];
 
@@ -368,6 +418,10 @@ class JoliMediaBundle extends AbstractBundle
                     ->defaultFalse()
                     ->info('If true, variation files will be generated, if missing, when their URL is generated.')
                 ->end()
+                ->booleanNode('generate_asynchronously')
+                    ->defaultFalse()
+                    ->info('If true, the variation files are generated in the background, through the Messenger bus named in the message_bus setting.')
+                ->end()
                 ->arrayNode('url_generator')
                     ->children()
                         ->scalarNode('path')
@@ -405,6 +459,10 @@ class JoliMediaBundle extends AbstractBundle
                     ->booleanNode('must_store_when_generating_url')
                         ->defaultNull()
                         ->info('If true, this variation file will be generated, if missing, when its URL is generated. Overrides the library-level cache.must_store_when_generating_url setting; when null, falls back to it.')
+                    ->end()
+                    ->booleanNode('generate_asynchronously')
+                        ->defaultNull()
+                        ->info('If true, this variation file is generated in the background, through the Messenger bus named in the message_bus setting. Overrides the library-level cache.generate_asynchronously setting; when null, falls back to it.')
                     ->end()
                     ->append($this->addPixelRatiosNode())
                     ->arrayNode('transformers')
@@ -1366,6 +1424,7 @@ class JoliMediaBundle extends AbstractBundle
             ->arg('$urlPath', $libraryConfig['cache']['url_generator']['path'])
             ->arg('$mustStoreWhenGeneratingUrl', $libraryConfig['cache']['must_store_when_generating_url'])
             ->arg('$mediaVariationPropertyAccessor', service($mediaVariationPropertyAccessorServiceId))
+            ->arg('$mustGenerateAsynchronously', $libraryConfig['cache']['generate_asynchronously'])
         ;
 
         // variations
@@ -1655,6 +1714,7 @@ class JoliMediaBundle extends AbstractBundle
                 '$multiplier' => $variationConfig['pixel_ratio'],
                 '$mustStoreWhenGeneratingUrl' => $variationConfig['must_store_when_generating_url'] ?? null,
                 '$rasterizeSvg' => $rasterizeSvg,
+                '$mustGenerateAsynchronously' => $variationConfig['generate_asynchronously'] ?? null,
             ])
             ->tag($variationServiceTag, ['name' => $slugger->slug($variationName)->lower()->toString()])
         ;
