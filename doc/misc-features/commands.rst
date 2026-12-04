@@ -129,6 +129,7 @@ The command supports the following options:
 - ``--library``: the name of the library to generate the variations for. If not provided, the media will be searched in the default library.
 - ``--variation``: the name of the variation to apply to the media. If not provided, all the variations will be generated.
 - ``--force``: if set, the command will regenerate all the variations, even if they already exist.
+- ``--sync``: if set, the command generates every variation right away, including those configured to be generated in the background - see `Generating the variation files in the background <url-generation.rst#generating-the-variation-files-in-the-background>`_. Otherwise, the generation of those is dispatched to the Messenger bus.
 
 joli:media:cache:prune
 ----------------------

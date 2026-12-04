@@ -102,7 +102,7 @@ return static function (ContainerConfigurator $container): void {
         ->set('joli_media.command.convert', ConvertCommand::class)
         ->public()
         ->args([
-            service('joli_media.converter'),
+            service('joli_media.variation_generator'),
             service('joli_media.library_container'),
         ])
         ->tag('console.command')
