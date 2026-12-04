@@ -60,10 +60,24 @@ class TemporaryUrlS3Test extends S3TestCase
         $this->assertTrue($this->cacheStorage->has('test.png', $this->variation));
     }
 
+    public function testTemporaryUrlOfAVariationJustStoredDoesNotReachTheBucket(): void
+    {
+        $media = $this->originalStorage->createMedia('test.png', self::getFixtureBinaryContent(self::PNG_FIXTURE_PATH));
+        $this->converter->convertMediaVariation($media->createVariation('thumbnail'));
+        $this->commands = [];
+
+        (new Media('test.png', $this->originalStorage))->createVariation('thumbnail')->getTemporaryUrl();
+
+        // presigning goes through the middlewares as a GetObject command, without sending it
+        $this->assertSame(['GetObject'], $this->commands);
+    }
+
     public function testTemporaryUrlOfAStoredVariationDoesNotReachTheBucketOnceCached(): void
     {
         $media = $this->originalStorage->createMedia('test.png', self::getFixtureBinaryContent(self::PNG_FIXTURE_PATH));
         $this->converter->convertMediaVariation($media->createVariation('thumbnail'));
+        // as if another process had stored the variation
+        $this->cache->clear();
         $this->commands = [];
 
         (new Media('test.png', $this->originalStorage))->createVariation('thumbnail')->getTemporaryUrl();

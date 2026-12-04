@@ -42,6 +42,11 @@ class MustStoreWhenCreatingMediaWiringTest extends KernelTestCase
         }
     }
 
+    protected static function getKernelClass(): string
+    {
+        return Kernel::class;
+    }
+
     /**
      * @return array<string, bool> the setting of each variation of the library, by variation name
      */
@@ -59,10 +64,5 @@ class MustStoreWhenCreatingMediaWiringTest extends KernelTestCase
         ksort($settings);
 
         return $settings;
-    }
-
-    protected static function getKernelClass(): string
-    {
-        return Kernel::class;
     }
 }
