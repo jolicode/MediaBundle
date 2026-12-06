@@ -76,6 +76,29 @@ If not defined (or set to ``null``), the value of the ``must_store_when_generati
                         transformers:
                             # ...
 
+must_store_when_creating_media
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+This is a boolean that defines whether the variation file must be generated and stored as soon as a media is created or moved - see the `URL generation documentation <../misc-features/url-generation.rst#generating-the-variation-files-when-a-media-is-created>`_.
+
+If not defined (or set to ``null``), the value of the ``must_store_when_creating_media`` option defined in the library ``cache`` configuration is used instead. Setting it explicitly to ``true`` or ``false`` overrides the library-level value for this variation only. The variation clones (the ``@2x`` pixel-ratio variations and the automatic WebP alternatives) inherit the value of the variation they are cloned from.
+
+.. code-block:: yaml
+
+    joli_media:
+        libraries:
+            default:
+                cache:
+                    # ...
+                    must_store_when_creating_media: false
+                variations:
+                    hero:
+                        # this variation is generated as soon as a media is created,
+                        # even though the library does not enable the setting
+                        must_store_when_creating_media: true
+                        transformers:
+                            # ...
+
 pixel_ratios
 ~~~~~~~~~~~~
 

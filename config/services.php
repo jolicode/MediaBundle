@@ -16,6 +16,7 @@ use JoliCode\MediaBundle\Event\Listener\DeleteFolderEventListener;
 use JoliCode\MediaBundle\Event\Listener\DeleteMediaEventListener;
 use JoliCode\MediaBundle\Event\Listener\MoveFolderEventListener;
 use JoliCode\MediaBundle\Event\Listener\MoveMediaEventListener;
+use JoliCode\MediaBundle\Event\Listener\StoreVariationsWhenCreatingMediaEventListener;
 use JoliCode\MediaBundle\Event\MediaEvents;
 use JoliCode\MediaBundle\Inspector\DataCollector;
 use JoliCode\MediaBundle\Inspector\ProcessingChainInspector;
@@ -226,6 +227,24 @@ return static function (ContainerConfigurator $container): void {
         ->tag('kernel.event_listener', [
             'event' => MediaEvents::POST_MOVE_MEDIA,
             'method' => 'onMediaPostMove',
+        ])
+        // a low priority, so that the variations are generated once the
+        // Doctrine and the application listeners have handled the media
+        ->set('joli_media.event_listener.store_variations_when_creating_media', StoreVariationsWhenCreatingMediaEventListener::class)
+        ->args([
+            service('joli_media.converter'),
+            service('joli_media.resolver'),
+            service('logger')->ignoreOnInvalid(),
+        ])
+        ->tag('kernel.event_listener', [
+            'event' => MediaEvents::POST_CREATE_MEDIA,
+            'method' => 'onMediaPostCreate',
+            'priority' => -128,
+        ])
+        ->tag('kernel.event_listener', [
+            'event' => MediaEvents::POST_MOVE_MEDIA,
+            'method' => 'onMediaPostMove',
+            'priority' => -128,
         ])
 
         // library

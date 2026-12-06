@@ -59,6 +59,49 @@ Since this behavior is implemented by ``MediaVariation::getUrl()`` itself, it ap
 
 Note that a conversion failure never makes ``getUrl()`` throw: the error is logged as a warning, and the URL is returned anyway (the ``MediaController`` will then try to generate the variation on the fly when the URL is requested).
 
+Generating the variation files when a media is created
+------------------------------------------------------
+
+Generating the variation files lazily suits a local filesystem, where checking whether a file exists is cheap, and where the application serves the files itself, so that it can generate a missing one when it is requested. Neither holds on a bucket (Amazon S3, MinIO, etc.):
+
+- each existence check is a request to the storage backend;
+- the variations are often served by the storage backend itself (pre-signed URLs, a CDN), without going through the application and its ``MediaController``, so a missing variation file is never generated.
+
+Enable the ``must_store_when_creating_media`` setting to generate and store the variation files as soon as a media is created. As generating every variation of every uploaded media can be expensive, the setting can be enabled for the whole library, in its ``cache`` configuration, or only for the variations that need it, such as the ones served through a CDN:
+
+.. code-block:: yaml
+
+    # config/packages/joli_media.yaml
+    joli_media:
+        libraries:
+            default:
+                cache:
+                    flysystem: default.cache.storage
+                    # false by default
+                    must_store_when_creating_media: false
+                variations:
+                    hero:
+                        # generated as soon as a media is created, even though
+                        # the library does not enable the setting
+                        must_store_when_creating_media: true
+                        transformers:
+                            # ...
+
+A variation that leaves the setting to ``null`` (the default) falls back to the library-level value. The variation clones (the ``@2x`` pixel-ratio variations and the automatic WebP alternatives) inherit the value of the variation they are cloned from.
+
+With this setting:
+
+- the variations are generated when a media is created with ``OriginalStorage::createMedia()`` - an upload through an admin bridge included - and generated again at the new path when a media is moved or renamed with ``OriginalStorage::move()``, as the variations of its previous path are deleted. Only the variations that can be applied to the media (see the `voters <../variations/variation-voters.rst>`_) are generated, and a media that no processor can read gets none;
+- they are generated without checking whether they already exist, and their existence is cached once they are stored, so that rendering them afterwards does not reach the storage backend;
+- they are generated synchronously, once the other listeners of the ``POST_CREATE_MEDIA`` and ``POST_MOVE_MEDIA`` events have run: creating or moving a media takes longer;
+- a conversion failure never makes ``createMedia()`` or ``move()`` fail: each variation is generated on its own, and the failure of one is logged as an error, along with the library, the path of the media and the name of the variation. The missing variation is then generated on the fly, as it would be without the setting.
+
+.. note::
+
+    Moving a folder with ``OriginalStorage::moveFolder()`` deletes the variations of the media it contains without generating them again at the new path, as doing it synchronously for a whole folder could take a very long time. Run the ``joli:media:convert`` command afterwards.
+
+The setting only applies to the media created or moved after it was enabled. Generate the variations of the existing media, and those of the variations added later to the configuration, with the ``joli:media:convert`` command.
+
 Temporary (pre-signed) URLs
 ---------------------------
 
