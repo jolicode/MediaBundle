@@ -1,3 +1,8 @@
 sylius_admin_ui:
     resource: '@SyliusAdminUiBundle/config/routes.php'
     prefix: /sylius-admin
+
+# overrides the vendor route, which still uses the TemplateController service deprecated in Symfony 8.2
+sylius_admin_ui_dashboard:
+    path: /sylius-admin/
+    template: '@SyliusAdminUi/dashboard/index.html.twig'
