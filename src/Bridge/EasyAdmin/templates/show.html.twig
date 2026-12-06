@@ -53,7 +53,7 @@
     {% if joli_media_admin_is_granted('DELETE', path: media.path) %}
         <twig:ea:Button
             htmlElement="a"
-            variant="danger"
+            {{ ...joli_media_easy_admin_button_color('danger') }}
             icon="fa fa-fw fa-trash-o"
             href="{{ joli_media_admin_url('delete') }}"
             class="action-delete"
@@ -93,7 +93,7 @@
                         {{- 'action.cancel'|trans(domain: 'EasyAdminBundle') -}}
                     </twig:ea:Button>
 
-                    <twig:ea:Button type="button" variant="primary" data-bs-dismiss="modal" id="modal-move-button" form="move-form">
+                    <twig:ea:Button type="button" {{ ...joli_media_easy_admin_button_color('primary') }} data-bs-dismiss="modal" id="modal-move-button" form="move-form">
                         {{- 'action.move_to_this_directory'|trans(domain: 'JoliMediaEasyAdminBundle') -}}
                     </twig:ea:Button>
                 </div>
@@ -117,7 +117,7 @@
                         {{ 'action.cancel'|trans(domain: 'EasyAdminBundle') }}
                     </twig:ea:Button>
 
-                    <twig:ea:Button type="submit" variant="danger" data-bs-dismiss="modal" id="modal-delete-button" form="delete-form">
+                    <twig:ea:Button type="submit" {{ ...joli_media_easy_admin_button_color('danger') }} data-bs-dismiss="modal" id="modal-delete-button" form="delete-form">
                         {{ 'action.delete'|trans(domain: 'EasyAdminBundle') }}
                     </twig:ea:Button>
                 </div>
@@ -271,7 +271,7 @@
                         <a href="{{ media.url }}" id="media-url" class="flex-fill"><code class="long-text-break">{{ media.url }}</code></a>
                         <twig:ea:Button
                             type="button"
-                            variant="primary"
+                            {{ ...joli_media_easy_admin_button_color('primary') }}
                             size="sm"
                             icon="fa fa-clone"
                             class="clipboard-btn"
@@ -288,7 +288,7 @@
                             </code></pre>
                             <twig:ea:Button
                                 type="button"
-                                variant="primary"
+                                {{ ...joli_media_easy_admin_button_color('primary') }}
                                 size="sm"
                                 icon="fa fa-clone"
                                 class="clipboard-btn"
@@ -306,7 +306,7 @@
                             </code></pre>
                             <twig:ea:Button
                                 type="button"
-                                variant="primary"
+                                {{ ...joli_media_easy_admin_button_color('primary') }}
                                 size="sm"
                                 icon="fa fa-clone"
                                 class="clipboard-btn"

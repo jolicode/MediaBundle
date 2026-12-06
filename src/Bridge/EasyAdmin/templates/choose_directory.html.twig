@@ -15,7 +15,7 @@
         {% if joli_media_admin_is_granted('MOVE', path: current_key) %}
             <twig:ea:Button
                 htmlElement="a"
-                variant="primary"
+                {{ ...joli_media_easy_admin_button_color('primary') }}
                 icon="fa fa-crosshairs"
                 href="{{ joli_media_admin_url('move') }}"
                 class="action-move"

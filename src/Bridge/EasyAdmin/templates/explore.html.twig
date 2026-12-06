@@ -58,7 +58,7 @@
 {% block add_media_button %}
     <twig:ea:Button
         htmlElement="a"
-        variant="primary"
+        {{ ...joli_media_easy_admin_button_color('primary') }}
         icon="fa fa-plus-circle"
         data-component="media-add"
         tabindex="0"
@@ -71,7 +71,7 @@
     {% if breadcrumb|length > 1 and joli_media_admin_is_granted('DELETE_DIRECTORY', path: current_key) %}
         <twig:ea:Button
             htmlElement="a"
-            variant="danger"
+            {{ ...joli_media_easy_admin_button_color('danger') }}
             icon="fa fa-fw fa-trash-o"
             href="{{ joli_media_admin_url('deleteDirectory') }}"
             class="action-delete-directory me-sm-3"
@@ -96,7 +96,7 @@
                             {{ 'action.cancel'|trans(domain: 'EasyAdminBundle') }}
                         </twig:ea:Button>
 
-                        <twig:ea:Button type="submit" variant="danger" data-bs-dismiss="modal" id="modal-delete-directory-button" form="delete-directory-form">
+                        <twig:ea:Button type="submit" {{ ...joli_media_easy_admin_button_color('danger') }} data-bs-dismiss="modal" id="modal-delete-directory-button" form="delete-directory-form">
                             {{ 'action.delete_directory'|trans(domain: 'JoliMediaEasyAdminBundle') }}
                         </twig:ea:Button>
                     </div>
