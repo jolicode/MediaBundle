@@ -4,6 +4,7 @@ namespace JoliCode\MediaBundle\Twig\Components;
 
 use JoliCode\MediaBundle\Exception\MediaNotFoundException;
 use JoliCode\MediaBundle\Library\LibraryContainer;
+use JoliCode\MediaBundle\Model\Format;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Model\MediaVariation;
 use JoliCode\MediaBundle\Model\NullMedia;
@@ -31,12 +32,10 @@ class Img
 
     public ?int $width = null;
 
-    public ?string $webpAlternativeSource = null;
-
     /**
-     * @var array<string, string> key is the descriptor, value is the WebP variation name
+     * @var array<value-of<Format>, array<string, string>> format => [descriptor => variation name]
      */
-    public array $webpAlternativeSrcset = [];
+    public array $alternativeSources = [];
 
     public Srcset $srcset;
 
@@ -65,7 +64,7 @@ class Img
         ?string $width = null,
         ?string $height = null,
         bool $skipAutoDimensions = false,
-        bool $allowAppendWebpAlternativeSource = false,
+        bool $allowAppendAlternativeSources = false,
         bool $autoSrcset = true,
     ): void {
         // an explicit list of variations is used as-is
@@ -155,12 +154,10 @@ class Img
 
         $this->media = $media;
 
-        if ($media instanceof MediaVariation && $allowAppendWebpAlternativeSource) {
-            // when displaying an img tag in the context of a picture tag, try to get the webp alternative source
-            $webpAlternativeVariation = $media->getVariation()->getWebpAlternativeVariation();
-
-            if ($webpAlternativeVariation instanceof Variation) {
-                $this->webpAlternativeSource = $webpAlternativeVariation->getName();
+        if ($media instanceof MediaVariation && $allowAppendAlternativeSources) {
+            // in a picture tag, the alternative formats of the variation become source tags
+            foreach ($media->getVariation()->getAlternativeVariations() as $format => $alternativeVariation) {
+                $this->alternativeSources[$format] = ['' => $alternativeVariation->getName()];
             }
         }
 
@@ -195,23 +192,21 @@ class Img
             }
         }
 
+        $originalMedia = $media instanceof MediaVariation ? $media->getMedia() : $media;
         if ($expandPixelRatios && null !== $variation) {
             $srcsetVariations = $this->expandPixelRatioVariations($media, $variation);
         }
 
         if (\count($srcsetVariations) > 1) {
-            $this->srcset = $this->srcsetBuilder->build(
-                $media instanceof MediaVariation ? $media->getMedia() : $media,
-                $srcsetVariations,
-            );
+            $this->srcset = $this->srcsetBuilder->build($originalMedia, $srcsetVariations);
         }
 
         if (\count($this->srcset) > 1) {
             // if no sizes are provided, assume the image will be displayed at its original width
             $this->sizes = $sizes ?? ($this->width ?? $this->srcset->getSmallestWidth()) . 'px';
 
-            if (null !== $this->webpAlternativeSource) {
-                $this->webpAlternativeSrcset = $this->getWebpAlternativeSrcset();
+            if ([] !== $this->alternativeSources) {
+                $this->alternativeSources = $this->getAlternativeSrcsets();
             }
         } else {
             // only one variation, simply output its URL
@@ -240,24 +235,28 @@ class Img
     }
 
     /**
-     * @return array<string, string>
+     * @return array<value-of<Format>, array<string, string>>
      */
-    private function getWebpAlternativeSrcset(): array
+    private function getAlternativeSrcsets(): array
     {
-        $webpAlternativeSrcset = [];
+        $alternativeSrcsets = [];
 
-        foreach ($this->srcset as $candidate) {
-            $webpAlternativeVariation = $candidate->mediaVariation->getVariation()->getWebpAlternativeVariation();
+        foreach ($this->alternativeSources as $format => $source) {
+            foreach ($this->srcset as $candidate) {
+                $alternativeVariation = $candidate->mediaVariation->getVariation()->getAlternativeVariation(Format::from($format));
 
-            if (!$webpAlternativeVariation instanceof Variation) {
-                // keep the single WebP source
-                return [];
+                if (!$alternativeVariation instanceof Variation) {
+                    // keep the single source of this format
+                    $alternativeSrcsets[$format] = $source;
+
+                    continue 2;
+                }
+
+                $alternativeSrcsets[$format][$candidate->descriptor] = $alternativeVariation->getName();
             }
-
-            $webpAlternativeSrcset[$candidate->descriptor] = $webpAlternativeVariation->getName();
         }
 
-        return $webpAlternativeSrcset;
+        return $alternativeSrcsets;
     }
 
     /**

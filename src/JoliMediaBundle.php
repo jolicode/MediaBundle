@@ -26,6 +26,7 @@ use Symfony\Component\Config\Definition\Builder\FloatNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\NodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\ServiceLocatorArgument;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -287,8 +288,18 @@ class JoliMediaBundle extends AbstractBundle
                     ->append($this->addOriginalStorageNode('original'))
                     ->append($this->addCacheStorageNode('cache'))
                     ->booleanNode('enable_auto_webp')
-                        ->defaultFalse()
-                        ->info('If true, enables automatic generation of WebP variations for the media: the configured variations will all be duplicated in WebP format, in addition to the original format.')
+                        ->defaultNull()
+                        ->setDeprecated('jolicode/media-bundle', '0.13.0', 'The "%node%" option is deprecated, use "auto_formats: [webp]" instead.')
+                        ->info('Deprecated, use "auto_formats: [webp]" instead.')
+                    ->end()
+                    ->arrayNode('auto_formats')
+                        ->enumPrototype()->values($this->getAlternativeFormatNames())->end()
+                        ->defaultValue([])
+                        ->info('Formats the variations are automatically duplicated into, in addition to their own format. One <source> tag per format is output by the Twig components, in this order: "avif" first, then "webp" is the recommended order.')
+                        ->validate()
+                            ->ifTrue(fn ($v): bool => count($v) !== count(array_unique($v)))
+                            ->thenInvalid('The auto_formats list cannot contain duplicate values.')
+                        ->end()
                     ->end()
                     ->booleanNode('rasterize_svg')
                         ->defaultFalse()
@@ -298,6 +309,21 @@ class JoliMediaBundle extends AbstractBundle
                     ->append($this->addVariationsNode())
                     ->append($this->addPostProcessorOptionsNode())
                     ->append($this->addProcessorOptionsNode())
+                ->end()
+                ->validate()
+                    ->always(function (array $v): array {
+                        if (null !== $v['enable_auto_webp'] && [] !== $v['auto_formats']) {
+                            throw new InvalidConfigurationException('The "enable_auto_webp" and "auto_formats" options cannot be both set, use "auto_formats" only.');
+                        }
+
+                        if (true === $v['enable_auto_webp']) {
+                            $v['auto_formats'] = ['webp'];
+                        }
+
+                        unset($v['enable_auto_webp']);
+
+                        return $v;
+                    })
                 ->end()
             ->end()
         ;
@@ -395,12 +421,25 @@ class JoliMediaBundle extends AbstractBundle
                 ->children()
                     ->scalarNode('format')
                         ->validate()
+                            ->ifTrue(static fn (mixed $value): bool => \is_string($value) && !Format::fromName($value) instanceof Format)
+                            ->thenInvalid('Invalid format "%s". Valid formats are: '.implode(', ', array_map(fn (Format $format): string => $format->value, Format::cases())).'.')
+                        ->end()
+                        ->validate()
                             ->ifTrue(static fn (mixed $value): bool => \is_string($value) && Format::SVG === Format::fromName($value))
                             ->thenInvalid('Invalid variation format %s: SVG is an input-only format, no variation can output it.')
                         ->end()
                     ->end()
                     ->booleanNode('enable_auto_webp')
-                        ->info('If true and the format config attribute is not set or different from "webp", enables an additionnal webp version of the variation.')
+                        ->setDeprecated('jolicode/media-bundle', '0.13.0', 'The "%node%" option is deprecated, use "auto_formats: [webp]" instead.')
+                        ->info('Deprecated, use "auto_formats: [webp]" instead.')
+                    ->end()
+                    ->variableNode('auto_formats')
+                        ->defaultNull()
+                        ->info('Formats this variation is automatically duplicated into, in addition to its own format. Null inherits the library-level auto_formats, an empty list disables them for this variation.')
+                        ->validate()
+                            ->ifTrue(fn ($v): bool => null !== $v && (!is_array($v) || [] !== array_diff($v, $this->getAlternativeFormatNames()) || count($v) !== count(array_unique($v))))
+                            ->thenInvalid('Invalid auto_formats value %s. It must be a list of distinct formats among: '.implode(', ', $this->getAlternativeFormatNames()).'.')
+                        ->end()
                     ->end()
                     ->booleanNode('rasterize_svg')
                         ->defaultNull()
@@ -484,8 +523,31 @@ class JoliMediaBundle extends AbstractBundle
                     ->append($this->addProcessorOptionsNode())
                     ->append($this->addVotersNode())
                 ->end()
+                ->validate()
+                    ->always(function (array $v): array {
+                        if (isset($v['enable_auto_webp']) && null !== $v['auto_formats']) {
+                            throw new InvalidConfigurationException('The "enable_auto_webp" and "auto_formats" options cannot be both set, use "auto_formats" only.');
+                        }
+
+                        if (isset($v['enable_auto_webp'])) {
+                            $v['auto_formats'] = $v['enable_auto_webp'] ? ['webp'] : [];
+                        }
+
+                        unset($v['enable_auto_webp']);
+
+                        return $v;
+                    })
+                ->end()
             ->end()
         ;
+    }
+
+    /**
+     * @return string[]
+     */
+    private function getAlternativeFormatNames(): array
+    {
+        return array_map(static fn (Format $format): string => $format->value, Format::ALTERNATIVE_FORMATS);
     }
 
     private function addPixelRatiosNode(): NodeDefinition
@@ -1388,17 +1450,15 @@ class JoliMediaBundle extends AbstractBundle
             ]);
 
         foreach ($libraryConfig['variations'] as $variationName => $variationConfig) {
-            $addWebpVariation = (
-                !isset($variationConfig['format'])
-                || 'webp' !== $variationConfig['format']
-            ) && (
-                isset($variationConfig['enable_auto_webp']) && $variationConfig['enable_auto_webp']
-                || !isset($variationConfig['enable_auto_webp']) && $libraryConfig['enable_auto_webp']
-            );
+            $ownFormat = isset($variationConfig['format']) ? Format::fromName($variationConfig['format']) : null;
+            $autoFormats = array_values(array_filter(
+                $variationConfig['auto_formats'] ?? $libraryConfig['auto_formats'],
+                fn (string $format): bool => Format::fromName($format) !== $ownFormat,
+            ));
             $pixelRatios = count($variationConfig['pixel_ratios']) > 0 ? $variationConfig['pixel_ratios'] : (count($libraryConfig['pixel_ratios']) > 0 ? $libraryConfig['pixel_ratios'] : [1]);
 
             $ratioVariationServiceIds = [];
-            $ratioWebpVariationServiceIds = [];
+            $ratioAlternativeServiceIds = array_fill_keys($autoFormats, []);
 
             foreach ($pixelRatios as $pixelRatio) {
                 $ratioVariationName = $variationName;
@@ -1412,20 +1472,20 @@ class JoliMediaBundle extends AbstractBundle
                 $variationServiceId = $this->createVariationService($container, $builder, $libraryName, $libraryConfig, $ratioVariationName, $ratioVariationConfig);
                 $ratioVariationServiceIds[] = $variationServiceId;
 
-                if ($addWebpVariation) {
-                    $ratioVariationConfig['format'] = 'webp';
-                    $webpVariationServiceId = $this->createVariationService($container, $builder, $libraryName, $libraryConfig, $ratioVariationName.'.webp', $ratioVariationConfig);
-                    $ratioWebpVariationServiceIds[] = $webpVariationServiceId;
+                foreach ($autoFormats as $format) {
+                    $ratioVariationConfig['format'] = $format;
+                    $alternativeVariationServiceId = $this->createVariationService($container, $builder, $libraryName, $libraryConfig, $ratioVariationName.'.'.$format, $ratioVariationConfig);
+                    $ratioAlternativeServiceIds[$format][] = $alternativeVariationServiceId;
                     $container->services()
                         ->get($variationServiceId)
-                        ->call('setWebpAlternativeVariation', [service($webpVariationServiceId)])
+                        ->call('addAlternativeVariation', [service($alternativeVariationServiceId)])
                     ;
                 }
             }
 
             // link the variations of the different pixel ratios together
             if (count($ratioVariationServiceIds) > 1) {
-                foreach ([$ratioVariationServiceIds, $ratioWebpVariationServiceIds] as $siblingServiceIds) {
+                foreach ([$ratioVariationServiceIds, ...array_values($ratioAlternativeServiceIds)] as $siblingServiceIds) {
                     foreach ($siblingServiceIds as $siblingServiceId) {
                         $container->services()
                             ->get($siblingServiceId)

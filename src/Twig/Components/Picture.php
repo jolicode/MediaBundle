@@ -6,7 +6,6 @@ use JoliCode\MediaBundle\Exception\MediaNotFoundException;
 use JoliCode\MediaBundle\Library\LibraryContainer;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Resolver\Resolver;
-use JoliCode\MediaBundle\Variation\Variation;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
 #[AsTwigComponent(
@@ -18,7 +17,7 @@ class Picture
 
     public Media $media;
 
-    public bool $appendWebpAlternativeSource = false;
+    public bool $hasAlternativeSources = false;
 
     public bool $hasSources = false;
 
@@ -65,12 +64,7 @@ class Picture
         }
 
         $this->hasSources = [] !== $sources;
-        $this->appendWebpAlternativeSource = (null !== $variation)
-            && ($media
-                ->getLibrary()
-                ->getVariation($variation)
-                ->getWebpAlternativeVariation() instanceof Variation
-            );
+        $this->hasAlternativeSources = null !== $variation && $media->getLibrary()->getVariation($variation)->hasAlternativeVariations();
         $this->isMediaProcessable = $this->resolver->isMediaProcessable($media);
 
         $this->media = $media;

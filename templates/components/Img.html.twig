@@ -1,17 +1,11 @@
-{%- if this.webpAlternativeSrcset is not empty -%}
+{%- for srcset in this.alternativeSources -%}
     <twig:joli:Source
-        srcset="{{ this.webpAlternativeSrcset }}"
+        srcset="{{ srcset }}"
         sizes="{{ this.sizes }}"
         media="{{ this.media.media }}"
         skipAutoDimensions="{{ skipAutoDimensions }}"
     />
-{% elseif this.webpAlternativeSource is not null -%}
-    <twig:joli:Source
-        variation="{{ this.webpAlternativeSource }}"
-        media="{{ this.media.media }}"
-        skipAutoDimensions="{{ skipAutoDimensions }}"
-    />
-{% endif %}
+{% endfor %}
 <img
     src="{{ this.path }}"
     {{- attributes.defaults({ loading: 'lazy', decoding: 'async' }) }}

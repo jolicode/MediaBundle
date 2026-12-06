@@ -15,6 +15,8 @@ use JoliCode\MediaBundle\Transformer\TransformerChain;
 use JoliCode\MediaBundle\Variation\Variation;
 use JoliCode\MediaBundle\Variation\Voter\FormatVoter;
 use JoliCode\MediaBundle\Variation\Voter\MimeTypeVoter;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 
 class VariationTest extends BaseTestCase
@@ -188,18 +190,58 @@ class VariationTest extends BaseTestCase
         self::assertNull((new Variation('test_variation', Format::JPEG, $this->transformerChain))->mustStoreWhenCreatingMedia());
     }
 
-    public function testWebpAlternativeVariation(): void
+    public function testAlternativeVariations(): void
     {
-        $webpVariation = new Variation(
-            'test_variation_webp',
-            Format::WEBP,
-            $this->transformerChain,
-        );
+        $webpVariation = new Variation('test_variation.webp', Format::WEBP, $this->transformerChain);
+        $avifVariation = new Variation('test_variation.avif', Format::AVIF, $this->transformerChain);
+
+        self::assertFalse($this->variation->hasAlternativeVariations());
+        self::assertSame([], $this->variation->getAlternativeVariations());
+        self::assertNull($this->variation->getAlternativeVariation(Format::WEBP));
+
+        $this->variation->addAlternativeVariation($avifVariation);
+        $this->variation->addAlternativeVariation($webpVariation);
+
+        self::assertTrue($this->variation->hasAlternativeVariations());
+        self::assertSame($webpVariation, $this->variation->getAlternativeVariation(Format::WEBP));
+        self::assertSame($avifVariation, $this->variation->getAlternativeVariation(Format::AVIF));
+        self::assertNull($this->variation->getAlternativeVariation(Format::PNG));
+        // the configured order is kept
+        self::assertSame(['avif' => $avifVariation, 'webp' => $webpVariation], $this->variation->getAlternativeVariations());
+        self::assertSame(['avif' => $avifVariation, 'webp' => $webpVariation], $this->variation->cloneWithOutputFormat(Format::PNG)->getAlternativeVariations());
+    }
+
+    #[DataProvider('provideNonAlternativeFormats')]
+    public function testAnAlternativeVariationMustForceAnAlternativeFormat(?Format $format): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('The variation "other" cannot be an alternative of "test_variation": an alternative variation must force one of the avif, webp formats.');
+
+        $this->variation->addAlternativeVariation(new Variation('other', $format, $this->transformerChain));
+    }
+
+    /**
+     * @return iterable<string, array{Format|null}>
+     */
+    public static function provideNonAlternativeFormats(): iterable
+    {
+        yield 'no format' => [null];
+        yield 'png' => [Format::PNG];
+        yield 'jpeg' => [Format::JPEG];
+    }
+
+    #[IgnoreDeprecations]
+    public function testWebpAlternativeVariationLegacyMethods(): void
+    {
+        $webpVariation = new Variation('test_variation.webp', Format::WEBP, $this->transformerChain);
+
+        self::assertFalse($this->variation->hasWebpAlternativeVariation());
 
         $this->variation->setWebpAlternativeVariation($webpVariation);
 
         self::assertTrue($this->variation->hasWebpAlternativeVariation());
         self::assertSame($webpVariation, $this->variation->getWebpAlternativeVariation());
+        self::assertSame($webpVariation, $this->variation->getAlternativeVariation(Format::WEBP));
     }
 
     public function testPixelRatioVariations(): void

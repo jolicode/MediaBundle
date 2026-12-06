@@ -9,6 +9,12 @@
 - fix - A `joli:Source` component given a single `variation` now carries the `type` attribute of the format the variation forces, even when the variation file has not been generated yet
 - fix - The buttons of the EasyAdmin bridge no longer trigger the deprecation of the `variant` prop of the `ea:Button` component introduced by EasyAdmin 5.9: the new `joli_media_easy_admin_button_color()` Twig function gives them the `color` prop when the installed EasyAdmin knows it, the `variant` one otherwise
 - bc break - `Format::getAlternativeFormat()` and `Transformation::getAlternativeOutputFormat()` are renamed `getFallbackOutputFormat()`: they give the format a conversion falls back to when no processor outputs the current one, not an alternative format such as the AVIF and WebP ones of `auto_formats`
+- bc break - The `Variation` constructor takes an `$alternativeVariations` array instead of the `$webpAlternativeVariation` argument
+- bc break - The `webpAlternativeSource` and `webpAlternativeSrcset` properties of the `joli:Img` component are replaced by `alternativeSources`, the `webpAlternativeSrcset` property of the `joli:Source` component by `alternativeSrcsets`, the `appendWebpAlternativeSource` property of the `joli:Picture` component by `hasAlternativeSources`, and the `allowAppendWebpAlternativeSource` mount argument of `joli:Img` by `allowAppendAlternativeSources`
+- bc break - The `sources` of the `joli:Picture` component given by variation name now come with the `<source>` tags of their alternative formats, like the sources given as a `srcset` map already did
+- deprecation - The `enable_auto_webp` option, at the library and variation levels, is deprecated in favour of `auto_formats`: `enable_auto_webp: true` is the same as `auto_formats: [webp]`, and `enable_auto_webp: false` on a variation the same as `auto_formats: []`
+- deprecation - `Variation::getWebpAlternativeVariation()`, `hasWebpAlternativeVariation()` and `setWebpAlternativeVariation()` are deprecated in favour of `getAlternativeVariation(Format::WEBP)`, `hasAlternativeVariations()` and `addAlternativeVariation()`
+- feature - The `auto_formats` option lists the formats (`avif`, `webp`) the variations are automatically duplicated into: the `joli:Picture` component outputs one `<source>` tag per format, in the configured order, so that AVIF can be served to the browsers supporting it and WebP to the others - see the [variations documentation](doc/variations/variations.rst)
 
 ## [0.12.0] - 2026-11-30
 

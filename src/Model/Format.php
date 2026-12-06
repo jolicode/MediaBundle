@@ -13,6 +13,11 @@ enum Format: string
     case TIFF = 'tiff';
     case WEBP = 'webp';
 
+    /**
+     * The formats a variation may be automatically duplicated into, as browsers may prefer them to its own format.
+     */
+    public const ALTERNATIVE_FORMATS = [self::AVIF, self::WEBP];
+
     public static function fromName(string $name): ?self
     {
         $name = strtolower($name);
@@ -76,6 +81,11 @@ enum Format: string
     public function supportsTransparency(): bool
     {
         return self::JPEG !== $this;
+    }
+
+    public function isAlternativeFormat(): bool
+    {
+        return \in_array($this, self::ALTERNATIVE_FORMATS, true);
     }
 
     public function identical(string $value): bool

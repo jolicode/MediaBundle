@@ -1,5 +1,5 @@
 {% props alt = null, skipAutoDimensions = false, library = null, sources = { }, variation = null %}
-{% if this.isMediaProcessable and (this.hasSources or this.appendWebpAlternativeSource) %}
+{% if this.isMediaProcessable and (this.hasSources or this.hasAlternativeSources) %}
     <picture {{ attributes.nested('picture') }}>
         {% for source in sources %}
             {% if source is iterable %}
@@ -24,7 +24,7 @@
             library="{{ library }}"
             variation="{{ variation }}"
             skipAutoDimensions="{{ skipAutoDimensions }}"
-            allowAppendWebpAlternativeSource="{{ true }}"
+            allowAppendAlternativeSources="{{ true }}"
             alt="{{ alt }}"
             attributes="{{ attributes.nested('img').defaults({ loading: 'lazy', decoding: 'async' }) }}"
         />

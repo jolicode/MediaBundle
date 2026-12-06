@@ -33,16 +33,40 @@ Configuration options
 
 Variations expose some configuration options that can be used to customize their behavior:
 
-enable_auto_webp
-~~~~~~~~~~~~~~~~
+auto_formats
+~~~~~~~~~~~~
 
-This is a boolean that enables the automatic generation of WebP variations for the media.
+This is a list of formats (``avif`` and ``webp`` are supported) the variation is automatically duplicated into, in addition to its own format.
 
-When enabled, if the variation format is not already forced to "webp", the variation will be duplicated in WebP format, in addition to the original format. This will create a new variation with the same name as the original one, suffixed with "``_webp``".
+For each listed format that differs from the variation format, a new variation is created with the same name as the original one, suffixed with the format: ``thumbnail.webp`` for a variation named ``thumbnail``, which the URLs and the variation names expose as ``thumbnail-webp``. If ``pixel_ratios`` are also configured, the ``@2x`` variations are duplicated as well, as ``thumbnail-2x-webp``.
 
-For example, if you define a variation named "``thumbnail``" and enable this option, two variations will be generated: "``thumbnail``" (in the original format) and "``thumbnail_webp``" (in WebP format).
+The `twig:joli:Picture <../misc-features/twig-components.rst>`_ component outputs one ``<source>`` tag per alternative format, in the configured order, so that browsers pick the first format they support. List the most efficient format first: ``[avif, webp]`` serves AVIF to the browsers that support it, WebP to the others, and the variation own format to the rest.
 
-If ``enable_auto_webp`` is not defined in a variation, the value of the ``enable_auto_webp`` option defined in the library configuration is used instead.
+.. code-block:: yaml
+
+    joli_media:
+        libraries:
+            example_library:
+                auto_formats: [avif, webp]
+                variations:
+                    thumbnail:
+                        transformers:
+                            thumbnail:
+                                width: 100
+                                height: 100
+                    # opts out of the library-level setting
+                    original_format_only:
+                        auto_formats: []
+
+If ``auto_formats`` is not defined in a variation, the value of the ``auto_formats`` option defined in the library configuration is used instead. An empty list disables the alternative formats for the variation.
+
+.. caution::
+
+    AVIF variations are produced by the ``imagine`` processor, which needs an AVIF-capable driver: an ``imagick`` extension built with ``libheif`` and an AV1 encoder, or a ``gd`` extension built with ``libavif``. Run the ``joli:media:debug:processors`` `command <../misc-features/commands.rst>`_ to check that AVIF is listed among the output formats of the processor before enabling it. Encoding AVIF is also several times slower than WebP: consider the ``must_store_when_generating_url`` setting or the ``joli:media:convert`` command to generate the variations ahead of time.
+
+.. note::
+
+    The ``enable_auto_webp`` boolean option, at the library and variation levels, is deprecated since 0.13.0: ``enable_auto_webp: true`` is the same as ``auto_formats: [webp]``, and ``enable_auto_webp: false`` on a variation the same as ``auto_formats: []``.
 
 format
 ~~~~~~
@@ -51,14 +75,14 @@ This is a string that defines the format of the variation. If not set, the origi
 
 .. tip::
 
-    There are chances that, for compatibility reasons, you want to keep the original image format. In this case, you can omit the ``format`` key in the variation configuration. If you wish to generate variations both in the original format and in WebP format, you can define two variations with the same transformers, one without the ``format`` key, and one with the ``format`` key set to ``webp``. A better alternative, however, is to use the ``enable_auto_webp`` configuration directive above, which will automatically generate an additional WebP variation.
+    There are chances that, for compatibility reasons, you want to keep the original image format. In this case, you can omit the ``format`` key in the variation configuration. If you wish to generate variations both in the original format and in WebP format, you can define two variations with the same transformers, one without the ``format`` key, and one with the ``format`` key set to ``webp``. A better alternative, however, is to use the ``auto_formats`` configuration directive above, which will automatically generate the additional WebP variation.
 
 must_store_when_generating_url
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 This is a boolean that defines whether the variation file must be generated and stored when its URL is generated - see the `URL generation documentation <../misc-features/url-generation.rst>`_.
 
-If not defined (or set to ``null``), the value of the ``must_store_when_generating_url`` option defined in the library ``cache`` configuration is used instead. Setting it explicitly to ``true`` or ``false`` overrides the library-level value for this variation only. The variation clones (the ``@2x`` pixel-ratio variations and the automatic WebP alternatives) inherit the value of the variation they are cloned from.
+If not defined (or set to ``null``), the value of the ``must_store_when_generating_url`` option defined in the library ``cache`` configuration is used instead. Setting it explicitly to ``true`` or ``false`` overrides the library-level value for this variation only. The variation clones (the ``@2x`` pixel-ratio variations and the automatic alternative formats) inherit the value of the variation they are cloned from.
 
 .. code-block:: yaml
 
@@ -106,7 +130,7 @@ This setting is useful to easily generate images that are optimized for high-DPI
 
 This is an array of integers that defines the pixel ratios for which the variation can be generated. When enabled, the variation will be duplicated for each pixel ratio defined in this array, and it will create new variations with the same name as the original one, suffixed with "``@{ratio}x``".
 
-For example, if you define a variation named "``thumbnail``" and set this option to ``[1, 2]``, it will duplicate the variation for pixel ratios 2x, in addition to the 1x version. Two variations will be available: "``thumbnail``" (for the 1x version) and "``thumbnail@2x``" (for the 2x version). You'll be able to explicitly request either variation. If the ``enable_auto_webp`` option is also enabled, the WebP versions will also be generated, resulting in four variations: "``thumbnail``", "``thumbnail@2x``", "``thumbnail_webp``" and "``thumbnail_webp@2x``".
+For example, if you define a variation named "``thumbnail``" and set this option to ``[1, 2]``, it will duplicate the variation for pixel ratios 2x, in addition to the 1x version. Two variations will be available: "``thumbnail``" (for the 1x version) and "``thumbnail@2x``" (for the 2x version). You'll be able to explicitly request either variation. If the ``auto_formats`` option lists ``webp``, the WebP versions will also be generated, resulting in four variations: "``thumbnail``", "``thumbnail@2x``", "``thumbnail-webp``" and "``thumbnail-2x-webp``".
 
 If you use the `twig:joli:Img <../misc-features/twig-components.rst>`_ or `twig:joli:Picture <../misc-features/twig-components.rst>`_ component with this ``thumbnail`` variation, the generated HTML markup will include all the derived variations in a ``srcset`` attribute, so that the correct pixel-ratio version is used by devices with higher pixel-density screens. You do not have to name the derived variations: they are found from the definition of the variation you asked for. Set the ``autoSrcset`` attribute of the component to ``false`` to opt out.
 
@@ -167,7 +191,7 @@ Here is a full example of a variation configuration:
             example_library:
                 variations:
                     profile_picture:
-                        enable_auto_webp: true
+                        auto_formats: [avif, webp]
                         pixel_ratios: [1, 2, 3]
                         post_processors:
                             jpegoptim:
@@ -189,7 +213,7 @@ Here is a full example of a variation configuration:
 
 Here are some explanations about this configuration:
 
-- ``enable_auto_webp: true``: this will generate the variation in WebP format, in addition to the original format. In other words, you can either explicitly request the ``profile_picture_webp`` variation, which will generate the image in WebP format. If you use the `twig:joli:Picture <../misc-features/twig-components.rst>`_ component, the WebP version will be automatically used by browsers that support it.
+- ``auto_formats: [avif, webp]``: this will generate the variation in AVIF and WebP formats, in addition to the original format. In other words, you can explicitly request the ``profile_picture-avif`` and ``profile_picture-webp`` variations. If you use the `twig:joli:Picture <../misc-features/twig-components.rst>`_ component, the AVIF version will be automatically used by browsers that support it, and the WebP one by the others.
 - ``pixel_ratios: [1, 2, 3]``: this will generate the variation for pixel ratios 2x and 3x in addition to the 1x version. In other words, you can explicitly request the ``profile_picture@2x`` and ``profile_picture@3x`` variations. If you use the `twig:joli:Picture <../misc-features/twig-components.rst>`_ component, the correct pixel-ratio version will be automatically used by browsers that support it.
 - ``post_processors``: this will optimize the JPEG images using jpegoptim with a maximum quality of 60.
 - ``processors``: this will ensure that, if the Imagine processor is used, it will use a JPEG quality of 99.

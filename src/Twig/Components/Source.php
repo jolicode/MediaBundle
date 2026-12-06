@@ -7,7 +7,6 @@ use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Model\Srcset;
 use JoliCode\MediaBundle\Model\SrcsetCandidate;
 use JoliCode\MediaBundle\Srcset\SrcsetBuilder;
-use JoliCode\MediaBundle\Variation\Variation;
 use League\Flysystem\UnableToReadFile;
 use Psr\Log\LoggerInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
@@ -28,9 +27,9 @@ class Source
     public ?int $width = null;
 
     /**
-     * @var array<string, string>|null
+     * @var array<value-of<Format>, array<string, string>> format => [descriptor => variation name]
      */
-    public ?array $webpAlternativeSrcset = [];
+    public array $alternativeSrcsets = [];
 
     public function __construct(
         private readonly SrcsetBuilder $srcsetBuilder,
@@ -51,32 +50,16 @@ class Source
         $this->media = $media;
 
         if (null !== $variation) {
-            $candidate = $this->srcsetBuilder->createCandidate($media, $variation, '', skipDimensions: $skipAutoDimensions);
-
-            if (!$candidate instanceof SrcsetCandidate) {
-                throw new \InvalidArgumentException(\sprintf('Media variation "%s" not found for the media "%s".', $variation, $media->getPath()));
-            }
-
-            $this->srcset = new Srcset($candidate);
-            $this->width = $candidate->width;
-            $this->height = $candidate->height;
-
-            $this->type = $candidate->mimeType;
-
-            return;
-        }
-
-        if (null === $srcset) {
+            $srcset = ['' => $variation];
+        } elseif (null === $srcset) {
             throw new \InvalidArgumentException('You must provide either a srcset or a variation name');
-        }
-
-        if (\is_string($srcset)) {
+        } elseif (\is_string($srcset)) {
             $srcset = ['' => $srcset];
         }
 
         $candidates = [];
         $types = [];
-        $webpAlternativeSrcset = [];
+        $alternativeSrcsets = [];
 
         foreach ($srcset as $descriptor => $name) {
             try {
@@ -103,19 +86,12 @@ class Source
                 $this->height = $candidate->height;
             }
 
-            if (!$skipAutoDimensions && $mediaVariation->isStored()) {
+            if (null !== $candidate->mimeType) {
                 $types[] = $candidate->mimeType;
-            } elseif ($mediaVariation->getVariation()->getFormat() instanceof Format) {
-                // if the variation forces a format, we can use it to determine the mime type
-                $types[] = $mediaVariation->getVariation()->getFormat()->getMimeType();
             }
 
-            if (!\in_array('image/webp', $types, true)) {
-                $webpAlternativeVariation = $mediaVariation->getVariation()->getWebpAlternativeVariation();
-
-                if ($webpAlternativeVariation instanceof Variation) {
-                    $webpAlternativeSrcset[$descriptor] = $webpAlternativeVariation->getName();
-                }
+            foreach ($mediaVariation->getVariation()->getAlternativeVariations() as $format => $alternativeVariation) {
+                $alternativeSrcsets[$format][$descriptor] = $alternativeVariation->getName();
             }
         }
 
@@ -134,8 +110,10 @@ class Source
 
         $this->srcset = new Srcset(...$candidates);
 
-        if ('image/webp' !== $this->type) {
-            $this->webpAlternativeSrcset = $webpAlternativeSrcset;
+        foreach ($alternativeSrcsets as $format => $alternativeSrcset) {
+            if (Format::from($format)->getMimeType() !== $this->type) {
+                $this->alternativeSrcsets[$format] = $alternativeSrcset;
+            }
         }
     }
 }

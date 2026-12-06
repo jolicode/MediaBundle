@@ -29,7 +29,7 @@ return static function (ContainerConfigurator $container): void {
                         'path' => '/media/cache/',
                     ],
                 ],
-                'enable_auto_webp' => true,
+                'auto_formats' => ['webp'],
                 'variations' => [
                     'variation-standard' => [
                         'transformers' => [
@@ -66,6 +66,17 @@ return static function (ContainerConfigurator $container): void {
                             'resize' => [
                                 'width' => 100,
                                 'height' => 100,
+                                'mode' => 'inside',
+                                'allow_upscale' => false,
+                            ],
+                        ],
+                    ],
+                    'variation-modern' => [
+                        'auto_formats' => ['avif', 'webp'],
+                        'transformers' => [
+                            'resize' => [
+                                'width' => 180,
+                                'height' => 109,
                                 'mode' => 'inside',
                                 'allow_upscale' => false,
                             ],
@@ -110,7 +121,7 @@ return static function (ContainerConfigurator $container): void {
                         'path' => '/media-auto-generate/cache/',
                     ],
                 ],
-                'enable_auto_webp' => true,
+                'auto_formats' => ['webp'],
                 'variations' => [
                     'variation-standard' => [
                         'transformers' => [

@@ -54,6 +54,9 @@ class PictureTest extends WebTestCase
         $converter->convert($media, 'default', 'variation-retina-webp');
         $converter->convert($media, 'default', 'variation-retina-2x');
         $converter->convert($media, 'default', 'variation-retina-2x-webp');
+        $converter->convert($media, 'default', 'variation-modern');
+        $converter->convert($media, 'default', 'variation-modern-avif');
+        $converter->convert($media, 'default', 'variation-modern-webp');
 
         // store the self::PARTIALLY_STORED_MEDIA media but none of its variations
         $binary = new Binary('image/jpeg', Format::JPEG->value, BaseTestCase::getFixtureBinaryContent(BaseTestCase::JPEG_FIXTURE_PATH));
@@ -147,6 +150,34 @@ class PictureTest extends WebTestCase
             ],
             '<picture><source srcset="/media/cache/variation-standard-webp/partially-stored-media.b16d66f4.webp" type="image/webp" width="145" height="109"></source><img src="/media/cache/variation-standard/partially-stored-media.jpg" loading="lazy" decoding="async" alt="Alternative text" width="145" height="109"></picture>',
         ];
+        yield 'picture-tag-auto-formats' => [
+            Picture::class,
+            [
+                'path' => self::COMPLETELY_STORED_MEDIA,
+                'variation' => 'variation-modern',
+                'alt' => 'Alternative text',
+            ],
+            '<picture><source srcset="/media/cache/variation-modern-avif/circle-pattern.d601f6f2.avif" type="image/avif" width="145" height="109"></source><source srcset="/media/cache/variation-modern-webp/circle-pattern.d601f6f2.webp" type="image/webp" width="145" height="109"></source><img src="/media/cache/variation-modern/circle-pattern.jpg" loading="lazy" decoding="async" alt="Alternative text" width="145" height="109"></picture>',
+        ];
+        yield 'partial-picture-tag-auto-formats' => [
+            Picture::class,
+            [
+                'path' => self::PARTIALLY_STORED_MEDIA,
+                'variation' => 'variation-modern',
+                'alt' => 'Alternative text',
+            ],
+            '<picture><source srcset="/media/cache/variation-modern-avif/partially-stored-media.b16d66f4.avif" type="image/avif" width="145" height="109"></source><source srcset="/media/cache/variation-modern-webp/partially-stored-media.b16d66f4.webp" type="image/webp" width="145" height="109"></source><img src="/media/cache/variation-modern/partially-stored-media.jpg" loading="lazy" decoding="async" alt="Alternative text" width="145" height="109"></picture>',
+        ];
+        yield 'picture-with-sources-auto-formats' => [
+            Picture::class,
+            [
+                'path' => self::COMPLETELY_STORED_MEDIA,
+                'variation' => 'variation-standard',
+                'alt' => 'Alternative text',
+                'sources' => ['variation-modern'],
+            ],
+            '<picture><source srcset="/media/cache/variation-modern-avif/circle-pattern.d601f6f2.avif" type="image/avif" width="145" height="109"></source><source srcset="/media/cache/variation-modern-webp/circle-pattern.d601f6f2.webp" type="image/webp" width="145" height="109"></source><source srcset="/media/cache/variation-modern/circle-pattern.jpg" type="image/jpeg" width="145" height="109"></source><source srcset="/media/cache/variation-standard-webp/circle-pattern.d601f6f2.webp" type="image/webp" width="145" height="109"></source><img src="/media/cache/variation-standard/circle-pattern.jpg" loading="lazy" decoding="async" alt="Alternative text" width="145" height="109"></picture>',
+        ];
         yield 'picture-tag-pixel-ratios' => [
             Picture::class,
             [
@@ -196,7 +227,7 @@ class PictureTest extends WebTestCase
                 'img:class' => 'img-class',
                 'sources' => ['variation-standard', 'variation-large'],
             ],
-            '<picture class="picture-class"><source srcset="/media/cache/variation-standard/circle-pattern.jpg" type="image/jpeg" width="145" height="109"></source><source srcset="/media/cache/variation-large/circle-pattern.jpg" type="image/jpeg" width="800" height="600"></source><source srcset="/media/cache/variation-standard-webp/circle-pattern.d601f6f2.webp" type="image/webp" width="145" height="109"></source><img src="/media/cache/variation-standard/circle-pattern.jpg" loading="lazy" decoding="async" class="img-class" alt="Alternative text" width="145" height="109"></picture>',
+            '<picture class="picture-class"><source srcset="/media/cache/variation-standard-webp/circle-pattern.d601f6f2.webp" type="image/webp" width="145" height="109"></source><source srcset="/media/cache/variation-standard/circle-pattern.jpg" type="image/jpeg" width="145" height="109"></source><source srcset="/media/cache/variation-large-webp/circle-pattern.d601f6f2.webp" type="image/webp" width="800" height="600"></source><source srcset="/media/cache/variation-large/circle-pattern.jpg" type="image/jpeg" width="800" height="600"></source><source srcset="/media/cache/variation-standard-webp/circle-pattern.d601f6f2.webp" type="image/webp" width="145" height="109"></source><img src="/media/cache/variation-standard/circle-pattern.jpg" loading="lazy" decoding="async" class="img-class" alt="Alternative text" width="145" height="109"></picture>',
         ];
         yield 'picture-with-sources-and-skipAutoDimensions' => [
             Picture::class,
@@ -209,7 +240,7 @@ class PictureTest extends WebTestCase
                 'sources' => ['variation-standard', 'variation-large'],
                 'skipAutoDimensions' => true,
             ],
-            '<picture class="picture-class"><source srcset="/media/cache/variation-standard/circle-pattern.jpg" type="image/jpeg"></source><source srcset="/media/cache/variation-large/circle-pattern.jpg" type="image/jpeg"></source><source srcset="/media/cache/variation-standard-webp/circle-pattern.d601f6f2.webp" type="image/webp"></source><img src="/media/cache/variation-standard/circle-pattern.jpg" loading="lazy" decoding="async" class="img-class" alt="Alternative text"></picture>',
+            '<picture class="picture-class"><source srcset="/media/cache/variation-standard-webp/circle-pattern.d601f6f2.webp" type="image/webp"></source><source srcset="/media/cache/variation-standard/circle-pattern.jpg" type="image/jpeg"></source><source srcset="/media/cache/variation-large-webp/circle-pattern.d601f6f2.webp" type="image/webp"></source><source srcset="/media/cache/variation-large/circle-pattern.jpg" type="image/jpeg"></source><source srcset="/media/cache/variation-standard-webp/circle-pattern.d601f6f2.webp" type="image/webp"></source><img src="/media/cache/variation-standard/circle-pattern.jpg" loading="lazy" decoding="async" class="img-class" alt="Alternative text"></picture>',
         ];
         yield 'partial-picture-with-sources' => [
             Picture::class,
@@ -221,7 +252,7 @@ class PictureTest extends WebTestCase
                 'img:class' => 'img-class',
                 'sources' => ['variation-standard', 'variation-large'],
             ],
-            '<picture class="picture-class"><source srcset="/media/cache/variation-standard/partially-stored-media.jpg" width="145" height="109"></source><source srcset="/media/cache/variation-large/partially-stored-media.jpg" width="800" height="600"></source><source srcset="/media/cache/variation-standard-webp/partially-stored-media.b16d66f4.webp" type="image/webp" width="145" height="109"></source><img src="/media/cache/variation-standard/partially-stored-media.jpg" loading="lazy" decoding="async" class="img-class" alt="Alternative text" width="145" height="109"></picture>',
+            '<picture class="picture-class"><source srcset="/media/cache/variation-standard-webp/partially-stored-media.b16d66f4.webp" type="image/webp" width="145" height="109"></source><source srcset="/media/cache/variation-standard/partially-stored-media.jpg" width="145" height="109"></source><source srcset="/media/cache/variation-large-webp/partially-stored-media.b16d66f4.webp" type="image/webp" width="800" height="600"></source><source srcset="/media/cache/variation-large/partially-stored-media.jpg" width="800" height="600"></source><source srcset="/media/cache/variation-standard-webp/partially-stored-media.b16d66f4.webp" type="image/webp" width="145" height="109"></source><img src="/media/cache/variation-standard/partially-stored-media.jpg" loading="lazy" decoding="async" class="img-class" alt="Alternative text" width="145" height="109"></picture>',
         ];
         yield 'partial-picture-with-sources-and-skipAutoDimensions' => [
             Picture::class,
@@ -234,7 +265,7 @@ class PictureTest extends WebTestCase
                 'sources' => ['variation-standard', 'variation-large'],
                 'skipAutoDimensions' => true,
             ],
-            '<picture class="picture-class"><source srcset="/media/cache/variation-standard/partially-stored-media.jpg"></source><source srcset="/media/cache/variation-large/partially-stored-media.jpg"></source><source srcset="/media/cache/variation-standard-webp/partially-stored-media.b16d66f4.webp" type="image/webp"></source><img src="/media/cache/variation-standard/partially-stored-media.jpg" loading="lazy" decoding="async" class="img-class" alt="Alternative text"></picture>',
+            '<picture class="picture-class"><source srcset="/media/cache/variation-standard-webp/partially-stored-media.b16d66f4.webp" type="image/webp"></source><source srcset="/media/cache/variation-standard/partially-stored-media.jpg"></source><source srcset="/media/cache/variation-large-webp/partially-stored-media.b16d66f4.webp" type="image/webp"></source><source srcset="/media/cache/variation-large/partially-stored-media.jpg"></source><source srcset="/media/cache/variation-standard-webp/partially-stored-media.b16d66f4.webp" type="image/webp"></source><img src="/media/cache/variation-standard/partially-stored-media.jpg" loading="lazy" decoding="async" class="img-class" alt="Alternative text"></picture>',
         ];
         yield 'auto-generate-partial-picture-with-sources' => [
             Picture::class,
@@ -247,7 +278,7 @@ class PictureTest extends WebTestCase
                 'img:class' => 'img-class',
                 'sources' => ['variation-standard'],
             ],
-            '<picture class="picture-class"><source srcset="/media-auto-generate/cache/variation-standard/partially-stored-media.jpg" type="image/jpeg" width="145" height="109"></source><source srcset="/media-auto-generate/cache/variation-standard-webp/partially-stored-media.b16d66f4.webp" type="image/webp" width="145" height="109"></source><img src="/media-auto-generate/cache/variation-standard/partially-stored-media.jpg" loading="lazy" decoding="async" class="img-class" alt="Alternative text" width="145" height="109"></picture>',
+            '<picture class="picture-class"><source srcset="/media-auto-generate/cache/variation-standard-webp/partially-stored-media.b16d66f4.webp" type="image/webp" width="145" height="109"></source><source srcset="/media-auto-generate/cache/variation-standard/partially-stored-media.jpg" type="image/jpeg" width="145" height="109"></source><source srcset="/media-auto-generate/cache/variation-standard-webp/partially-stored-media.b16d66f4.webp" type="image/webp" width="145" height="109"></source><img src="/media-auto-generate/cache/variation-standard/partially-stored-media.jpg" loading="lazy" decoding="async" class="img-class" alt="Alternative text" width="145" height="109"></picture>',
         ];
         yield 'picture-with-media-and-string-srcset' => [
             Picture::class,
