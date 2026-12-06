@@ -16,6 +16,7 @@ use function Castor\Docker\about;
 use function Castor\Docker\build;
 use function Castor\Docker\docker_compose_run;
 use function Castor\Docker\up;
+use function Castor\fs;
 use function Castor\io;
 use function Castor\notify;
 use function Castor\watch;
@@ -143,6 +144,14 @@ function install(bool $useLocalBundle = true): void
 
             if (is_file($dockerComposerLock) && filemtime($dockerComposerLock) < filemtime("{$basePath}/composer.lock")) {
                 unlink($dockerComposerLock);
+            }
+
+            // composer refuses to replace a Packagist copy with a path package
+            // whose source contains the vendor directory
+            $vendorBundle = "{$basePath}/vendor/jolicode/media-bundle";
+
+            if (is_dir($vendorBundle) && !is_link($vendorBundle)) {
+                fs()->remove($vendorBundle);
             }
 
             $environment = ['COMPOSER' => 'docker-composer.json'];
