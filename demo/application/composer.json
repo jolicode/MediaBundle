@@ -17,14 +17,14 @@
         "pagerfanta/doctrine-orm-adapter": "^4.11",
         "sonata-project/doctrine-orm-admin-bundle": "^4.22",
         "stof/doctrine-extensions-bundle": "^1.15.3",
-        "sylius/bootstrap-admin-ui": "^0.14.3",
-        "sylius/ui-translations": "^0.14.3",
-        "symfony/console": "8.1.*",
-        "symfony/dotenv": "8.1.*",
+        "sylius/bootstrap-admin-ui": "^0.15.0",
+        "sylius/ui-translations": "^0.15.0",
+        "symfony/console": "8.2.*",
+        "symfony/dotenv": "8.2.*",
         "symfony/flex": "^2.12",
-        "symfony/framework-bundle": "8.1.*",
-        "symfony/runtime": "8.1.*",
-        "symfony/yaml": "8.1.*"
+        "symfony/framework-bundle": "8.2.*",
+        "symfony/runtime": "8.2.*",
+        "symfony/yaml": "8.2.*"
     },
     "config": {
         "allow-plugins": {
@@ -73,12 +73,12 @@
     "extra": {
         "symfony": {
             "allow-contrib": false,
-            "require": "8.1.*"
+            "require": "8.2.*"
         }
     },
     "require-dev": {
-        "symfony/debug-bundle": "8.1.*",
+        "symfony/debug-bundle": "8.2.*",
         "symfony/maker-bundle": "^1.68.0",
-        "symfony/web-profiler-bundle": "8.1.*"
+        "symfony/web-profiler-bundle": "8.2.*"
     }
 }
