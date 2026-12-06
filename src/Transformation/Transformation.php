@@ -60,9 +60,9 @@ class Transformation
         );
     }
 
-    public function getAlternativeOutputFormat(): ?string
+    public function getFallbackOutputFormat(): ?string
     {
-        return Format::fromName($this->getOutputFormat())?->getAlternativeFormat()?->value;
+        return Format::fromName($this->getOutputFormat())?->getFallbackOutputFormat()?->value;
     }
 
     /**
@@ -238,8 +238,8 @@ class Transformation
     {
         $outputFormats = [$this->getOutputFormat()];
 
-        if (null !== $this->getAlternativeOutputFormat()) {
-            $outputFormats[] = $this->getAlternativeOutputFormat();
+        if (null !== $this->getFallbackOutputFormat()) {
+            $outputFormats[] = $this->getFallbackOutputFormat();
         }
 
         return $outputFormats;

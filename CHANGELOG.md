@@ -8,6 +8,7 @@
 - fix - The `joli_media`, `joli_media_url` and `joli_media_absolute_url` Twig filters now return `null` and log a warning when the media cannot be found, instead of throwing a `MediaNotFoundException` that a template cannot catch
 - fix - A `joli:Source` component given a single `variation` now carries the `type` attribute of the format the variation forces, even when the variation file has not been generated yet
 - fix - The buttons of the EasyAdmin bridge no longer trigger the deprecation of the `variant` prop of the `ea:Button` component introduced by EasyAdmin 5.9: the new `joli_media_easy_admin_button_color()` Twig function gives them the `color` prop when the installed EasyAdmin knows it, the `variant` one otherwise
+- bc break - `Format::getAlternativeFormat()` and `Transformation::getAlternativeOutputFormat()` are renamed `getFallbackOutputFormat()`: they give the format a conversion falls back to when no processor outputs the current one, not an alternative format such as the AVIF and WebP ones of `auto_formats`
 
 ## [0.12.0] - 2026-11-30
 
@@ -20,6 +21,7 @@
 - fix - Remove the Symfony 8.2 deprecations triggered by the route loader, which implemented `RouteLoaderInterface`, and by the original storage, which received the event dispatcher through its deprecated class alias
 - security - The flash messages of the EasyAdmin and SonataAdmin bridges are now escaped: both admins render them as raw HTML, so a crafted path or file name could run a script in the browser of an administrator
 - security - A path containing a `..` segment, such as `folder/..`, could get past the checks of the admin bridges and of the storage (the library root, the trash directory, the voter) and delete or move the whole library. `Resolver::normalizePath()` now normalizes the paths like Flysystem does: it resolves the `.` and `..` segments, turns backslashes into slashes, and throws a `PathTraversalDetected` exception for a path going above the root
+
 
 ## [0.11.0] - 2026-11-26
 

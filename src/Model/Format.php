@@ -27,12 +27,12 @@ enum Format: string
 
     /**
      * If a variation does not define a target format and no processor is able to output the current format,
-     * this method returns an alternative format that can be used as a fallback.
+     * this method returns the format to fall back to.
      *
      * For example, if no processor is able to output HEIF, a variation that does not define a specific target
      * format will return a JPEG content instead. As no processor outputs SVG, a SVG media is rasterized to PNG.
      */
-    public function getAlternativeFormat(): ?Format
+    public function getFallbackOutputFormat(): ?Format
     {
         return match ($this) {
             self::HEIF => self::JPEG,

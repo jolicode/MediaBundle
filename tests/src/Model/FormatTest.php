@@ -12,7 +12,7 @@ class FormatTest extends TestCase
         self::assertSame(Format::SVG, Format::fromName('SVG'));
         self::assertSame('image/svg+xml', Format::SVG->getMimeType());
         self::assertSame(['svg'], Format::SVG->getPossibleExtensions());
-        self::assertSame(Format::PNG, Format::SVG->getAlternativeFormat());
+        self::assertSame(Format::PNG, Format::SVG->getFallbackOutputFormat());
     }
 
     public function testOnlyJpegDoesNotSupportTransparency(): void
