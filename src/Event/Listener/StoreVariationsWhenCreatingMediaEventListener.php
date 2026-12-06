@@ -55,11 +55,11 @@ readonly class StoreVariationsWhenCreatingMediaEventListener
 
         try {
             $media = $media instanceof Media ? $media : $this->resolver->resolveMedia($path, $library->getName());
-        } catch (\Exception $exception) {
-            $this->logger?->error(\sprintf('Unable to resolve the media "%s" of the library "%s" to store its variations: %s', $path, $library->getName(), $exception->getMessage()), [
+        } catch (\Throwable $throwable) {
+            $this->logger?->error(\sprintf('Unable to resolve the media "%s" of the library "%s" to store its variations: %s', $path, $library->getName(), $throwable->getMessage()), [
                 'library' => $library->getName(),
                 'path' => $path,
-                'exception' => $exception,
+                'exception' => $throwable,
             ]);
 
             return;
@@ -72,7 +72,7 @@ readonly class StoreVariationsWhenCreatingMediaEventListener
                 // stay at its previous path - so checking would only cost a
                 // request to the storage backend per variation
                 $this->converter->convert($media, $library->getName(), $variation->getName(), force: true);
-            } catch (\Exception $exception) {
+            } catch (\Throwable $exception) {
                 $this->logger?->error(\sprintf('Unable to store the variation "%s" of the media "%s" of the library "%s": %s', $variation->getName(), $path, $library->getName(), $exception->getMessage()), [
                     'library' => $library->getName(),
                     'path' => $path,
