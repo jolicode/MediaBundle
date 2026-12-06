@@ -15,6 +15,7 @@
 - deprecation - The `enable_auto_webp` option, at the library and variation levels, is deprecated in favour of `auto_formats`: `enable_auto_webp: true` is the same as `auto_formats: [webp]`, and `enable_auto_webp: false` on a variation the same as `auto_formats: []`
 - deprecation - `Variation::getWebpAlternativeVariation()`, `hasWebpAlternativeVariation()` and `setWebpAlternativeVariation()` are deprecated in favour of `getAlternativeVariation(Format::WEBP)`, `hasAlternativeVariations()` and `addAlternativeVariation()`
 - feature - The `auto_formats` option lists the formats (`avif`, `webp`) the variations are automatically duplicated into: the `joli:Picture` component outputs one `<source>` tag per format, in the configured order, so that AVIF can be served to the browsers supporting it and WebP to the others - see the [variations documentation](doc/variations/variations.rst)
+- improvement - The `imagine` processor only announces the AVIF output format when its driver supports it, so the `joli:media:debug:processors` command and the profiler tell whether AVIF variations can be generated
 
 ## [0.12.0] - 2026-11-30
 

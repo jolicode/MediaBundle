@@ -64,7 +64,13 @@ readonly class Imagine extends AbstractProcessor implements ProcessorInterface
      */
     public function getProcessableOutputFormats(): array
     {
-        return [Format::AVIF, Format::GIF, Format::JPEG, Format::PNG, Format::WEBP];
+        $formats = [Format::GIF, Format::JPEG, Format::PNG, Format::WEBP];
+
+        if ($this->supportsAvifOutput()) {
+            array_unshift($formats, Format::AVIF);
+        }
+
+        return $formats;
     }
 
     public function process(Binary $binary, Transformation $transformation, array $processingOptions = [], ?string $forceOutputFormat = null): Binary
@@ -253,5 +259,15 @@ readonly class Imagine extends AbstractProcessor implements ProcessorInterface
         }
 
         return [$content, $sourceScale];
+    }
+
+    private function supportsAvifOutput(): bool
+    {
+        return match (true) {
+            $this->imagine instanceof \Imagine\Gd\Imagine => \function_exists('imageavif'),
+            $this->imagine instanceof \Imagine\Imagick\Imagine => class_exists(\Imagick::class) && [] !== \Imagick::queryFormats('AVIF'),
+            $this->imagine instanceof \Imagine\Gmagick\Imagine => class_exists(\Gmagick::class) && [] !== (new \Gmagick())->queryFormats('AVIF'),
+            default => true,
+        };
     }
 }

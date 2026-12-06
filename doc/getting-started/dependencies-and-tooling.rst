@@ -153,6 +153,8 @@ The bundle looks for the binaries in ``/usr/local/bin`` by default (``/usr/bin``
 
 The paths can also be set as container parameters or in the configuration of each processor: see the `processors <../variations/processors.rst>`_ and `post-processors <../variations/post-processors.rst>`_ documentation.
 
+Outputting AVIF images needs an AVIF-capable driver: an ``imagick`` extension built with ``libheif`` and an AV1 encoder, or a ``gd`` extension built with ``libavif``. The ``joli:media:debug:processors`` command lists AVIF among the output formats of the ``imagine`` processor when the driver supports it.
+
 Checking the setup
 ------------------
 
