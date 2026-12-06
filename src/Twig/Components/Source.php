@@ -61,9 +61,7 @@ class Source
             $this->width = $candidate->width;
             $this->height = $candidate->height;
 
-            if ($candidate->isStored()) {
-                $this->type = $candidate->mimeType;
-            }
+            $this->type = $candidate->mimeType;
 
             return;
         }
