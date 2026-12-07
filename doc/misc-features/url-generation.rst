@@ -91,14 +91,14 @@ A variation that leaves the setting to ``null`` (the default) falls back to the 
 
 With this setting:
 
-- the variations are generated when a media is created with ``OriginalStorage::createMedia()`` - an upload through an admin bridge included - and generated again at the new path when a media is moved or renamed with ``OriginalStorage::move()``, as the variations of its previous path are deleted. Only the variations that can be applied to the media (see the `voters <../variations/variation-voters.rst>`_) are generated, and a media that no processor can read gets none;
+- the variations are generated when a media is created with ``OriginalStorage::createMedia()`` - an upload through an admin bridge included - and generated again at the new path when a media is moved or renamed with ``OriginalStorage::move()``, or when the folder that contains it is moved with ``OriginalStorage::moveFolder()``, as the variations of its previous path are deleted. Only the variations that can be applied to the media (see the `voters <../variations/variation-voters.rst>`_) are generated, and a media that no processor can read gets none;
 - they are generated without checking whether they already exist, and their existence is cached once they are stored, so that rendering them afterwards does not reach the storage backend;
-- they are generated synchronously, once the other listeners of the ``POST_CREATE_MEDIA`` and ``POST_MOVE_MEDIA`` events have run: creating or moving a media takes longer;
-- a conversion failure never makes ``createMedia()`` or ``move()`` fail: each variation is generated on its own, and the failure of one is logged as an error, along with the library, the path of the media and the name of the variation. The missing variation is then generated on the fly, as it would be without the setting.
+- they are generated through the ``VariationGenerator``, once the other listeners of the ``POST_CREATE_MEDIA``, ``POST_MOVE_MEDIA`` and ``POST_MOVE_FOLDER`` events have run: right away, so that creating or moving a media takes longer, unless they are also configured to be generated in the background - see `Generating the variation files in the background`_ - in which case they are dispatched to the Messenger bus;
+- a conversion failure never makes ``createMedia()``, ``move()`` or ``moveFolder()`` fail: each variation is generated on its own, and the failure of one is logged as an error, along with the library, the path of the media and the name of the variation. The missing variation is then generated on the fly, as it would be without the setting.
 
 .. note::
 
-    Moving a folder with ``OriginalStorage::moveFolder()`` deletes the variations of the media it contains without generating them again at the new path, as doing it synchronously for a whole folder could take a very long time. Run the ``joli:media:convert`` command afterwards.
+    Moving a folder generates the variations of every media it contains: when they are generated right away, moving a large folder can take a very long time. Enabling ``generate_asynchronously`` for these variations hands this work over to a worker.
 
 The setting only applies to the media created or moved after it was enabled. Generate the variations of the existing media, and those of the variations added later to the configuration, with the ``joli:media:convert`` command.
 

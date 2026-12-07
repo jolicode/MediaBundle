@@ -249,8 +249,7 @@ return static function (ContainerConfigurator $container): void {
         // Doctrine and the application listeners have handled the media
         ->set('joli_media.event_listener.store_variations_when_creating_media', StoreVariationsWhenCreatingMediaEventListener::class)
         ->args([
-            service('joli_media.converter'),
-            service('joli_media.resolver'),
+            service('joli_media.variation_generator'),
             service('logger')->ignoreOnInvalid(),
         ])
         ->tag('kernel.event_listener', [
@@ -261,6 +260,11 @@ return static function (ContainerConfigurator $container): void {
         ->tag('kernel.event_listener', [
             'event' => MediaEvents::POST_MOVE_MEDIA,
             'method' => 'onMediaPostMove',
+            'priority' => -128,
+        ])
+        ->tag('kernel.event_listener', [
+            'event' => MediaEvents::POST_MOVE_FOLDER,
+            'method' => 'onFolderPostMove',
             'priority' => -128,
         ])
 
