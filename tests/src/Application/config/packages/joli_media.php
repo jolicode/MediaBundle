@@ -14,6 +14,7 @@ return static function (ContainerConfigurator $container): void {
             ],
         ],
         'post_processors' => [],
+        'message_bus' => 'messenger.default_bus',
         'libraries' => [
             'default' => [
                 'original' => [
