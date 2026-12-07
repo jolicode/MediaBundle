@@ -106,6 +106,7 @@ The command supports the following options:
 - ``--force``: if set, the command will regenerate all the variations, even if they already exist.
 - ``--parallelization``: the number of parallel processes to use. If not provided, the command will perform the conversion sequentially, one media at a time. This option is useful to speed up the conversion process, especially when you have a lot of media to process.
 - ``--chunk-size``: the number of media to process in each process. This is useful when using the ``--parallelization`` option, to avoid spawning process to process a single media at a time. The default value is 10, but you can adjust it according to your needs.
+- ``--sync``: if set, the command generates every variation right away, including those configured to be generated in the background - see `Generating the variation files in the background <url-generation.rst#generating-the-variation-files-in-the-background>`_. Otherwise, the generation of those is dispatched to the Messenger bus, with or without ``--parallelization``.
 
 .. tip::
 

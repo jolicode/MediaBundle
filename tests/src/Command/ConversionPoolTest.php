@@ -18,6 +18,7 @@ class ConversionPoolTest extends TestCase
             2,
             null,
             false,
+            false,
             new ProgressBar(new NullOutput()),
             static fn (array $paths): Process => new Process([\PHP_BINARY, '-r', 'fwrite(STDERR, "boom"); exit(1);']),
         );
@@ -45,6 +46,7 @@ class ConversionPoolTest extends TestCase
             2,
             2,
             null,
+            false,
             false,
             new ProgressBar(new NullOutput()),
             static fn (array $paths): Process => new Process([\PHP_BINARY, '-r', 'exit(0);']),

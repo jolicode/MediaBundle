@@ -31,6 +31,7 @@ class ConversionPool
         private readonly int $chunkSize,
         private readonly ?string $variation,
         private readonly bool $force,
+        private readonly bool $sync,
         private readonly ProgressBar $progressBar,
         private readonly ?\Closure $processFactory = null,
     ) {
@@ -121,6 +122,10 @@ class ConversionPool
 
         if ($this->force) {
             $arguments[] = '--force';
+        }
+
+        if ($this->sync) {
+            $arguments[] = '--sync';
         }
 
         $arguments[] = '--';
