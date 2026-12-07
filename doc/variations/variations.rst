@@ -2,7 +2,7 @@ Configuring variations
 ======================
 
 .. meta::
-    :description: Configure media variations in JoliMediaBundle: output format, transformers, pixel ratios, automatic WebP, SVG rasterization, processors and voters.
+    :description: Configure media variations in JoliMediaBundle: output format, transformers, pixel ratios, automatic AVIF and WebP formats, SVG rasterization, processors and voters.
 
 Variations describe the multiple versions of a media file. For example, you might want to generate a thumbnail of an image, or a cropped version, or convert the original image to an alternative format. Variations are defined in the configuration file of JoliMediaBundle.
 
@@ -38,7 +38,7 @@ auto_formats
 
 This is a list of formats (``avif`` and ``webp`` are supported) the variation is automatically duplicated into, in addition to its own format.
 
-For each listed format that differs from the variation format, a new variation is created with the same name as the original one, suffixed with the format: ``thumbnail.webp`` for a variation named ``thumbnail``, which the URLs and the variation names expose as ``thumbnail-webp``. If ``pixel_ratios`` are also configured, the ``@2x`` variations are duplicated as well, as ``thumbnail-2x-webp``.
+For each listed format that differs from the variation format, a new variation is created with the same name as the original one, suffixed with the format: ``thumbnail.webp`` for a variation named ``thumbnail``, whose URLs use the ``thumbnail-webp`` slug. If ``pixel_ratios`` are also configured, the ``@2x`` variations are duplicated as well, as ``thumbnail@2x.webp``.
 
 The `twig:joli:Picture <../misc-features/twig-components.rst>`_ component outputs one ``<source>`` tag per alternative format, in the configured order, so that browsers pick the first format they support. List the most efficient format first: ``[avif, webp]`` serves AVIF to the browsers that support it, WebP to the others, and the variation own format to the rest.
 
@@ -62,7 +62,7 @@ If ``auto_formats`` is not defined in a variation, the value of the ``auto_forma
 
 .. caution::
 
-    AVIF variations are produced by the ``imagine`` processor, which needs an AVIF-capable driver: an ``imagick`` extension built with ``libheif`` and an AV1 encoder, or a ``gd`` extension built with ``libavif``. Run the ``joli:media:debug:processors`` `command <../misc-features/commands.rst>`_ to check that AVIF is listed among the output formats of the processor before enabling it. Encoding AVIF is also several times slower than WebP: consider the ``must_store_when_generating_url`` setting or the ``joli:media:convert`` command to generate the variations ahead of time.
+    AVIF variations are produced by the ``imagine`` processor, which needs an AVIF-capable driver: an ``imagick`` extension built with ``libheif`` and an AV1 encoder, or a ``gd`` extension built with ``libavif``. Run the ``joli:media:debug:processors`` `command <../misc-features/commands.rst>`_ to check that AVIF is listed among the output formats of the processor before enabling it. Encoding AVIF is also several times slower than WebP: consider the `must_store_when_creating_media`_ setting or the ``joli:media:convert`` command to generate the variations ahead of time.
 
 .. note::
 
@@ -105,7 +105,7 @@ must_store_when_creating_media
 
 This is a boolean that defines whether the variation file must be generated and stored as soon as a media is created or moved - see the `URL generation documentation <../misc-features/url-generation.rst#generating-the-variation-files-when-a-media-is-created>`_.
 
-If not defined (or set to ``null``), the value of the ``must_store_when_creating_media`` option defined in the library ``cache`` configuration is used instead. Setting it explicitly to ``true`` or ``false`` overrides the library-level value for this variation only. The variation clones (the ``@2x`` pixel-ratio variations and the automatic WebP alternatives) inherit the value of the variation they are cloned from.
+If not defined (or set to ``null``), the value of the ``must_store_when_creating_media`` option defined in the library ``cache`` configuration is used instead. Setting it explicitly to ``true`` or ``false`` overrides the library-level value for this variation only. The variation clones (the ``@2x`` pixel-ratio variations and the automatic alternative formats) inherit the value of the variation they are cloned from.
 
 .. code-block:: yaml
 
@@ -130,7 +130,7 @@ This setting is useful to easily generate images that are optimized for high-DPI
 
 This is an array of integers that defines the pixel ratios for which the variation can be generated. When enabled, the variation will be duplicated for each pixel ratio defined in this array, and it will create new variations with the same name as the original one, suffixed with "``@{ratio}x``".
 
-For example, if you define a variation named "``thumbnail``" and set this option to ``[1, 2]``, it will duplicate the variation for pixel ratios 2x, in addition to the 1x version. Two variations will be available: "``thumbnail``" (for the 1x version) and "``thumbnail@2x``" (for the 2x version). You'll be able to explicitly request either variation. If the ``auto_formats`` option lists ``webp``, the WebP versions will also be generated, resulting in four variations: "``thumbnail``", "``thumbnail@2x``", "``thumbnail-webp``" and "``thumbnail-2x-webp``".
+For example, if you define a variation named "``thumbnail``" and set this option to ``[1, 2]``, it will duplicate the variation for pixel ratios 2x, in addition to the 1x version. Two variations will be available: "``thumbnail``" (for the 1x version) and "``thumbnail@2x``" (for the 2x version). You'll be able to explicitly request either variation. If the ``auto_formats`` option lists ``webp``, the WebP versions will also be generated, resulting in four variations: "``thumbnail``", "``thumbnail@2x``", "``thumbnail.webp``" and "``thumbnail@2x.webp``".
 
 If you use the `twig:joli:Img <../misc-features/twig-components.rst>`_ or `twig:joli:Picture <../misc-features/twig-components.rst>`_ component with this ``thumbnail`` variation, the generated HTML markup will include all the derived variations in a ``srcset`` attribute, so that the correct pixel-ratio version is used by devices with higher pixel-density screens. You do not have to name the derived variations: they are found from the definition of the variation you asked for. Set the ``autoSrcset`` attribute of the component to ``false`` to opt out.
 
@@ -151,7 +151,7 @@ rasterize_svg
 
 This is a boolean that defines whether the variation rasterizes the SVG media into PNG, WebP, AVIF, JPEG or GIF images - see the `SVG rasterization documentation <processors.rst#rasterizing-svg-images>`_. When it is ``false``, the variation is not generated for the SVG media, and the Twig components output the original SVG instead.
 
-If not defined (or set to ``null``), the value of the ``rasterize_svg`` option defined in the library configuration is used instead. Setting it explicitly to ``true`` or ``false`` overrides the library-level value for this variation only. The variation clones (the ``@2x`` pixel-ratio variations and the automatic WebP alternatives) inherit the value of the variation they are cloned from.
+If not defined (or set to ``null``), the value of the ``rasterize_svg`` option defined in the library configuration is used instead. Setting it explicitly to ``true`` or ``false`` overrides the library-level value for this variation only. The variation clones (the ``@2x`` pixel-ratio variations and the automatic alternative formats) inherit the value of the variation they are cloned from.
 
 .. code-block:: yaml
 
@@ -213,7 +213,7 @@ Here is a full example of a variation configuration:
 
 Here are some explanations about this configuration:
 
-- ``auto_formats: [avif, webp]``: this will generate the variation in AVIF and WebP formats, in addition to the original format. In other words, you can explicitly request the ``profile_picture-avif`` and ``profile_picture-webp`` variations. If you use the `twig:joli:Picture <../misc-features/twig-components.rst>`_ component, the AVIF version will be automatically used by browsers that support it, and the WebP one by the others.
+- ``auto_formats: [avif, webp]``: this will generate the variation in AVIF and WebP formats, in addition to the original format. In other words, you can explicitly request the ``profile_picture.avif`` and ``profile_picture.webp`` variations. If you use the `twig:joli:Picture <../misc-features/twig-components.rst>`_ component, the AVIF version will be automatically used by browsers that support it, and the WebP one by the others.
 - ``pixel_ratios: [1, 2, 3]``: this will generate the variation for pixel ratios 2x and 3x in addition to the 1x version. In other words, you can explicitly request the ``profile_picture@2x`` and ``profile_picture@3x`` variations. If you use the `twig:joli:Picture <../misc-features/twig-components.rst>`_ component, the correct pixel-ratio version will be automatically used by browsers that support it.
 - ``post_processors``: this will optimize the JPEG images using jpegoptim with a maximum quality of 60.
 - ``processors``: this will ensure that, if the Imagine processor is used, it will use a JPEG quality of 99.
