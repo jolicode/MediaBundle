@@ -26,7 +26,7 @@ In order to use the bundle, at least one library must be defined in the configur
                     url_generator:
                         strategy: folder
                         path: /media/cache/
-                enable_auto_webp: false
+                auto_formats: []
                 variations:
                     banner:
                         format: webp
@@ -93,7 +93,7 @@ However, there are cases where you might want to serve the original media files 
     joli_media:
         libraries:
             private:
-                enable_auto_webp: false
+                auto_formats: []
                 original:
                     enable_serve_using_php: true
                     flysystem: "filesystem.private.original.storage"

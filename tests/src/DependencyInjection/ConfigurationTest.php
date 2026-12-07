@@ -5,6 +5,7 @@ namespace JoliCode\MediaBundle\Tests\DependencyInjection;
 use JoliCode\MediaBundle\JoliMediaBundle;
 use JoliCode\MediaBundle\PreProcessor\ExifRemovalPreProcessor;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -331,6 +332,128 @@ class ConfigurationTest extends TestCase
         $this->assertTrue($variations['thumbnail']['must_store_when_creating_media']);
         // when not set, the value is null and falls back to the library-level setting
         $this->assertNull($variations['large']['must_store_when_creating_media']);
+    }
+
+    public function testAutoFormatsDefaultConfiguration(): void
+    {
+        $config = $this->processConfiguration([
+            [
+                'libraries' => [
+                    'default' => [
+                        'original' => ['flysystem' => 'flysystem.original'],
+                        'cache' => ['flysystem' => 'flysystem.cache'],
+                        'variations' => [
+                            'thumbnail' => [],
+                            'large' => ['auto_formats' => []],
+                            'modern' => ['auto_formats' => ['avif', 'webp']],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+
+        $library = $config['libraries']['default'];
+
+        $this->assertSame([], $library['auto_formats']);
+        $this->assertArrayNotHasKey('enable_auto_webp', $library);
+        // when not set, the value is null and falls back to the library-level setting
+        $this->assertNull($library['variations']['thumbnail']['auto_formats']);
+        $this->assertArrayNotHasKey('enable_auto_webp', $library['variations']['thumbnail']);
+        $this->assertSame([], $library['variations']['large']['auto_formats']);
+        $this->assertSame(['avif', 'webp'], $library['variations']['modern']['auto_formats']);
+    }
+
+    #[IgnoreDeprecations]
+    public function testEnableAutoWebpIsNormalizedToAutoFormats(): void
+    {
+        $config = $this->processConfiguration([
+            [
+                'libraries' => [
+                    'default' => [
+                        'original' => ['flysystem' => 'flysystem.original'],
+                        'cache' => ['flysystem' => 'flysystem.cache'],
+                        'enable_auto_webp' => true,
+                        'variations' => [
+                            'thumbnail' => [],
+                            'large' => ['enable_auto_webp' => false],
+                            'modern' => ['enable_auto_webp' => true],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+
+        $library = $config['libraries']['default'];
+
+        $this->assertSame(['webp'], $library['auto_formats']);
+        $this->assertArrayNotHasKey('enable_auto_webp', $library);
+        $this->assertNull($library['variations']['thumbnail']['auto_formats']);
+        $this->assertSame([], $library['variations']['large']['auto_formats']);
+        $this->assertSame(['webp'], $library['variations']['modern']['auto_formats']);
+    }
+
+    /**
+     * @param array<string, mixed> $libraryConfig
+     */
+    #[IgnoreDeprecations]
+    #[DataProvider('provideConflictingAutoFormatsConfigurations')]
+    public function testEnableAutoWebpAndAutoFormatsCannotBeBothSet(array $libraryConfig): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('The "enable_auto_webp" and "auto_formats" options cannot be both set, use "auto_formats" only.');
+
+        $this->processConfiguration([
+            [
+                'libraries' => [
+                    'default' => [
+                        'original' => ['flysystem' => 'flysystem.original'],
+                        'cache' => ['flysystem' => 'flysystem.cache'],
+                    ] + $libraryConfig,
+                ],
+            ],
+        ]);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function provideConflictingAutoFormatsConfigurations(): iterable
+    {
+        yield 'library' => [['enable_auto_webp' => true, 'auto_formats' => ['webp']]];
+        yield 'variation' => [['variations' => ['thumbnail' => ['enable_auto_webp' => false, 'auto_formats' => ['webp']]]]];
+    }
+
+    /**
+     * @param array<string, mixed> $libraryConfig
+     */
+    #[DataProvider('provideInvalidAutoFormatsConfigurations')]
+    public function testInvalidAutoFormatsAreRejected(array $libraryConfig): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->processConfiguration([
+            [
+                'libraries' => [
+                    'default' => [
+                        'original' => ['flysystem' => 'flysystem.original'],
+                        'cache' => ['flysystem' => 'flysystem.cache'],
+                    ] + $libraryConfig,
+                ],
+            ],
+        ]);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function provideInvalidAutoFormatsConfigurations(): iterable
+    {
+        yield 'unknown format in the library' => [['auto_formats' => ['png']]];
+        yield 'duplicate format in the library' => [['auto_formats' => ['webp', 'webp']]];
+        yield 'unknown format in a variation' => [['variations' => ['thumbnail' => ['auto_formats' => ['jpeg']]]]];
+        yield 'duplicate format in a variation' => [['variations' => ['thumbnail' => ['auto_formats' => ['avif', 'avif']]]]];
+        yield 'string instead of a list in a variation' => [['variations' => ['thumbnail' => ['auto_formats' => 'webp']]]];
+        yield 'unknown variation format' => [['variations' => ['thumbnail' => ['format' => 'bmp']]]];
     }
 
     public function testDefaultTrashPathConfiguration(): void

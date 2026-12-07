@@ -45,7 +45,7 @@ joli_media:
                 flysystem: media.cache.storage
                 url_generator:
                     path: /media/cache/
-            enable_auto_webp: true
+            auto_formats: [webp]
             pixel_ratios: [1, 2]
             variations:
                 card:

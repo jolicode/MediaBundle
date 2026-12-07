@@ -184,7 +184,7 @@ The ``gifsicle`` processor is used to convert GIF images into other GIF files. I
 imagine processor options
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The ``imagine`` processor is used to convert AVIF, GIF, HEIF, JPEG, PNG, TIFF or WEBP images - and SVG images, when `rasterizing SVG images`_ is enabled - to the AVIF, GIF, JPEG, PNG or WEBP format using `the Imagine library <https://github.com/php-imagine/Imagine>`_. It supports the following configuration keys:
+The ``imagine`` processor is used to convert AVIF, GIF, HEIF, JPEG, PNG, TIFF or WEBP images - and SVG images, when `rasterizing SVG images`_ is enabled - to the AVIF, GIF, JPEG, PNG or WEBP format using `the Imagine library <https://github.com/php-imagine/Imagine>`_. AVIF output is only available when the driver supports it - see the `dependencies documentation <../getting-started/dependencies-and-tooling.rst#required-the-imagine-library>`_. It supports the following configuration keys:
 
 - ``jpeg_quality``: the quality of the JPEG images, from 0 to 100 (default: 80). It is mapped to Imagine's ``jpeg_quality`` option
 - ``png_quality``: the quality of the PNG images, from 0 to 100 (default: 80). It is mapped to Imagine's ``png_compression_level`` and ``png_compression_filter`` options

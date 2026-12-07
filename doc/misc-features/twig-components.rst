@@ -272,9 +272,9 @@ generates:
 
 .. tip::
 
-    Note, in the example above, that a ``source`` tag has been generated for the webp alternative format. This is done automatically if the ``enable_auto_webp`` configuration directive is set to ``true`` in the configuration file. If you want to disable this behavior, you can set the ``enable_auto_webp`` attribute to ``false``.
+    Note, in the example above, that a ``source`` tag has been generated for the webp alternative format. This is done automatically for each format listed in the ``auto_formats`` `configuration directive <../variations/variations.rst#auto_formats>`_ of the library or of the variation, in the configured order: with ``auto_formats: [avif, webp]``, an AVIF ``source`` tag comes first, then a WebP one, and browsers pick the first format they support. If you want to disable this behavior, set ``auto_formats`` to an empty list.
 
-    If the variation is configured with several ``pixel_ratios``, this ``source`` tag carries the very same ``srcset`` and ``sizes`` attributes as the ``img`` tag, built out of the webp variations.
+    If the variation is configured with several ``pixel_ratios``, these ``source`` tags carry the very same ``srcset`` and ``sizes`` attributes as the ``img`` tag, built out of the alternative format variations.
 
 The ``sources`` attribute can be a bit more fine-grained by providing the precise list of the variations you want to use, for example:
 
@@ -289,16 +289,28 @@ The ``sources`` attribute can be a bit more fine-grained by providing the precis
         sources="{{ ['first_variation_name','second_variation_name'] }}"
     />
 
-generates the exact same HTML as the previous example, but with two additional ``source`` tags for the variations you specified. Note that these sources come with the right mime-type, and the ``width`` and ``height`` attributes are set to the media file intrinsic dimensions:
+generates the exact same HTML as the previous example, but with additional ``source`` tags for the variations you specified, each preceded by the ``source`` tags of its alternative formats. Note that these sources come with the right mime-type, and the ``width`` and ``height`` attributes are set to the media file intrinsic dimensions:
 
 .. code-block:: html
 
     <picture class="picture-class">
         <source
+            srcset="/path/to/cache/first-variation-name-webp/example-image.b79a8399.webp"
+            type="image/webp"
+            width="400"
+            height="400"
+        >
+        <source
             srcset="/path/to/cache/first-variation-name/example-image.png"
             type="image/png"
             width="400"
             height="400"
+        >
+        <source
+            srcset="/path/to/cache/second-variation-name-webp/example-image.b79a8399.webp"
+            type="image/webp"
+            width="300"
+            height="300"
         >
         <source
             srcset="/path/to/cache/second-variation-name/example-image.png"

@@ -87,7 +87,7 @@ Enable the ``must_store_when_creating_media`` setting to generate and store the 
                         transformers:
                             # ...
 
-A variation that leaves the setting to ``null`` (the default) falls back to the library-level value. The variation clones (the ``@2x`` pixel-ratio variations and the automatic WebP alternatives) inherit the value of the variation they are cloned from.
+A variation that leaves the setting to ``null`` (the default) falls back to the library-level value. The variation clones (the ``@2x`` pixel-ratio variations and the automatic alternative formats) inherit the value of the variation they are cloned from.
 
 With this setting:
 

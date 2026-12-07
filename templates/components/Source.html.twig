@@ -1,12 +1,13 @@
 {%- props mediaAttr = null, sizes = null -%}
-{%- if this.webpAlternativeSrcset|length > 0 -%}
+{%- for srcset in this.alternativeSrcsets -%}
     <twig:joli:Source
         media="{{ this.media }}"
         mediaAttr="{{ mediaAttr }}"
         sizes="{{ sizes }}"
-        srcset="{{ this.webpAlternativeSrcset }}"
+        srcset="{{ srcset }}"
+        skipAutoDimensions="{{ skipAutoDimensions }}"
     />
-{%- endif -%}
+{%- endfor -%}
 <source
     {% if mediaAttr is not null %}media="{{ mediaAttr|raw }}"{% endif %}
     {% if sizes is not null %}sizes="{{ sizes }}"{% endif %}

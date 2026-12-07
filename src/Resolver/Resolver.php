@@ -59,8 +59,8 @@ readonly class Resolver
         $outputFormat = $variation->getFormat()->value ?? $mediaFormat;
         $outputFormats = [$outputFormat];
 
-        if ($alternativeOutputFormat = Format::fromName($outputFormat)?->getAlternativeFormat()?->value) {
-            $outputFormats[] = $alternativeOutputFormat;
+        if ($fallbackOutputFormat = Format::fromName($outputFormat)?->getFallbackOutputFormat()?->value) {
+            $outputFormats[] = $fallbackOutputFormat;
         }
 
         foreach ($outputFormats as $outputFormat) {

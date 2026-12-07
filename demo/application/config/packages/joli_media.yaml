@@ -13,7 +13,7 @@ joli_media:
                 url_generator:
                     strategy: folder
                     path: /media/cache/
-            enable_auto_webp: true
+            auto_formats: [webp]
             # pixel_ratios: [1, 2]
 
             variations:
@@ -45,6 +45,7 @@ joli_media:
                           path: users
 
                 blog_show:
+                    auto_formats: [avif, webp]
                     transformers:
                         thumbnail:
                             width: 800
@@ -71,7 +72,7 @@ joli_media:
                             height: 50%
 
                 transform_thumbnail:
-                    enable_auto_webp: false
+                    auto_formats: []
                     transformers:
                         thumbnail:
                             width: 800

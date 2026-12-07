@@ -21,13 +21,15 @@ Imagine needs one of the ``imagick``, ``gmagick`` or ``gd`` PHP extensions, whic
 
 Use the ``driver`` key of the ``imagine`` `processor configuration <../variations/processors.rst>`_ to pick another extension.
 
-With Imagine and this extension alone, the bundle resizes and crops the images, outputs them in the JPEG, PNG, WebP, AVIF and GIF formats, and the `Twig components <../misc-features/twig-components.rst>`_ generate their complete markup.
+With Imagine and this extension alone, the bundle resizes and crops the images, outputs them in the JPEG, PNG, WebP and GIF formats (and AVIF when the extension supports it), and the `Twig components <../misc-features/twig-components.rst>`_ generate their complete markup.
 
 The bundle detects the MIME type of the files with the ``fileinfo`` PHP extension, which most PHP installations enable. When this extension is not loaded, it falls back to the ``file`` command.
 
 .. note::
 
     ImageMagick needs the ``libheif1`` and ``libheif-plugins-all`` packages to handle AVIF and HEIF images. Depending on your system, the versions provided by the package manager might be outdated and not (fully) support these formats. In this case, you will need to compile ImageMagick from source with HEIF support.
+
+    Outputting AVIF images needs an AVIF-capable driver: an ``imagick`` extension built with ``libheif`` and an AV1 encoder, or a ``gd`` extension built with ``libavif``. The ``joli:media:debug:processors`` command lists AVIF among the output formats of the ``imagine`` processor when the driver supports it.
 
 .. note::
 

@@ -18,6 +18,7 @@ class Variation
      * @param array<string, array<string, string[]>> $processorsConfiguration
      * @param array<string, array<string, string[]>> $postProcessorsConfiguration
      * @param VoterInterface[]                       $voters
+     * @param array<value-of<Format>, self>          $alternativeVariations       keyed by format, in the configured order
      * @param self[]                                 $pixelRatioVariations
      */
     public function __construct(
@@ -30,7 +31,7 @@ class Variation
         private readonly array $processorsConfiguration = [],
         private readonly array $postProcessorsConfiguration = [],
         private readonly array $voters = [],
-        private ?self $webpAlternativeVariation = null,
+        private array $alternativeVariations = [],
         private readonly float $multiplier = 1.0,
         private readonly ?bool $mustStoreWhenGeneratingUrl = null,
         private array $pixelRatioVariations = [],
@@ -67,7 +68,7 @@ class Variation
             $this->processorsConfiguration,
             $this->postProcessorsConfiguration,
             $this->voters,
-            $this->webpAlternativeVariation,
+            $this->alternativeVariations,
             $this->multiplier,
             $this->mustStoreWhenGeneratingUrl,
             $this->pixelRatioVariations,
@@ -190,19 +191,63 @@ class Variation
         return $this->transformerChain;
     }
 
+    public function addAlternativeVariation(self $variation): void
+    {
+        $format = $variation->getFormat();
+
+        if (!$format instanceof Format || !$format->isAlternativeFormat()) {
+            throw new \LogicException(\sprintf('The variation "%s" cannot be an alternative of "%s": an alternative variation must force one of the %s formats.', $variation->getName(), $this->name, implode(', ', array_map(static fn (Format $format): string => $format->value, Format::ALTERNATIVE_FORMATS))));
+        }
+
+        $this->alternativeVariations[$format->value] = $variation;
+    }
+
+    public function getAlternativeVariation(Format $format): ?self
+    {
+        return $this->alternativeVariations[$format->value] ?? null;
+    }
+
+    /**
+     * @return array<value-of<Format>, self> keyed by format, in the configured order
+     */
+    public function getAlternativeVariations(): array
+    {
+        return $this->alternativeVariations;
+    }
+
+    public function hasAlternativeVariations(): bool
+    {
+        return [] !== $this->alternativeVariations;
+    }
+
+    /**
+     * @deprecated since 0.13.0, use getAlternativeVariation(Format::WEBP) instead
+     */
     public function getWebpAlternativeVariation(): ?self
     {
-        return $this->webpAlternativeVariation;
+        trigger_deprecation('jolicode/media-bundle', '0.13.0', 'The "%s()" method is deprecated, use "getAlternativeVariation(Format::WEBP)" instead.', __METHOD__);
+
+        return $this->getAlternativeVariation(Format::WEBP);
     }
 
+    /**
+     * @deprecated since 0.13.0, use getAlternativeVariation(Format::WEBP) instead
+     */
     public function hasWebpAlternativeVariation(): bool
     {
-        return $this->webpAlternativeVariation instanceof self;
+        trigger_deprecation('jolicode/media-bundle', '0.13.0', 'The "%s()" method is deprecated, use "getAlternativeVariation(Format::WEBP)" instead.', __METHOD__);
+
+        return $this->getAlternativeVariation(Format::WEBP) instanceof self;
     }
 
+    /**
+     * @deprecated since 0.13.0, use addAlternativeVariation() instead
+     */
     public function setWebpAlternativeVariation(self $webpAlternativeVariation): void
     {
-        $this->webpAlternativeVariation = $webpAlternativeVariation;
+        trigger_deprecation('jolicode/media-bundle', '0.13.0', 'The "%s()" method is deprecated, use "addAlternativeVariation()" instead.', __METHOD__);
+
+        $this->addAlternativeVariation($webpAlternativeVariation);
     }
 
     private function getForcedFormatForMedia(Media $media): ?Format
