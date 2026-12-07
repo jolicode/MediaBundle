@@ -178,6 +178,16 @@ class PictureTest extends WebTestCase
             ],
             '<picture><source srcset="/media/cache/variation-modern-avif/circle-pattern.d601f6f2.avif" type="image/avif" width="145" height="109"></source><source srcset="/media/cache/variation-modern-webp/circle-pattern.d601f6f2.webp" type="image/webp" width="145" height="109"></source><source srcset="/media/cache/variation-modern/circle-pattern.jpg" type="image/jpeg" width="145" height="109"></source><source srcset="/media/cache/variation-standard-webp/circle-pattern.d601f6f2.webp" type="image/webp" width="145" height="109"></source><img src="/media/cache/variation-standard/circle-pattern.jpg" loading="lazy" decoding="async" alt="Alternative text" width="145" height="109"></picture>',
         ];
+        yield 'picture-tag-priority' => [
+            Picture::class,
+            [
+                'path' => self::COMPLETELY_STORED_MEDIA,
+                'variation' => 'variation-standard',
+                'alt' => 'Alternative text',
+                'priority' => true,
+            ],
+            '<picture><source srcset="/media/cache/variation-standard-webp/circle-pattern.d601f6f2.webp" type="image/webp" width="145" height="109"></source><img src="/media/cache/variation-standard/circle-pattern.jpg" loading="eager" decoding="async" fetchpriority="high" alt="Alternative text" width="145" height="109"></picture>',
+        ];
         yield 'picture-tag-pixel-ratios' => [
             Picture::class,
             [

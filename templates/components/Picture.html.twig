@@ -1,4 +1,4 @@
-{% props alt = null, skipAutoDimensions = false, library = null, sources = { }, variation = null %}
+{% props alt = null, skipAutoDimensions = false, library = null, sources = { }, variation = null, priority = false %}
 {% if this.isMediaProcessable and (this.hasSources or this.hasAlternativeSources) %}
     <picture {{ attributes.nested('picture') }}>
         {% for source in sources %}
@@ -25,8 +25,9 @@
             variation="{{ variation }}"
             skipAutoDimensions="{{ skipAutoDimensions }}"
             allowAppendAlternativeSources="{{ true }}"
+            priority="{{ priority }}"
             alt="{{ alt }}"
-            attributes="{{ attributes.nested('img').defaults({ loading: 'lazy', decoding: 'async' }) }}"
+            attributes="{{ attributes.nested('img') }}"
         />
     </picture>
 {% else %}
@@ -35,7 +36,8 @@
         library="{{ library }}"
         variation="{{ variation }}"
         skipAutoDimensions="{{ skipAutoDimensions }}"
+        priority="{{ priority }}"
         alt="{{ alt }}"
-        attributes="{{ attributes.defaults({ loading: 'lazy', decoding: 'async' }) }}"
+        attributes="{{ attributes }}"
     />
 {% endif %}

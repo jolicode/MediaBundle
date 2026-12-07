@@ -66,6 +66,33 @@ generates:
         height="200"
     >
 
+Images are lazy-loaded by default, which is right for every image but the ones visible at once when the page opens - typically the largest one, which the `Largest Contentful Paint <https://web.dev/articles/lcp>`_ metric measures. Mark these with the ``priority`` attribute: the image is then loaded eagerly, ahead of the other resources of the page:
+
+.. code-block:: html+twig
+
+    <twig:joli:Img
+        path="hero-banner.png"
+        variation="variation_name"
+        alt="Alternative text"
+        priority
+    />
+
+generates:
+
+.. code-block:: html
+
+    <img
+        src="/path/to/cache/variation-name/hero-banner.png"
+        alt="Alternative text"
+        width="1920"
+        height="1080"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+    >
+
+Use it on one image per page, two at most: if everything is a high priority image, nothing is. The ``loading`` and ``fetchpriority`` attributes can still be set by hand, with or without ``priority``.
+
 The ``skipAutoDimensions`` attribute can be used to prevent the component from setting the ``width`` and ``height`` attributes:
 
 .. code-block:: html+twig
