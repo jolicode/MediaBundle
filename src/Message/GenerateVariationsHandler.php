@@ -75,12 +75,15 @@ readonly class GenerateVariationsHandler
                 }
 
                 try {
-                    $this->converter->convertMediaVariation(
+                    $written = $this->converter->convertMediaVariation(
                         $variation->getForMedia($media, $this->resolver->guessMediaVariationFormat($media, $variation, $message->libraryName)),
                         $message->force,
                         fn (): null => $this->assertNotStale($library, $message),
                     );
-                    $stored[] = $variationName;
+
+                    if ($written) {
+                        $stored[] = $variationName;
+                    }
                 } catch (StaleMediaException $exception) {
                     throw $exception;
                 } catch (\Exception $exception) {

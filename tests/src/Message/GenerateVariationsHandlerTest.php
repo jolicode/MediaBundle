@@ -64,6 +64,18 @@ class GenerateVariationsHandlerTest extends BaseTestCase
         self::assertSame(['copy'], $this->events[0]->variationNames);
     }
 
+    public function testAVariationAlreadyStoredIsNotAnnouncedAgainWhenNotForced(): void
+    {
+        $this->useVariations(true, $this->copy);
+        $message = $this->createMedia(['copy']);
+        $this->handle($message);
+        $this->events = [];
+
+        $this->handle($message);
+
+        self::assertSame([], $this->events);
+    }
+
     public function testADeletedMediaFailsWithoutBeingRetried(): void
     {
         $this->useVariations(true, $this->copy);

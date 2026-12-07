@@ -122,6 +122,22 @@ class VariationGeneratorTest extends BaseTestCase
         self::assertSame(['copy'], $this->events[0]->variationNames);
     }
 
+    public function testAVariationAlreadyStoredIsNeitherListedNorAnnouncedUnlessForced(): void
+    {
+        $this->useVariations(false, $this->createCopyVariation('copy'));
+        $this->originalStorage->createMedia('test.png', self::getFixtureBinaryContent(self::PNG_FIXTURE_PATH));
+        $generator = $this->createGenerator();
+        $generator->generate('test.png');
+
+        $this->events = [];
+
+        self::assertSame([], $generator->generate('test.png')->stored);
+        self::assertSame([], $this->events);
+
+        self::assertSame(['copy'], $generator->generate('test.png', force: true)->stored);
+        self::assertSame([['copy']], array_map(static fn (PostStoreVariationsEvent $event): array => $event->variationNames, $this->events));
+    }
+
     public function testAFailingVariationIsLoggedAndThrownOnceTheOthersAreGenerated(): void
     {
         $copy = $this->createCopyVariation('copy');
