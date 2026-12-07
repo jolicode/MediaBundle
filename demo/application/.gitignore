@@ -1,4 +1,5 @@
 config/reference.php
+config/schema.json
 
 ###> symfony/framework-bundle ###
 /.env.local

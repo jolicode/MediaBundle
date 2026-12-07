@@ -7,6 +7,7 @@
 - feature - Add the `joli_media_pixel_dimensions` Twig filter, returning the `width` and `height` in pixels of a media or of one of its variations, or `false` when the media cannot be found or its dimensions cannot be read. The dimensions of a variation which has not been generated yet are predicted, without generating it - see the [URL generation documentation](doc/misc-features/url-generation.rst#twig-extension)
 - fix - The `joli_media`, `joli_media_url` and `joli_media_absolute_url` Twig filters now return `null` and log a warning when the media cannot be found, instead of throwing a `MediaNotFoundException` that a template cannot catch
 - fix - A `joli:Source` component given a single `variation` now carries the `type` attribute of the format the variation forces, even when the variation file has not been generated yet
+- fix - The buttons of the EasyAdmin bridge no longer trigger the deprecation of the `variant` prop of the `ea:Button` component introduced by EasyAdmin 5.9: the new `joli_media_easy_admin_button_color()` Twig function gives them the `color` prop when the installed EasyAdmin knows it, the `variant` one otherwise
 
 ## [0.12.0] - 2026-11-30
 

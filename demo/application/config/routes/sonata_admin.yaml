@@ -6,3 +6,10 @@ _sonata_admin:
     resource: .
     type: sonata_admin
     prefix: /sonata-admin
+
+# overrides the vendor route, which still uses the RedirectController service deprecated in Symfony 8.2
+sonata_admin_redirect:
+    path: /sonata-admin/
+    redirect_to_route: sonata_admin_dashboard
+    defaults:
+        permanent: true

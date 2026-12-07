@@ -208,7 +208,7 @@
             <div class="search-container" data-component="search-container">
                 <form data-component="media-search" method="get" action="{{ joli_media_admin_url(action, '.' != current_key ? { key: current_key } : { }) }}">
                     <input type="search" name="query" class="form-control" data-component="media-search-input" placeholder="{{ 'media.search_label'|trans }}" value="{{ search }}" autocomplete="off">
-                    <twig:ea:Button type="submit" variant="primary" class="joli-media-search-btn">{{ 'action.search'|trans(domain: 'JoliMediaEasyAdminBundle') }}</twig:ea:Button>
+                    <twig:ea:Button type="submit" {{ ...joli_media_easy_admin_button_color('primary') }} class="joli-media-search-btn">{{ 'action.search'|trans(domain: 'JoliMediaEasyAdminBundle') }}</twig:ea:Button>
                 </form>
             </div>
         {% endif %}
