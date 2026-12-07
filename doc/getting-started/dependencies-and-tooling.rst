@@ -155,6 +155,17 @@ The bundle looks for the binaries in ``/usr/local/bin`` by default (``/usr/bin``
 
 The paths can also be set as container parameters or in the configuration of each processor: see the `processors <../variations/processors.rst>`_ and `post-processors <../variations/post-processors.rst>`_ documentation.
 
+The ThumbHash library
+---------------------
+
+The ``thumbhash`` and ``average_color`` `placeholders <../misc-features/twig-components.rst#placeholders>`_ encode a tiny preview of each image with `the ThumbHash algorithm <https://evanw.github.io/thumbhash/>`_, through the ``srwiez/thumbhash`` Composer package, which the bundle only suggests:
+
+.. code-block:: bash
+
+    composer require srwiez/thumbhash
+
+The preview itself is computed by the ``imagine`` processor, which must be enabled.
+
 Checking the setup
 ------------------
 

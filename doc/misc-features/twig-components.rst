@@ -66,7 +66,7 @@ generates:
         height="200"
     >
 
-Images are lazy-loaded by default, which is right for every image but the ones visible at once when the page opens - typically the largest one, which the `Largest Contentful Paint <https://web.dev/articles/lcp>`_ metric measures. Mark these with the ``priority`` attribute: the image is then loaded eagerly, ahead of the other resources of the page:
+Images are lazy-loaded by default, which is right for every image but the ones visible at once when the page opens - typically the largest one, which the `Largest Contentful Paint <https://web.dev/articles/lcp>`_ metric measures. Mark these with the ``priority`` attribute: the image is then loaded eagerly, ahead of the other resources of the page, and it gets no `placeholder <#placeholders>`_:
 
 .. code-block:: html+twig
 
@@ -567,6 +567,86 @@ will generate the following HTML:
 If the list of the variation names provided in the ``srcset`` attribute resolve to multiple different mime types, then the component will throw an exception. This is to ensure that the ``<source>`` tag is valid and that the browser can choose the best source depending on the device's screen size, resolution, and other factors. You can fix such cases by using multiple ``twig:joli:Source`` components, one for each mime type.
 
 If you prefer to output the complete HTML by hand and only let the bundle generate media URLs, have a look at `the Twig filters provided by the bundle to generate URLs <url-generation.rst#twig-extension>`_.
+
+Placeholders
+------------
+
+A placeholder fills the box of an image until the image itself has loaded, so that the page does not look empty while it does. The bundle computes it once per media, from the original image, and keeps it in the same cache as the other media properties. It requires the ``imagine`` processor and the ``srwiez/thumbhash`` package - see the `dependencies documentation <../getting-started/dependencies-and-tooling.rst#the-thumbhash-library>`_:
+
+.. code-block:: bash
+
+    composer require srwiez/thumbhash
+
+Two placeholders are available:
+
+- ``thumbhash``: a tiny blurred preview of the image, encoded with `the ThumbHash algorithm <https://evanw.github.io/thumbhash/>`_ and inlined as a PNG data URL of a few kilobytes. It looks like the image, blurred;
+- ``average_color``: the average color of the image, as a ``background-color``. A few bytes, for a plain colored box.
+
+Enable one of them for a whole library with the ``placeholder`` configuration key:
+
+.. code-block:: yaml
+
+    joli_media:
+        libraries:
+            default:
+                placeholder: thumbhash # or average_color
+
+The ``joli:Img`` and ``joli:Picture`` components then output the placeholder as the inline ``style`` of the ``img`` tag:
+
+.. code-block:: html
+
+    <img
+        src="/path/to/cache/variation-name/example-image.png"
+        alt="Alternative text"
+        style="background-image:url(data:image/png;base64,...);background-size:cover;background-position:center;background-repeat:no-repeat"
+        width="200"
+        height="200"
+        loading="lazy"
+        decoding="async"
+    >
+
+No JavaScript is involved: once the image has loaded, it covers its own background. A ``style`` attribute passed to the component is appended to the placeholder declarations, so it may override them. The ``data-joli-media-placeholder`` attribute names the placeholder applied, so that CSS or JavaScript may target these images - see `Clearing the placeholder`_ below.
+
+The ``placeholder`` attribute of the components overrides the library setting for a single image: ``false`` disables the placeholder, a placeholder name selects one, whatever the library configuration:
+
+.. code-block:: html+twig
+
+    {# no placeholder for this image #}
+    <twig:joli:Img path="icon.png" variation="icon" placeholder="{{ false }}"/>
+
+    {# the average color, even if the library is configured with the thumbhash placeholder #}
+    <twig:joli:Picture path="example-image.png" variation="variation_name" placeholder="average_color"/>
+
+`Priority images <#img-tag>`_ never get a placeholder: they are displayed at once.
+
+Clearing the placeholder
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+The placeholder is a background, and a loaded image does not always cover it entirely: an image with transparent areas (a PNG logo, or any contributed image you know nothing about) shows it through them, and so does the box of an image larger than the image itself (``object-fit: contain`` in a box of a fixed aspect ratio). Clear the background once the image has loaded with a few lines of JavaScript - the ``load`` event of an image does not bubble, so it is captured on the document, which also covers the images inserted after the page has loaded:
+
+.. code-block:: javascript
+
+    const clearPlaceholder = (img) => {
+        ['backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat', 'backgroundColor'].forEach((property) => {
+            img.style[property] = '';
+        });
+        delete img.dataset.joliMediaPlaceholder;
+    };
+
+    document.addEventListener('load', (event) => {
+        if (event.target instanceof HTMLImageElement && event.target.dataset.joliMediaPlaceholder !== undefined) {
+            clearPlaceholder(event.target);
+        }
+    }, true);
+
+    // the images loaded before the listener was installed
+    document.querySelectorAll('img[data-joli-media-placeholder]').forEach((img) => {
+        if (img.complete && img.naturalWidth > 0) {
+            clearPlaceholder(img);
+        }
+    });
+
+The snippet depends on nothing else, it fits in a Stimulus controller or in the entrypoint of your application alike. An image that fails to load keeps its placeholder. The admin bridges embed this very script, so the thumbnails of the media library are covered as soon as a library configures a placeholder.
 
 When are media variation files generated?
 -----------------------------------------

@@ -188,6 +188,17 @@ class PictureTest extends WebTestCase
             ],
             '<picture><source srcset="/media/cache/variation-standard-webp/circle-pattern.d601f6f2.webp" type="image/webp" width="145" height="109"></source><img src="/media/cache/variation-standard/circle-pattern.jpg" loading="eager" decoding="async" fetchpriority="high" alt="Alternative text" width="145" height="109"></picture>',
         ];
+        yield 'picture-tag-placeholder' => [
+            Picture::class,
+            [
+                'path' => self::COMPLETELY_STORED_MEDIA,
+                'variation' => 'variation-standard',
+                'alt' => 'Alternative text',
+                'placeholder' => 'average_color',
+                'img:class' => 'img-class',
+            ],
+            '<picture><source srcset="/media/cache/variation-standard-webp/circle-pattern.d601f6f2.webp" type="image/webp" width="145" height="109"></source><img src="/media/cache/variation-standard/circle-pattern.jpg" loading="lazy" decoding="async" class="img-class" alt="Alternative text" data-joli-media-placeholder="average_color" style="background-color:#817d7b" width="145" height="109"></picture>',
+        ];
         yield 'picture-tag-pixel-ratios' => [
             Picture::class,
             [
@@ -288,7 +299,7 @@ class PictureTest extends WebTestCase
                 'img:class' => 'img-class',
                 'sources' => ['variation-standard'],
             ],
-            '<picture class="picture-class"><source srcset="/media-auto-generate/cache/variation-standard-webp/partially-stored-media.b16d66f4.webp" type="image/webp" width="145" height="109"></source><source srcset="/media-auto-generate/cache/variation-standard/partially-stored-media.jpg" type="image/jpeg" width="145" height="109"></source><source srcset="/media-auto-generate/cache/variation-standard-webp/partially-stored-media.b16d66f4.webp" type="image/webp" width="145" height="109"></source><img src="/media-auto-generate/cache/variation-standard/partially-stored-media.jpg" loading="lazy" decoding="async" class="img-class" alt="Alternative text" width="145" height="109"></picture>',
+            '<picture class="picture-class"><source srcset="/media-auto-generate/cache/variation-standard-webp/partially-stored-media.b16d66f4.webp" type="image/webp" width="145" height="109"></source><source srcset="/media-auto-generate/cache/variation-standard/partially-stored-media.jpg" type="image/jpeg" width="145" height="109"></source><source srcset="/media-auto-generate/cache/variation-standard-webp/partially-stored-media.b16d66f4.webp" type="image/webp" width="145" height="109"></source><img src="/media-auto-generate/cache/variation-standard/partially-stored-media.jpg" loading="lazy" decoding="async" class="img-class" alt="Alternative text" data-joli-media-placeholder="average_color" style="background-color:#817d7b" width="145" height="109"></picture>',
         ];
         yield 'picture-with-media-and-string-srcset' => [
             Picture::class,

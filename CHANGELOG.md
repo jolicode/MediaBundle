@@ -17,6 +17,10 @@
 - feature - The `auto_formats` option lists the formats (`avif`, `webp`) the variations are automatically duplicated into: the `joli:Picture` component outputs one `<source>` tag per format, in the configured order, so that AVIF can be served to the browsers supporting it and WebP to the others - see the [variations documentation](doc/variations/variations.rst)
 - improvement - The `imagine` processor only announces the AVIF output format when its driver supports it, so the `joli:media:debug:processors` command and the profiler tell whether AVIF variations can be generated
 - feature - The `priority` attribute of the `joli:Img` and `joli:Picture` components outputs `loading="eager"` and `fetchpriority="high"`, for the images visible when the page opens
+- bc break - The `Img` constructor takes an additional `PlaceholderContainer` argument, and the `Library` constructor an additional `$placeholder` argument
+- feature - Placeholders: the `placeholder` library setting (`thumbhash` for a tiny blurred preview, `average_color` for a plain color) outputs a background on the `<img>` tags of the `joli:Img` and `joli:Picture` components, displayed until the image loads. The `placeholder` attribute of the components overrides it for one image, and the `data-joli-media-placeholder` attribute of the `<img>` tags lets a few lines of JavaScript clear the background once the image has loaded. Requires the `srwiez/thumbhash` package - see the [Twig components documentation](doc/misc-features/twig-components.rst)
+- feature - `Media::getThumbHash()` returns the ThumbHash of an image, computed once and cached with the other media properties
+- improvement - The admin bridges clear the placeholder background of the media thumbnails once they have loaded, so that it does not show through transparent images
 
 ## [0.12.0] - 2026-11-30
 

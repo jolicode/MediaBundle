@@ -18,6 +18,7 @@ use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Model\MediaVariation;
 use JoliCode\MediaBundle\PreProcessor\AutoOrientPreProcessor;
 use JoliCode\MediaBundle\PreProcessor\HeifPreProcessor;
+use JoliCode\MediaBundle\Placeholder\ThumbHashEncoder;
 use JoliCode\MediaBundle\Processor\Imagine;
 use JoliCode\MediaBundle\Resolver\Resolver;
 use JoliCode\MediaBundle\Transformer\Resize\Mode;
@@ -300,6 +301,11 @@ class JoliMediaBundle extends AbstractBundle
                             ->ifTrue(fn ($v): bool => count($v) !== count(array_unique($v)))
                             ->thenInvalid('The auto_formats list cannot contain duplicate values.')
                         ->end()
+                    ->end()
+                    ->enumNode('placeholder')
+                        ->values(['none', 'average_color', 'thumbhash'])
+                        ->defaultValue('none')
+                        ->info('Placeholder displayed by the Twig components while an image loads: "average_color" (a background color) or "thumbhash" (a tiny blurred preview). Both require the "imagine" processor and the "srwiez/thumbhash" package.')
                     ->end()
                     ->booleanNode('rasterize_svg')
                         ->defaultFalse()
@@ -1394,6 +1400,13 @@ class JoliMediaBundle extends AbstractBundle
                 ])
             ;
             $processorContainerService->call('add', ['imagine', service('.joli_media.processor.imagine')]);
+
+            $container->services()
+                ->set('joli_media.placeholder.thumbhash_encoder', ThumbHashEncoder::class)
+                ->args([
+                    '$imagine' => service('.joli_media.imagine.imagine'),
+                ])
+            ;
         }
     }
 
@@ -1496,6 +1509,18 @@ class JoliMediaBundle extends AbstractBundle
             }
         }
 
+        $placeholder = 'none' === $libraryConfig['placeholder'] ? null : $libraryConfig['placeholder'];
+
+        if (null !== $placeholder) {
+            if (!$this->imagineProcessorEnabled) {
+                throw new \LogicException(\sprintf('The "%s" placeholder of the "%s" library requires the "imagine" processor to be enabled.', $placeholder, $libraryName));
+            }
+
+            if (!ThumbHashEncoder::isAvailable()) {
+                throw new \LogicException(\sprintf('The "%s" placeholder of the "%s" library requires the "srwiez/thumbhash" package, run "composer require srwiez/thumbhash".', $placeholder, $libraryName));
+            }
+        }
+
         $container->services()
             ->set($libraryServiceId)
             ->parent('.joli_media.library.abstract')
@@ -1504,6 +1529,7 @@ class JoliMediaBundle extends AbstractBundle
                 '$originalStorage' => service($originalStorageServiceId),
                 '$cacheStorage' => service($cacheStorageServiceId),
                 '$variationContainer' => service($variationContainerServiceId),
+                '$placeholder' => $placeholder,
             ])
             ->tag('joli_media.library', ['name' => $libraryName])
         ;

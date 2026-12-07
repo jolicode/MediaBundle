@@ -195,6 +195,14 @@ class Media implements StorableInterface
     }
 
     /**
+     * @return string|null the ThumbHash of the image, as a base64 string
+     */
+    public function getThumbHash(): ?string
+    {
+        return $this->storage->getThumbHash($this->path);
+    }
+
+    /**
      * @param array<string, mixed> $config extra options forwarded to the filesystem adapter
      */
     public function getTemporaryUrl(

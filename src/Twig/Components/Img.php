@@ -9,6 +9,7 @@ use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Model\MediaVariation;
 use JoliCode\MediaBundle\Model\NullMedia;
 use JoliCode\MediaBundle\Model\Srcset;
+use JoliCode\MediaBundle\Placeholder\PlaceholderContainer;
 use JoliCode\MediaBundle\Resolver\Resolver;
 use JoliCode\MediaBundle\Srcset\SrcsetBuilder;
 use JoliCode\MediaBundle\Transformation\DimensionPredictor;
@@ -43,11 +44,16 @@ class Img
 
     public bool $priority = false;
 
+    public ?string $placeholderName = null;
+
+    public ?string $placeholderStyle = null;
+
     public function __construct(
         private readonly Resolver $resolver,
         private readonly LibraryContainer $libraries,
         private readonly SrcsetBuilder $srcsetBuilder,
         private readonly DimensionPredictor $dimensionPredictor,
+        private readonly PlaceholderContainer $placeholders,
         private readonly ?LoggerInterface $logger = null,
     ) {
         $this->srcset = new Srcset();
@@ -86,6 +92,7 @@ class Img
         bool $allowAppendAlternativeSources = false,
         bool $autoSrcset = true,
         bool $priority = false,
+        bool|string|null $placeholder = null,
     ): void {
         $this->priority = $priority;
 
@@ -215,6 +222,17 @@ class Img
         }
 
         $originalMedia = $media instanceof MediaVariation ? $media->getMedia() : $media;
+        $placeholderName = match (true) {
+            $priority, false === $placeholder => null,
+            \is_string($placeholder) => $placeholder,
+            default => $originalMedia->getLibrary()->getPlaceholder(),
+        };
+
+        if (null !== $placeholderName) {
+            $this->placeholderStyle = $this->placeholders->get($placeholderName)->getStyle($originalMedia);
+            $this->placeholderName = null !== $this->placeholderStyle ? $placeholderName : null;
+        }
+
         if ($expandPixelRatios && null !== $variation) {
             $srcsetVariations = $this->expandPixelRatioVariations($media, $variation);
         }

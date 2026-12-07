@@ -122,6 +122,7 @@ return static function (ContainerConfigurator $container): void {
                     ],
                 ],
                 'auto_formats' => ['webp'],
+                'placeholder' => 'average_color',
                 'variations' => [
                     'variation-standard' => [
                         'transformers' => [

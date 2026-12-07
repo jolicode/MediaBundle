@@ -23,6 +23,9 @@ use JoliCode\MediaBundle\Inspector\ProcessingChainInspector;
 use JoliCode\MediaBundle\Inspector\TransformationDataHolder;
 use JoliCode\MediaBundle\Library\Library;
 use JoliCode\MediaBundle\Library\LibraryContainer;
+use JoliCode\MediaBundle\Placeholder\AverageColorPlaceholder;
+use JoliCode\MediaBundle\Placeholder\PlaceholderContainer;
+use JoliCode\MediaBundle\Placeholder\ThumbHashPlaceholder;
 use JoliCode\MediaBundle\PostProcessor\Gifsicle as GifsiclePostProcessor;
 use JoliCode\MediaBundle\PostProcessor\Jpegoptim;
 use JoliCode\MediaBundle\PostProcessor\Mozjpeg;
@@ -262,6 +265,7 @@ return static function (ContainerConfigurator $container): void {
         ->arg('$originalStorage', abstract_arg('.joli_media.storage.original'))
         ->arg('$cacheStorage', abstract_arg('.joli_media.storage.cache'))
         ->arg('$variationContainer', abstract_arg('.joli_media.variation_container'))
+        ->arg('$placeholder', null)
 
         // mime types
         ->set('joli_media.mime_type_guesser', MimeTypeGuesser::class)
@@ -379,6 +383,7 @@ return static function (ContainerConfigurator $container): void {
             '$filesystem' => abstract_arg('filesystem'),
             '$mimeTypeGuesser' => service('joli_media.mime_type_guesser'),
             '$cache' => service('joli_media.media_property_accessor_cache'),
+            '$thumbHashEncoder' => service('joli_media.placeholder.thumbhash_encoder')->nullOnInvalid(),
         ])
         ->set('.joli_media.media_variation_property_accessor.abstract', MediaVariationPropertyAccessor::class)
         ->abstract()
@@ -389,6 +394,19 @@ return static function (ContainerConfigurator $container): void {
             '$mimeTypeGuesser' => service('joli_media.mime_type_guesser'),
             '$cache' => service('joli_media.media_property_accessor_cache'),
         ])
+
+        // placeholders
+        ->set('joli_media.placeholder_container', PlaceholderContainer::class)
+        ->args([
+            '$placeholders' => tagged_locator('joli_media.placeholder', indexAttribute: 'name'),
+        ])
+        ->alias(PlaceholderContainer::class, 'joli_media.placeholder_container')
+
+        ->set('joli_media.placeholder.thumbhash', ThumbHashPlaceholder::class)
+        ->tag('joli_media.placeholder', ['name' => 'thumbhash'])
+
+        ->set('joli_media.placeholder.average_color', AverageColorPlaceholder::class)
+        ->tag('joli_media.placeholder', ['name' => 'average_color'])
 
         // routing
         ->set('joli_media.route_checker', RouteChecker::class)
@@ -538,6 +556,7 @@ return static function (ContainerConfigurator $container): void {
             '$libraries' => service('joli_media.library_container'),
             '$srcsetBuilder' => service('joli_media.srcset_builder'),
             '$dimensionPredictor' => service('joli_media.dimension_predictor'),
+            '$placeholders' => service('joli_media.placeholder_container'),
             '$logger' => service('logger')->ignoreOnInvalid(),
         ])
         ->tag('twig.component')

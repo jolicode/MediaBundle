@@ -6,10 +6,20 @@
         skipAutoDimensions="{{ skipAutoDimensions }}"
     />
 {% endfor %}
+{%- set style = this.placeholderStyle -%}
+{%- if style is not null and attributes.has('style') -%}
+    {%- set style = style ~ ';' ~ attributes.render('style') -%}
+{%- endif -%}
 <img
     src="{{ this.path }}"
     {{- attributes.defaults(this.attributeDefaults) }}
     {{- attributes.nested('img') }}
+    {% if this.placeholderName is not null -%}
+        data-joli-media-placeholder="{{ this.placeholderName }}"
+    {% endif %}
+    {% if style is not null -%}
+        style="{{ style }}"
+    {% endif %}
     {% if this.srcset is not empty -%}
         srcset="{{ this.srcset }}"
     {% endif %}

@@ -10,6 +10,7 @@ import './modal-portal';
 import configureMediaSelector from './components/mediaSelector';
 import addUploader from '../../../assets/js/components/mediaUploader';
 import configureClipboard from '../../../assets/js/components/clipboard';
+import configurePlaceholders from '../../../assets/js/components/placeholder';
 import configureDirectoryCreate from './components/directoryCreate';
 import configureDirectoryRename from './components/directoryRename';
 import configureMediaRename from './components/mediaRename';
@@ -20,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     configureMediaSelector();
     configureTabsState();
     configureClipboard();
+    configurePlaceholders();
     configureDirectoryCreate();
     configureDirectoryRename();
     configureMediaRename();
