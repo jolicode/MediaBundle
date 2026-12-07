@@ -272,7 +272,7 @@ generates:
 
 .. tip::
 
-    Note, in the example above, that a ``source`` tag has been generated for the webp alternative format. This is done automatically for each format listed in the ``auto_formats`` `configuration directive <../variations/variations.rst#auto-formats>`_ of the library or of the variation, in the configured order: with ``auto_formats: [avif, webp]``, an AVIF ``source`` tag comes first, then a WebP one, and browsers pick the first format they support. If you want to disable this behavior, set ``auto_formats`` to an empty list.
+    Note, in the example above, that a ``source`` tag has been generated for the webp alternative format. This is done automatically for each format listed in the ``auto_formats`` `configuration directive <../variations/variations.rst#auto_formats>`_ of the library or of the variation, in the configured order: with ``auto_formats: [avif, webp]``, an AVIF ``source`` tag comes first, then a WebP one, and browsers pick the first format they support. If you want to disable this behavior, set ``auto_formats`` to an empty list.
 
     If the variation is configured with several ``pixel_ratios``, these ``source`` tags carry the very same ``srcset`` and ``sizes`` attributes as the ``img`` tag, built out of the alternative format variations.
 
