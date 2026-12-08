@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.13.0] - 2026-12-08
 
 - feature - Add a `must_store_when_creating_media` cache setting, on the library or on a variation, to generate the variations as soon as a media is created or moved - see the [documentation](doc/misc-features/url-generation.rst#generating-the-variation-files-when-a-media-is-created)
 - improvement - A variation file is known to be stored as soon as it is written, so that checking its existence afterwards no longer reaches the storage backend
@@ -257,3 +257,4 @@ This is the initial release of the bundle.
 [0.10.0]: https://github.com/jolicode/mediabundle/releases/tag/v0.10.0
 [0.11.0]: https://github.com/jolicode/mediabundle/releases/tag/v0.11.0
 [0.12.0]: https://github.com/jolicode/mediabundle/releases/tag/v0.12.0
+[0.13.0]: https://github.com/jolicode/mediabundle/releases/tag/v0.13.0
