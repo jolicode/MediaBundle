@@ -23,9 +23,9 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  *
  * The media may be moved, deleted or replaced while the message waits in the
  * transport or while it is being handled. The handler checks the original file
- * against the checksum the message carries before generating the variations,
- * before writing each of them, and once the last one is written, as the
- * storage backend cannot compare and write in a single operation:
+ * against the checksum the message carries before generating the variations
+ * and after writing each of them, as the storage backend cannot compare and
+ * write in a single operation:
  *
  * - when the media is stale before anything is written, nothing is written;
  * - when it was moved or deleted after some variations were written, they are
@@ -78,22 +78,20 @@ readonly class GenerateVariationsHandler
                     $written = $this->converter->convertMediaVariation(
                         $variation->getForMedia($media, $this->resolver->guessMediaVariationFormat($media, $variation, $message->libraryName)),
                         $message->force,
-                        fn (): null => $this->assertNotStale($library, $message),
                     );
-
-                    if ($written) {
-                        $stored[] = $variationName;
-                    }
-                } catch (StaleMediaException $exception) {
-                    throw $exception;
                 } catch (\Exception $exception) {
                     $failures[$variationName] = $exception;
                     $this->variationGenerator->logFailure($message->libraryName, $message->path, $variationName, $exception);
+
+                    continue;
+                }
+
+                if ($written) {
+                    $stored[] = $variationName;
+                    // the media may have changed while this variation was generated
+                    $this->assertNotStale($library, $message);
                 }
             }
-
-            // the media may have changed between the last check and the last write
-            $this->assertNotStale($library, $message);
         } catch (StaleMediaException $staleMediaException) {
             $this->discardStaleVariations($library, $message, $stored, $staleMediaException);
 

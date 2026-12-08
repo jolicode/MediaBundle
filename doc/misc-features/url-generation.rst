@@ -168,7 +168,7 @@ Failures and stale messages
 Each variation is generated on its own, and a failure is logged as an error, along with the library, the path of the media and the name of the variation, whether the variation is generated right away or by a worker: the logs are the one place where to look for the failures. Besides:
 
 - the message of a failing variation follows the retry strategy of its transport, unless no processor can handle the media, as it would fail the same way on every retry: it then fails without being retried;
-- the message carries the checksum of the original file when it was dispatched. The worker checks it before generating the variations, before writing each of them, and once the last one is written. When the media was moved, deleted or replaced in the meantime, the message fails without being retried: the variations it has written at the previous path of a moved or deleted media are deleted, and if it has written variations of a replaced media, a new message is dispatched for the replacing media, so that the variations match it.
+- the message carries the checksum of the original file when it was dispatched. The worker checks it before generating the variations and after writing each of them. When the media was moved, deleted or replaced in the meantime, the message fails without being retried: the variations it has written at the previous path of a moved or deleted media are deleted, and if it has written variations of a replaced media, a new message is dispatched for the replacing media, so that the variations match it.
 
 Generating the variations of a replaced media remains the job of what replaced it - the ``joli:media:convert`` command, for instance.
 

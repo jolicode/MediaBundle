@@ -122,8 +122,8 @@ class GenerateVariationsHandlerTest extends BaseTestCase
 
         $this->assertUnrecoverable($message, 'was replaced');
 
-        // the variation generated before the replacement is generated again
-        self::assertFalse($this->cacheStorage->has('test.png', $replacing));
+        // the variations written from the replaced media are generated again
+        self::assertTrue($this->cacheStorage->has('test.png', $replacing));
         self::assertEquals([
             new GenerateVariations('default', 'test.png', ['copy', 'replacing'], $this->originalStorage->getChecksum('test.png'), true),
         ], $this->bus->messages);
