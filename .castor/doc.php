@@ -29,7 +29,7 @@ function start(): void
 {
     docker_build();
     fetch_assets();
-    install_js_dependencies();
+    js_install();
     rst_to_md();
     build();
 }
@@ -64,11 +64,19 @@ function fetch_assets(): void
 }
 
 #[AsTask(description: 'Installs the JS dependencies of the documentation')]
-function install_js_dependencies(): void
+function js_install(): void
 {
     io()->title('Installing the JS dependencies of the documentation');
 
     docker_run(['yarn', 'install', '--frozen-lockfile']);
+}
+
+#[AsTask(description: 'Update the JS dependencies of the documentation')]
+function js_update(): void
+{
+    io()->title('Updating the JS dependencies of the documentation');
+
+    docker_run(['yarn', 'upgrade']);
 }
 
 #[AsTask(description: 'Converts the RST files of doc/ to Markdown, in doc-website/var/input/')]
