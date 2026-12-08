@@ -156,3 +156,9 @@ when@wasm:
                     enabled: false
             imagine:
                 driver: gd
+        # The gd of WebAssembly cannot write AVIF files
+        libraries:
+            default:
+                variations:
+                    blog_show:
+                        auto_formats: [webp]
