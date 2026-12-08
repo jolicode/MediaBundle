@@ -12,6 +12,7 @@ use JoliCode\MediaBundle\Command\ConvertCommand;
 use JoliCode\MediaBundle\Command\Debug\ProcessorsCommand;
 use JoliCode\MediaBundle\Controller\MediaController;
 use JoliCode\MediaBundle\Conversion\Converter;
+use JoliCode\MediaBundle\Conversion\VariationGenerator;
 use JoliCode\MediaBundle\Event\Listener\DeleteFolderEventListener;
 use JoliCode\MediaBundle\Event\Listener\DeleteMediaEventListener;
 use JoliCode\MediaBundle\Event\Listener\MoveFolderEventListener;
@@ -93,7 +94,7 @@ return static function (ContainerConfigurator $container): void {
         ->set('joli_media.command.batch_convert', BatchConvertCommand::class)
         ->public()
         ->args([
-            service('joli_media.converter'),
+            service('joli_media.variation_generator'),
             service('joli_media.library_container'),
         ])
         ->tag('console.command')
@@ -101,7 +102,7 @@ return static function (ContainerConfigurator $container): void {
         ->set('joli_media.command.convert', ConvertCommand::class)
         ->public()
         ->args([
-            service('joli_media.converter'),
+            service('joli_media.variation_generator'),
             service('joli_media.library_container'),
         ])
         ->tag('console.command')
@@ -138,6 +139,19 @@ return static function (ContainerConfigurator $container): void {
             service('logger')->ignoreOnInvalid(),
         ])
         ->call('setContainer', [service('service_container')])
+
+        // variation generator: the single entry point deciding whether a variation
+        // is generated right away or through the Messenger bus
+        ->set('joli_media.variation_generator', VariationGenerator::class)
+        ->public()
+        ->args([
+            '$converter' => service('joli_media.converter'),
+            '$resolver' => service('joli_media.resolver'),
+            '$eventDispatcher' => service('event_dispatcher')->ignoreOnInvalid(),
+            '$logger' => service('logger')->ignoreOnInvalid(),
+        ])
+        ->alias(VariationGenerator::class, 'joli_media.variation_generator')
+        ->public()
 
         // converter
         ->set('joli_media.converter', Converter::class)
@@ -235,8 +249,7 @@ return static function (ContainerConfigurator $container): void {
         // Doctrine and the application listeners have handled the media
         ->set('joli_media.event_listener.store_variations_when_creating_media', StoreVariationsWhenCreatingMediaEventListener::class)
         ->args([
-            service('joli_media.converter'),
-            service('joli_media.resolver'),
+            service('joli_media.variation_generator'),
             service('logger')->ignoreOnInvalid(),
         ])
         ->tag('kernel.event_listener', [
@@ -247,6 +260,11 @@ return static function (ContainerConfigurator $container): void {
         ->tag('kernel.event_listener', [
             'event' => MediaEvents::POST_MOVE_MEDIA,
             'method' => 'onMediaPostMove',
+            'priority' => -128,
+        ])
+        ->tag('kernel.event_listener', [
+            'event' => MediaEvents::POST_MOVE_FOLDER,
+            'method' => 'onFolderPostMove',
             'priority' => -128,
         ])
 

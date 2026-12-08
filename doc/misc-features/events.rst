@@ -27,6 +27,8 @@ Folder Events are triggered when folders are created or deleted:
 - ``PreMoveFolderEvent``: Triggered before a folder is moved or renamed. Example usage: Prevent the move under certain conditions.
 - ``PostMoveFolderEvent``: Triggered after a folder is moved or renamed. Example usage: Update the references to the medias it holds. If a listener throws an exception, the move is rolled back.
 
+The ``PostStoreVariationsEvent`` is triggered once variations of a media have been generated and stored, right away or by a Messenger worker. Example usage: Publish a content once its variations exist, or purge a CDN - see `Generating the variation files in the background <url-generation.rst#waiting-for-the-variations>`_.
+
 The ``PreResolveMediaEvent`` is triggered before a media object is resolved. This event allows you to modify the media path or perform additional checks before the media is accessed.
 
 .. note::

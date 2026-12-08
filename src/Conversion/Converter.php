@@ -57,14 +57,14 @@ readonly class Converter
         }
     }
 
-    public function convertMediaVariation(MediaVariation $mediaVariation, bool $force = true): void
+    public function convertMediaVariation(MediaVariation $mediaVariation, bool $force = true): ConversionResult
     {
         if (!$this->resolver->isMediaProcessable($mediaVariation->getMedia(), $mediaVariation->getVariation())) {
-            return;
+            return ConversionResult::NotProcessable;
         }
 
         if (!$force && $mediaVariation->isStored()) {
-            return;
+            return ConversionResult::AlreadyStored;
         }
 
         $transformation = new Transformation(
@@ -74,6 +74,8 @@ readonly class Converter
         $mediaVariation->store(
             $this->transformationProcessor->process($transformation),
         );
+
+        return ConversionResult::Stored;
     }
 
     public function convertIfMustStoreWhenGeneratingUrl(MediaVariation $mediaVariation): void

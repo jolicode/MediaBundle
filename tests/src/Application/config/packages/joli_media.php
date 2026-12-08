@@ -14,6 +14,7 @@ return static function (ContainerConfigurator $container): void {
             ],
         ],
         'post_processors' => [],
+        'message_bus' => 'messenger.default_bus',
         'libraries' => [
             'default' => [
                 'original' => [
@@ -185,6 +186,33 @@ return static function (ContainerConfigurator $container): void {
                         'must_store_when_creating_media' => false,
                         'enable_auto_webp' => true,
                         'pixel_ratios' => [1, 2],
+                    ],
+                ],
+            ],
+
+            // This storage is used to test the "generate_asynchronously" feature
+            'async_generation' => [
+                'original' => [
+                    'flysystem' => 'async_generation.original.storage',
+                    'url_generator' => [
+                        'path' => '/media-async-generation/original/',
+                    ],
+                ],
+                'cache' => [
+                    'flysystem' => 'async_generation.cache.storage',
+                    'generate_asynchronously' => true,
+                    'url_generator' => [
+                        'path' => '/media-async-generation/cache/',
+                    ],
+                ],
+                'variations' => [
+                    // its clones inherit the library-level setting
+                    'variation-deferred' => [
+                        'pixel_ratios' => [1, 2],
+                    ],
+                    // overrides the library-level "generate_asynchronously" setting
+                    'variation-immediate' => [
+                        'generate_asynchronously' => false,
                     ],
                 ],
             ],

@@ -29,4 +29,6 @@ final class MediaEvents
     public const POST_MOVE_MEDIA = 'joli.media.post_move_media';
 
     public const PRE_RESOLVE_MEDIA = 'joli.media.pre_resolve_media';
+
+    public const POST_STORE_VARIATIONS = 'joli.media.post_store_variations';
 }

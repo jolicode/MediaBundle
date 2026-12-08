@@ -112,7 +112,9 @@ class MediaVariation implements StorableInterface
         array $config = [],
     ): string {
         if (!$this->isStored()) {
-            $this->convertForUrlGeneration(fn (Converter $converter) => $converter->convertMediaVariation($this, false));
+            $this->convertForUrlGeneration(function (Converter $converter): void {
+                $converter->convertMediaVariation($this, false);
+            });
 
             if (!$this->isStored()) {
                 throw new MediaVariationNotStoredException($this);

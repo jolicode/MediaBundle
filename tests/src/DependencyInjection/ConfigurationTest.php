@@ -334,6 +334,68 @@ class ConfigurationTest extends TestCase
         $this->assertNull($variations['large']['must_store_when_creating_media']);
     }
 
+    public function testGenerateAsynchronouslyConfiguration(): void
+    {
+        $config = $this->processConfiguration([
+            [
+                'message_bus' => 'messenger.default_bus',
+                'libraries' => [
+                    'default' => [
+                        'original' => ['flysystem' => 'flysystem.original'],
+                        'cache' => ['flysystem' => 'flysystem.cache'],
+                        'variations' => [
+                            'thumbnail' => [
+                                'generate_asynchronously' => true,
+                            ],
+                            'large' => [],
+                        ],
+                    ],
+                    'bucket' => [
+                        'original' => ['flysystem' => 'flysystem.original'],
+                        'cache' => [
+                            'flysystem' => 'flysystem.cache',
+                            'generate_asynchronously' => true,
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+
+        $this->assertSame('messenger.default_bus', $config['message_bus']);
+        $this->assertFalse($config['libraries']['default']['cache']['generate_asynchronously']);
+        $this->assertTrue($config['libraries']['bucket']['cache']['generate_asynchronously']);
+        $this->assertTrue($config['libraries']['default']['variations']['thumbnail']['generate_asynchronously']);
+        // when not set, the value is null and falls back to the library-level setting
+        $this->assertNull($config['libraries']['default']['variations']['large']['generate_asynchronously']);
+    }
+
+    public function testNoMessageBusIsConfiguredByDefault(): void
+    {
+        $this->assertNull($this->processConfiguration([[]])['message_bus']);
+    }
+
+    public function testGeneratingAVariationAsynchronouslyRequiresAMessageBus(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('requires the "message_bus" setting');
+
+        $this->processConfiguration([
+            [
+                'libraries' => [
+                    'default' => [
+                        'original' => ['flysystem' => 'flysystem.original'],
+                        'cache' => ['flysystem' => 'flysystem.cache'],
+                        'variations' => [
+                            'thumbnail' => [
+                                'generate_asynchronously' => true,
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+    }
+
     public function testAutoFormatsDefaultConfiguration(): void
     {
         $config = $this->processConfiguration([

@@ -123,6 +123,13 @@ If not defined (or set to ``null``), the value of the ``must_store_when_creating
                         transformers:
                             # ...
 
+generate_asynchronously
+~~~~~~~~~~~~~~~~~~~~~~~
+
+This is a boolean that defines whether the variation file is generated in the background, through Symfony Messenger - see the `URL generation documentation <../misc-features/url-generation.rst#generating-the-variation-files-in-the-background>`_.
+
+If not defined (or set to ``null``), the value of the ``generate_asynchronously`` option defined in the library ``cache`` configuration is used instead. Setting it explicitly to ``true`` or ``false`` overrides the library-level value for this variation only. The variation clones (the ``@2x`` pixel-ratio variations and the automatic WebP alternatives) inherit the value of the variation they are cloned from.
+
 pixel_ratios
 ~~~~~~~~~~~~
 
