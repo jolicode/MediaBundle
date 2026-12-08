@@ -620,6 +620,7 @@ return static function (ContainerConfigurator $container): void {
             '$voters' => abstract_arg('joli_media.voters'),
             '$multiplier' => abstract_arg('multiplier'),
             '$mustStoreWhenGeneratingUrl' => abstract_arg('mustStoreWhenGeneratingUrl'),
+            '$processorContainer' => service('joli_media.processor_container'),
         ])
 
         // voter

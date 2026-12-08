@@ -8,7 +8,9 @@ use JoliCode\MediaBundle\Model\Format;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\PreProcessor\HeifPreProcessor;
 use JoliCode\MediaBundle\PreProcessor\PreProcessorInterface;
+use JoliCode\MediaBundle\Processor\ProcessorContainer;
 use JoliCode\MediaBundle\Tests\BaseTestCase;
+use JoliCode\MediaBundle\Tests\Transformation\StubProcessor;
 use JoliCode\MediaBundle\Transformer\Resize;
 use JoliCode\MediaBundle\Transformer\Resize\Mode;
 use JoliCode\MediaBundle\Transformer\TransformerChain;
@@ -217,6 +219,27 @@ class VariationTest extends BaseTestCase
         // the configured order is kept
         self::assertSame(['avif' => $avifVariation, 'webp' => $webpVariation], $this->variation->getAlternativeVariations());
         self::assertSame(['avif' => $avifVariation, 'webp' => $webpVariation], $this->variation->cloneWithOutputFormat(Format::PNG)->getAlternativeVariations());
+    }
+
+    public function testAlternativeVariationsThatNoProcessorCanOutputAreLeftOut(): void
+    {
+        $processorContainer = new ProcessorContainer();
+        $processorContainer->add('imagine', new StubProcessor(BaseTestCase::getFixtureBinary('webp'), outputFormats: [Format::JPEG, Format::WEBP]));
+
+        $variation = new Variation('test_variation', Format::JPEG, $this->transformerChain, processorContainer: $processorContainer);
+        $webpVariation = new Variation('test_variation.webp', Format::WEBP, $this->transformerChain);
+
+        $variation->addAlternativeVariation(new Variation('test_variation.avif', Format::AVIF, $this->transformerChain));
+        $variation->addAlternativeVariation($webpVariation);
+
+        self::assertSame(['webp' => $webpVariation], $variation->getAlternativeVariations());
+        self::assertNull($variation->getAlternativeVariation(Format::AVIF));
+        self::assertSame(['webp' => $webpVariation], $variation->cloneWithOutputFormat(Format::PNG)->getAlternativeVariations());
+
+        $avifOnly = new Variation('test_variation', Format::JPEG, $this->transformerChain, processorContainer: $processorContainer);
+        $avifOnly->addAlternativeVariation(new Variation('test_variation.avif', Format::AVIF, $this->transformerChain));
+
+        self::assertFalse($avifOnly->hasAlternativeVariations());
     }
 
     #[DataProvider('provideNonAlternativeFormats')]
