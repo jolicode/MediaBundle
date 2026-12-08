@@ -4,6 +4,7 @@ namespace JoliCode\MediaBundle\Tests\Conversion;
 
 use Imagine\Imagick\Imagine as ImagineImagine;
 use JoliCode\MediaBundle\Binary\Binary;
+use JoliCode\MediaBundle\Conversion\ConversionResult;
 use JoliCode\MediaBundle\Conversion\Converter;
 use JoliCode\MediaBundle\Library\Library;
 use JoliCode\MediaBundle\Library\LibraryContainer;
@@ -155,6 +156,15 @@ class ConverterTest extends BaseTestCase
         $this->converter->convertIfMustStoreWhenGeneratingUrl($mediaVariation);
 
         self::assertSame($initialBinary, $mediaVariation->getBinary());
+    }
+
+    public function testConvertMediaVariationTellsWhetherTheVariationWasStored(): void
+    {
+        $mediaVariation = $this->createMediaVariation('result/test.jpeg', 'thumbnail');
+
+        self::assertSame(ConversionResult::Stored, $this->converter->convertMediaVariation($mediaVariation, false));
+        self::assertSame(ConversionResult::AlreadyStored, $this->converter->convertMediaVariation($mediaVariation, false));
+        self::assertSame(ConversionResult::Stored, $this->converter->convertMediaVariation($mediaVariation));
     }
 
     public function testConvertIfMustStoreWhenGeneratingUrlSwallowsConversionErrors(): void

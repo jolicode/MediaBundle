@@ -2,6 +2,7 @@
 
 namespace JoliCode\MediaBundle\Message;
 
+use JoliCode\MediaBundle\Conversion\ConversionResult;
 use JoliCode\MediaBundle\Conversion\Converter;
 use JoliCode\MediaBundle\Conversion\VariationGenerator;
 use JoliCode\MediaBundle\Event\MediaEvents;
@@ -75,7 +76,7 @@ readonly class GenerateVariationsHandler
                 }
 
                 try {
-                    $written = $this->converter->convertMediaVariation(
+                    $result = $this->converter->convertMediaVariation(
                         $variation->getForMedia($media, $this->resolver->guessMediaVariationFormat($media, $variation, $message->libraryName)),
                         $message->force,
                     );
@@ -86,7 +87,7 @@ readonly class GenerateVariationsHandler
                     continue;
                 }
 
-                if ($written) {
+                if (ConversionResult::Stored === $result) {
                     $stored[] = $variationName;
                     // the media may have changed while this variation was generated
                     $this->assertNotStale($library, $message);

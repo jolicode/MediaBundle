@@ -87,7 +87,7 @@ readonly class VariationGenerator
             try {
                 $mediaVariation = $variation->getForMedia($media, $this->resolver->guessMediaVariationFormat($media, $variation, $libraryName));
 
-                if ($this->converter->convertMediaVariation($mediaVariation, $force)) {
+                if (ConversionResult::Stored === $this->converter->convertMediaVariation($mediaVariation, $force)) {
                     $stored[] = $variation->getName();
                 }
             } catch (\Throwable $exception) {
