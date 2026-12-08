@@ -15,6 +15,7 @@ joli_media:
                     path: /media/cache/
             auto_formats: [webp]
             # pixel_ratios: [1, 2]
+            placeholder: thumbhash
 
             variations:
                 admin_list_thumbnail:

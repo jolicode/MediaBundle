@@ -8,6 +8,7 @@ use JoliCode\MediaBundle\Conversion\Converter;
 use JoliCode\MediaBundle\Library\Library;
 use JoliCode\MediaBundle\Library\LibraryContainer;
 use JoliCode\MediaBundle\Model\Format;
+use JoliCode\MediaBundle\Placeholder\ThumbHashEncoder;
 use JoliCode\MediaBundle\PostProcessor\PostProcessorContainer;
 use JoliCode\MediaBundle\Processor\Cwebp;
 use JoliCode\MediaBundle\Processor\ProcessorContainer;
@@ -218,6 +219,7 @@ class BaseTestCase extends WebTestCase
         string $urlPath,
         UrlGeneratorInterface $urlGenerator,
         string $trashPath = '.trash',
+        ?ThumbHashEncoder $thumbHashEncoder = null,
     ): OriginalStorage {
         // every storage of a test case shares the same dispatcher, as they would in an application
         $this->eventDispatcher ??= new EventDispatcher();
@@ -231,6 +233,7 @@ class BaseTestCase extends WebTestCase
             $filesystem,
             $mimeTypeGuesser,
             $cache,
+            thumbHashEncoder: $thumbHashEncoder,
         );
 
         return new OriginalStorage(

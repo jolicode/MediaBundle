@@ -14,6 +14,7 @@ readonly class Library
         private OriginalStorage $originalStorage,
         private CacheStorage $cacheStorage,
         private VariationContainer $variationContainer,
+        private ?string $placeholder = null,
     ) {
         $originalStorage->setLibrary($this);
         $cacheStorage->setLibrary($this);
@@ -34,6 +35,11 @@ readonly class Library
     public function getName(): string
     {
         return $this->name;
+    }
+
+    public function getPlaceholder(): ?string
+    {
+        return $this->placeholder;
     }
 
     public function getOriginalStorage(): OriginalStorage

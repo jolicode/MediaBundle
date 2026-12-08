@@ -3,12 +3,14 @@ import addUploader from '../../../assets/js/components/mediaUploader';
 import configureFolderSelector from './components/folderSelector';
 import configureMediaSelector from './components/mediaSelector';
 import configureClipboard from '../../../assets/js/components/clipboard';
+import configurePlaceholders from '../../../assets/js/components/placeholder';
 import configureTrixToolbar from './components/configureTrixToolbar';
 
 document.addEventListener('DOMContentLoaded', () => {
   configureFolderSelector();
   configureMediaSelector();
   configureClipboard();
+  configurePlaceholders();
   configureTrixToolbar();
   let uploaderInstance = null;
 

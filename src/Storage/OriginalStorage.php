@@ -231,6 +231,11 @@ class OriginalStorage
         return $this->mediaPropertyAccessor->getLastModified($path);
     }
 
+    public function getThumbHash(string $path): ?string
+    {
+        return $this->mediaPropertyAccessor->getThumbHash($path);
+    }
+
     public function getLibrary(): Library
     {
         return $this->library;

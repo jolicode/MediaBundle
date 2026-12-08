@@ -3,6 +3,7 @@ import addUploader from '../../../assets/js/components/mediaUploader';
 import configureFolderSelector from './components/folderSelector';
 import configureMediaSelector from './components/mediaSelector';
 import configureClipboard from '../../../assets/js/components/clipboard';
+import configurePlaceholders from '../../../assets/js/components/placeholder';
 
 const { jQuery } = window;
 
@@ -10,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   configureFolderSelector();
   configureMediaSelector();
   configureClipboard();
+  configurePlaceholders();
   let uploaderInstance = null;
 
   const switchTool = (target, currentTool) => {

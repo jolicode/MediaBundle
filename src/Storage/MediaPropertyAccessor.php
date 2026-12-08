@@ -4,6 +4,7 @@ namespace JoliCode\MediaBundle\Storage;
 
 use JoliCode\MediaBundle\Binary\ImageDimensionsGuesser;
 use JoliCode\MediaBundle\Binary\MimeTypeGuesser;
+use JoliCode\MediaBundle\Placeholder\ThumbHashEncoder;
 use JoliCode\MediaBundle\Resolver\Resolver;
 use League\Flysystem\Filesystem;
 use League\Flysystem\UnableToRetrieveMetadata;
@@ -20,6 +21,7 @@ class MediaPropertyAccessor
         private readonly MimeTypeGuesser $mimeTypeGuesser,
         private readonly CacheInterface $cache,
         private readonly int $expiresAfter = 3600 * 24,
+        private readonly ?ThumbHashEncoder $thumbHashEncoder = null,
     ) {
     }
 
@@ -29,6 +31,7 @@ class MediaPropertyAccessor
         $this->cache->delete($this->getCacheKey($path, 'format'));
         $this->cache->delete($this->getCacheKey($path, 'mime_type'));
         $this->cache->delete($this->getCacheKey($path, 'pixel_dimensions'));
+        $this->cache->delete($this->getCacheKey($path, 'thumbhash'));
         $this->cache->delete($this->getLastModifiedCacheKey($path));
     }
 
@@ -82,6 +85,18 @@ class MediaPropertyAccessor
                 $this->expireEarlyWhenMissing($item, $path);
 
                 return $this->guessPixelDimensions($path);
+            },
+        );
+    }
+
+    public function getThumbHash(string $path): ?string
+    {
+        return $this->cache->get(
+            $this->getCacheKey($path, 'thumbhash'),
+            function (ItemInterface $item) use ($path): ?string {
+                $this->expireEarlyWhenMissing($item, $path);
+
+                return $this->guessThumbHash($path);
             },
         );
     }
@@ -156,6 +171,28 @@ class MediaPropertyAccessor
         }
 
         return $mimeType;
+    }
+
+    private function guessThumbHash(string $path): ?string
+    {
+        if (!$this->thumbHashEncoder instanceof ThumbHashEncoder) {
+            return null;
+        }
+
+        if (!str_starts_with($this->getMimeType($path), 'image/')) {
+            return null;
+        }
+
+        if (!$this->filesystem->has($path)) {
+            return null;
+        }
+
+        try {
+            return $this->thumbHashEncoder->encode($this->filesystem->read($path));
+        } catch (\RuntimeException) {
+            // the image cannot be decoded
+            return null;
+        }
     }
 
     /**

@@ -16,6 +16,7 @@
         "nikic/php-parser": "^5.9.0",
         "pagerfanta/doctrine-orm-adapter": "^4.11",
         "sonata-project/doctrine-orm-admin-bundle": "^4.22",
+        "srwiez/thumbhash": "^1.5",
         "stof/doctrine-extensions-bundle": "^1.15.3",
         "sylius/bootstrap-admin-ui": "^0.15.0",
         "sylius/ui-translations": "^0.15.0",
