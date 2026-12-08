@@ -27,6 +27,17 @@ class ProcessorContainer
         return false;
     }
 
+    public function canProcessOutputFormat(string $outputFormat): bool
+    {
+        foreach ($this->processors as $processor) {
+            if ($processor->canProcessOutputFormat($outputFormat)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function get(string $name): ProcessorInterface
     {
         if (!$this->has($name)) {

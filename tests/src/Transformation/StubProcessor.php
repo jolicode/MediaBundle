@@ -9,9 +9,13 @@ use JoliCode\MediaBundle\Transformation\Transformation;
 
 class StubProcessor implements ProcessorInterface
 {
+    /**
+     * @param Format[]|null $outputFormats null for every format
+     */
     public function __construct(
         private readonly Binary $result,
         private readonly ?\Throwable $failure = null,
+        private readonly ?array $outputFormats = null,
     ) {
     }
 
@@ -22,7 +26,7 @@ class StubProcessor implements ProcessorInterface
 
     public function canProcessOutputFormat(string $inputFormat): bool
     {
-        return true;
+        return \in_array(Format::fromName($inputFormat), $this->getProcessableOutputFormats(), true);
     }
 
     public function getName(): string
@@ -37,7 +41,7 @@ class StubProcessor implements ProcessorInterface
 
     public function getProcessableOutputFormats(): array
     {
-        return Format::cases();
+        return $this->outputFormats ?? Format::cases();
     }
 
     public function process(Binary $binary, Transformation $transformation, array $processingOptions = [], ?string $forceOutputFormat = null): Binary

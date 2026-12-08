@@ -62,7 +62,7 @@ If ``auto_formats`` is not defined in a variation, the value of the ``auto_forma
 
 .. caution::
 
-    AVIF variations are produced by the ``imagine`` processor, which needs an AVIF-capable driver: an ``imagick`` extension built with ``libheif`` and an AV1 encoder, or a ``gd`` extension built with ``libavif``. Run the ``joli:media:debug:processors`` `command <../misc-features/commands.rst>`_ to check that AVIF is listed among the output formats of the processor before enabling it. Encoding AVIF is also several times slower than WebP: consider the `must_store_when_creating_media`_ setting or the ``joli:media:convert`` command to generate the variations ahead of time.
+    AVIF variations are produced by the ``imagine`` processor, which needs an AVIF-capable driver: an ``imagick`` extension built with ``libheif`` and an AV1 encoder, or a ``gd`` extension built with ``libavif``. Run the ``joli:media:debug:processors`` `command <../misc-features/commands.rst>`_ to check that AVIF is listed among the output formats of the processor before enabling it: when no processor can output a listed format, the variation has no alternative in this format, and the components output no ``<source>`` tag for it. Encoding AVIF is also several times slower than WebP: consider the `must_store_when_creating_media`_ setting or the ``joli:media:convert`` command to generate the variations ahead of time.
 
 .. note::
 

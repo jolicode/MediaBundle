@@ -2,6 +2,7 @@
 
 namespace JoliCode\MediaBundle\Tests\Processor;
 
+use JoliCode\MediaBundle\Model\Format;
 use JoliCode\MediaBundle\Processor\ProcessorContainer;
 use JoliCode\MediaBundle\Tests\BaseTestCase;
 use JoliCode\MediaBundle\Tests\Transformation\StubProcessor;
@@ -34,6 +35,17 @@ class ProcessorContainerTest extends BaseTestCase
             [$processors['cwebp'], $processors['gif2webp'], $processors['gifsicle'], $processors['imagine']],
             $container->getProcessors('jpeg', 'webp'),
         );
+    }
+
+    public function testCanProcessOutputFormat(): void
+    {
+        $container = new ProcessorContainer();
+        self::assertFalse($container->canProcessOutputFormat('webp'));
+
+        $container->add('imagine', new StubProcessor(self::getFixtureBinary('webp'), outputFormats: [Format::JPEG, Format::WEBP]));
+
+        self::assertTrue($container->canProcessOutputFormat('webp'));
+        self::assertFalse($container->canProcessOutputFormat('avif'));
     }
 
     public function testAProcessorRegisteredUnderAnUnknownNameIsIgnored(): void

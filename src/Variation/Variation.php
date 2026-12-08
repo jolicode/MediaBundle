@@ -6,6 +6,7 @@ use JoliCode\MediaBundle\Model\Format;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Model\MediaVariation;
 use JoliCode\MediaBundle\PreProcessor\PreProcessorInterface;
+use JoliCode\MediaBundle\Processor\ProcessorContainer;
 use JoliCode\MediaBundle\Transformer\TransformerChain;
 use JoliCode\MediaBundle\Variation\Voter\VoterInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
@@ -38,6 +39,7 @@ class Variation
         private readonly bool $rasterizeSvg = false,
         private readonly ?bool $mustStoreWhenCreatingMedia = null,
         private readonly ?bool $mustGenerateAsynchronously = null,
+        private readonly ?ProcessorContainer $processorContainer = null,
     ) {
     }
 
@@ -76,6 +78,7 @@ class Variation
             $this->rasterizeSvg,
             $this->mustStoreWhenCreatingMedia,
             $this->mustGenerateAsynchronously,
+            $this->processorContainer,
         );
     }
 
@@ -211,20 +214,28 @@ class Variation
 
     public function getAlternativeVariation(Format $format): ?self
     {
-        return $this->alternativeVariations[$format->value] ?? null;
+        return $this->getAlternativeVariations()[$format->value] ?? null;
     }
 
     /**
-     * @return array<value-of<Format>, self> keyed by format, in the configured order
+     * @return array<value-of<Format>, self> keyed by format, in the configured order, without the formats that no processor can output
      */
     public function getAlternativeVariations(): array
     {
-        return $this->alternativeVariations;
+        if (!$this->processorContainer instanceof ProcessorContainer) {
+            return $this->alternativeVariations;
+        }
+
+        return array_filter(
+            $this->alternativeVariations,
+            $this->processorContainer->canProcessOutputFormat(...),
+            \ARRAY_FILTER_USE_KEY,
+        );
     }
 
     public function hasAlternativeVariations(): bool
     {
-        return [] !== $this->alternativeVariations;
+        return [] !== $this->getAlternativeVariations();
     }
 
     /**
