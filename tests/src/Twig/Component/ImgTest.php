@@ -249,6 +249,28 @@ class ImgTest extends BaseTestCase
             // variations are generated when their URL is generated
             '<img src="/media-auto-generate/cache/variation-standard/partially-stored-media.jpg" loading="lazy" decoding="async" alt="Alternative text" srcset="/media-auto-generate/cache/variation-standard/partially-stored-media.jpg 145w, /media-auto-generate/cache/variation-large/partially-stored-media.jpg 800w" sizes="145px" width="145" height="109">',
         ];
+        yield 'existing-media-priority' => [
+            Img::class,
+            [
+                'path' => self::COMPLETELY_STORED_MEDIA,
+                'variation' => 'variation-standard',
+                'alt' => 'Alternative text',
+                'priority' => true,
+            ],
+            '<img src="/media/cache/variation-standard/circle-pattern.jpg" loading="eager" decoding="async" fetchpriority="high" alt="Alternative text" width="145" height="109">',
+        ];
+        yield 'existing-media-priority-with-explicit-attributes' => [
+            Img::class,
+            [
+                'path' => self::COMPLETELY_STORED_MEDIA,
+                'variation' => 'variation-standard',
+                'alt' => 'Alternative text',
+                'priority' => true,
+                'loading' => 'lazy',
+                'fetchpriority' => 'low',
+            ],
+            '<img src="/media/cache/variation-standard/circle-pattern.jpg" loading="lazy" decoding="async" fetchpriority="low" alt="Alternative text" width="145" height="109">',
+        ];
         yield 'existing-media-with-skip-auto-dimensions' => [
             Img::class,
             [

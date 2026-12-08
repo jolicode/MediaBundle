@@ -41,6 +41,8 @@ class Img
 
     public ?string $sizes = null;
 
+    public bool $priority = false;
+
     public function __construct(
         private readonly Resolver $resolver,
         private readonly LibraryContainer $libraries,
@@ -49,6 +51,23 @@ class Img
         private readonly ?LoggerInterface $logger = null,
     ) {
         $this->srcset = new Srcset();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getAttributeDefaults(): array
+    {
+        $defaults = [
+            'loading' => $this->priority ? 'eager' : 'lazy',
+            'decoding' => 'async',
+        ];
+
+        if ($this->priority) {
+            $defaults['fetchpriority'] = 'high';
+        }
+
+        return $defaults;
     }
 
     /**
@@ -66,7 +85,10 @@ class Img
         bool $skipAutoDimensions = false,
         bool $allowAppendAlternativeSources = false,
         bool $autoSrcset = true,
+        bool $priority = false,
     ): void {
+        $this->priority = $priority;
+
         // an explicit list of variations is used as-is
         $expandPixelRatios = $autoSrcset && !\is_array($variation);
 

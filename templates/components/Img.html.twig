@@ -8,7 +8,7 @@
 {% endfor %}
 <img
     src="{{ this.path }}"
-    {{- attributes.defaults({ loading: 'lazy', decoding: 'async' }) }}
+    {{- attributes.defaults(this.attributeDefaults) }}
     {{- attributes.nested('img') }}
     {% if this.srcset is not empty -%}
         srcset="{{ this.srcset }}"
