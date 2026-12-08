@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "592390b4f9a561294840ecdff6b94282",
+    "content-hash": "2efef5df78ced2445a6e8a266a9be111",
     "packages": [
         {
             "name": "babdev/pagerfanta-bundle",
@@ -1762,16 +1762,16 @@
         },
         {
             "name": "jolicode/media-bundle",
-            "version": "v0.11.0",
+            "version": "v0.13.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jolicode/MediaBundle.git",
-                "reference": "f746977afcdac9fba98ae958a8e8c25412bca8b2"
+                "reference": "72f13a0d51efedb21ee3e4f0b9223b8b4cabe2e3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jolicode/MediaBundle/zipball/f746977afcdac9fba98ae958a8e8c25412bca8b2",
-                "reference": "f746977afcdac9fba98ae958a8e8c25412bca8b2",
+                "url": "https://api.github.com/repos/jolicode/MediaBundle/zipball/72f13a0d51efedb21ee3e4f0b9223b8b4cabe2e3",
+                "reference": "72f13a0d51efedb21ee3e4f0b9223b8b4cabe2e3",
                 "shasum": ""
             },
             "require": {
@@ -1812,7 +1812,7 @@
                 "easycorp/easyadmin-bundle": "<4.26 || ^6.0",
                 "sylius/admin-bundle": "<2.1.14 || >=2.2.0 <2.2.5 || ^3.0",
                 "sylius/bootstrap-admin-ui": "<0.12.2 || ^0.13",
-                "sylius/grid-bundle": "<1.15 || >=2.0"
+                "sylius/grid-bundle": "<1.16 || >=2.0"
             },
             "require-dev": {
                 "doctrine/doctrine-fixtures-bundle": "^4.1",
@@ -1824,10 +1824,12 @@
                 "phpunit/phpunit": "^11",
                 "psr/log": "^2.0 || ^3.0",
                 "sonata-project/admin-bundle": "^4.30",
+                "srwiez/thumbhash": "^1.5",
                 "sylius/bootstrap-admin-ui": "^0.12.0",
                 "sylius/ui-translations": "^0.12.0",
                 "symfony/browser-kit": "^7.0 || ^8.0",
                 "symfony/css-selector": "^7.0 || ^8.0",
+                "symfony/messenger": "^7.0 || ^8.0",
                 "symfony/monolog-bundle": "^3.10",
                 "symfony/stopwatch": "^7.0 || ^8.0",
                 "symfony/ux-icons": "^2.20 || ^3.0",
@@ -1835,7 +1837,9 @@
             },
             "suggest": {
                 "ext-imagick": "required by the default \"imagick\" driver of the imagine processor",
-                "league/flysystem-bundle": "Ease of use with FlySystem"
+                "league/flysystem-bundle": "Ease of use with FlySystem",
+                "srwiez/thumbhash": "required by the \"thumbhash\" and \"average_color\" placeholders",
+                "symfony/messenger": "Generate the variations in the background"
             },
             "type": "symfony-bundle",
             "autoload": {
@@ -1861,20 +1865,31 @@
                     "homepage": "https://github.com/JoliCode/MediaBundle/graphs/contributors"
                 }
             ],
-            "description": "A media management bundle for Symfony applications, with Easyadmin and SonataAdmin integrations.",
-            "homepage": "https://github.com/JoliCode/MediaBundle",
+            "description": "Media management for Symfony: upload, store, transform, compress and display images, with EasyAdmin, SonataAdmin and Sylius integrations.",
+            "homepage": "https://mediabundle.jolicode.com/",
             "keywords": [
+                "Flysystem",
+                "Responsive Images",
+                "Webp",
                 "admin",
+                "avif",
                 "bundle",
+                "easyadmin",
                 "gallery",
+                "image",
                 "media",
-                "symfony"
+                "media library",
+                "sonata",
+                "sylius",
+                "symfony",
+                "upload"
             ],
             "support": {
+                "docs": "https://mediabundle.jolicode.com/",
                 "issues": "https://github.com/jolicode/MediaBundle/issues",
-                "source": "https://github.com/jolicode/MediaBundle/tree/v0.11.0"
+                "source": "https://github.com/jolicode/MediaBundle"
             },
-            "time": "2026-11-26T11:24:38+00:00"
+            "time": "2026-12-08T17:43:45+00:00"
         },
         {
             "name": "knplabs/knp-menu",
