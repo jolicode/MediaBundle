@@ -5,6 +5,7 @@ namespace JoliCode\MediaBundle\Tests\Transformation;
 use Imagine\Imagick\Imagine as ImagickImagine;
 use JoliCode\MediaBundle\Binary\Binary;
 use JoliCode\MediaBundle\Exception\UnprocessableMediaException;
+use JoliCode\MediaBundle\Inspector\TransformationDataHolder;
 use JoliCode\MediaBundle\Model\Format;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\PostProcessor\PostProcessorContainer;
@@ -18,6 +19,7 @@ use JoliCode\MediaBundle\Transformer\Resize;
 use JoliCode\MediaBundle\Transformer\TransformerChain;
 use JoliCode\MediaBundle\Variation\Variation;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\Stopwatch\Stopwatch;
 
 class TransformationProcessorTest extends BaseTestCase
 {
@@ -188,6 +190,49 @@ class TransformationProcessorTest extends BaseTestCase
         }
     }
 
+    public function testProcessClosesItsStopwatchSection(): void
+    {
+        // the conversion runs inside an event of its own, such as the
+        // API Platform provider of a request in the dev environment
+        $stopwatch = new Stopwatch();
+        $stopwatch->start('outer');
+
+        $transformationDataHolder = new TransformationDataHolder($stopwatch);
+        $transformation = $this->createTransformation(
+            new Binary('image/jpeg', 'jpeg', self::getFixtureBinaryContent(self::JPEG_FIXTURE_PATH), 'media.jpeg'),
+            new TransformerChain([]),
+        );
+        $processor = $this->createTransformationProcessor(transformationDataHolder: $transformationDataHolder);
+
+        $processor->process($transformation);
+
+        // throws "Event "outer" is not started." when a section is left open
+        self::assertCount(1, $stopwatch->stop('outer')->getPeriods());
+        self::assertArrayHasKey('duration', current($transformationDataHolder->getData()));
+    }
+
+    public function testFailedProcessClosesItsStopwatchSection(): void
+    {
+        $stopwatch = new Stopwatch();
+        $stopwatch->start('outer');
+
+        $transformationDataHolder = new TransformationDataHolder($stopwatch);
+        $transformation = $this->createTransformation(
+            new Binary('image/jpeg', 'jpeg', '', 'test/empty.jpeg'),
+            new TransformerChain([new Resize(400, 300)]),
+        );
+        $processor = $this->createTransformationProcessor(transformationDataHolder: $transformationDataHolder);
+
+        try {
+            $processor->process($transformation);
+            self::fail('An UnprocessableMediaException should have been thrown.');
+        } catch (UnprocessableMediaException) {
+        }
+
+        // throws "Event "outer" is not started." when a section is left open
+        self::assertCount(1, $stopwatch->stop('outer')->getPeriods());
+    }
+
     /**
      * @param array<string, callable> $preProcessors
      */
@@ -204,11 +249,11 @@ class TransformationProcessorTest extends BaseTestCase
         return new Transformation($binary, $media->createVariation($variation));
     }
 
-    private function createTransformationProcessor(?Binary $result = null): TransformationProcessor
+    private function createTransformationProcessor(?Binary $result = null, ?TransformationDataHolder $transformationDataHolder = null): TransformationProcessor
     {
         $processorContainer = new ProcessorContainer();
         $processorContainer->add('imagine', new StubProcessor($result ?? self::getFixtureBinary('webp')));
 
-        return new TransformationProcessor($processorContainer, new PostProcessorContainer());
+        return new TransformationProcessor($processorContainer, new PostProcessorContainer(), transformationDataHolder: $transformationDataHolder);
     }
 }

@@ -33,37 +33,43 @@ readonly class TransformationProcessor
     {
         $this->transformationDataHolder?->create($transformation->getMediaVariation());
 
-        $this->runPreProcessors($transformation);
+        try {
+            $this->runPreProcessors($transformation);
 
-        if ($transformation->hasTransformers() && !$transformation->hasKnownDimensions()) {
-            throw UnprocessableMediaException::fromTransformation($transformation, 'the pixel dimensions of the media could not be determined, hence its transformers cannot be applied');
-        }
+            if ($transformation->hasTransformers() && !$transformation->hasKnownDimensions()) {
+                throw UnprocessableMediaException::fromTransformation($transformation, 'the pixel dimensions of the media could not be determined, hence its transformers cannot be applied');
+            }
 
-        while ($transformer = $transformation->shiftTransformers()) {
-            if ($transformer instanceof NeedsImmediateProcessingTransformerInterface) {
-                $transformation->setBinary(
-                    $this->runTransformation($transformation)
-                );
+            while ($transformer = $transformation->shiftTransformers()) {
+                if ($transformer instanceof NeedsImmediateProcessingTransformerInterface) {
+                    $transformation->setBinary(
+                        $this->runTransformation($transformation)
+                    );
 
-                if (!$transformation->hasKnownDimensions()) {
-                    throw UnprocessableMediaException::fromTransformation($transformation, \sprintf('the pixel dimensions of the intermediate binary produced before the "%s" transformer could not be determined', $transformer::class));
+                    if (!$transformation->hasKnownDimensions()) {
+                        throw UnprocessableMediaException::fromTransformation($transformation, \sprintf('the pixel dimensions of the intermediate binary produced before the "%s" transformer could not be determined', $transformer::class));
+                    }
+                }
+
+                $transformer->transform($transformation);
+
+                if ($transformer instanceof NeedsImmediateProcessingTransformerInterface) {
+                    $this->transformationDataHolder?->addStep($transformation, \sprintf(
+                        'Executed the "%s" transformer',
+                        $transformer::class
+                    ), [
+                        'transformation' => $transformer->getAsMetadata(),
+                    ]);
                 }
             }
 
-            $transformer->transform($transformation);
+            $binary = $this->runTransformation($transformation);
+            $binary = $this->runPostProcessors($transformation, $binary);
+        } catch (\Throwable $throwable) {
+            $this->transformationDataHolder?->abort();
 
-            if ($transformer instanceof NeedsImmediateProcessingTransformerInterface) {
-                $this->transformationDataHolder?->addStep($transformation, \sprintf(
-                    'Executed the "%s" transformer',
-                    $transformer::class
-                ), [
-                    'transformation' => $transformer->getAsMetadata(),
-                ]);
-            }
+            throw $throwable;
         }
-
-        $binary = $this->runTransformation($transformation);
-        $binary = $this->runPostProcessors($transformation, $binary);
 
         $this->transformationDataHolder?->complete($transformation->getMediaVariation(), $binary);
 
