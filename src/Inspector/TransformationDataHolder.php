@@ -61,7 +61,20 @@ class TransformationDataHolder
             }
         }
 
-        $this->stopwatch->stop(self::STOPWATCH_KEY);
+        $this->stop();
+    }
+
+    /**
+     * Stops timing a conversion that failed, so that its stopwatch section
+     * does not stay open.
+     */
+    public function abort(): void
+    {
+        if (true !== $this->stopwatch?->isStarted(self::STOPWATCH_KEY)) {
+            return;
+        }
+
+        $this->stop();
     }
 
     public function create(MediaVariation $mediaVariation): void
@@ -168,6 +181,12 @@ class TransformationDataHolder
             $media->getPath(),
             $mediaVariation->getVariation()->getName(),
         );
+    }
+
+    private function stop(): void
+    {
+        $this->stopwatch?->stop(self::STOPWATCH_KEY);
+        $this->stopwatch?->stopSection(self::STOPWATCH_KEY);
     }
 
     private function getStopWatchEvent(): ?StopwatchEvent

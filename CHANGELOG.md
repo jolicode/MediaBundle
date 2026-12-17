@@ -6,6 +6,7 @@
 - fix - Moving a folder no longer stores paths with a double slash in the entities, which made the `RESTRICT` and `SET_NULL` deletion behaviors ignore the moved media, and no longer truncates the paths when the name of the folder has accented characters
 - fix - Disabling a processor for a library or a variation, with `processors: { cwebp: false }`, is now taken into account - see the [documentation](doc/variations/processors.rst#disabling-a-processor)
 - fix - The MIME types are detected with the `fileinfo` PHP extension, as documented: the `file` command is only a fallback, and is no longer required
+- fix - A conversion no longer leaves a Stopwatch section open when the profiler is enabled, which broke the Stopwatch events of the code running it, such as API Platform's `Event "api_platform.provider.read" is not started.` error
 - feature - Add a `preset` option to the `cwebp` processor, to always use its `lossy` preset - see the [documentation](doc/variations/processors.rst#cwebp-processor-options)
 - bc break - The `DeleteMediaEventListener`, `DeleteFolderEventListener`, `MoveMediaEventListener`, `MoveFolderEventListener` and `MediaEntityMetadataWarmer` constructors take a `MediaEntityMetadataProvider` instead of a `CacheInterface`, and the cache key constants of `MediaEntityMetadataWarmer` are removed
 
