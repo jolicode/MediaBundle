@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- fix - A conversion no longer leaves a Stopwatch section open when the profiler is enabled, which broke the Stopwatch events of the code running it, such as API Platform's `Event "api_platform.provider.read" is not started.` error
+
 ## [0.13.0] - 2026-12-08
 
 - feature - Add a `must_store_when_creating_media` cache setting, on the library or on a variation, to generate the variations as soon as a media is created or moved - see the [documentation](doc/misc-features/url-generation.rst#generating-the-variation-files-when-a-media-is-created)
