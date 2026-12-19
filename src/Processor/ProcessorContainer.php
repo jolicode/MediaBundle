@@ -60,9 +60,7 @@ class ProcessorContainer
         }
 
         foreach ($formats as $format) {
-            if (!isset($uniqueFormats[$format->value])) {
-                $uniqueFormats[$format->value] = $format;
-            }
+            $uniqueFormats[$format->value] ??= $format;
         }
 
         return array_values($uniqueFormats);

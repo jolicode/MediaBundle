@@ -37,6 +37,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
@@ -412,7 +413,7 @@ class MediaAdminController extends AbstractController
         return $this->redirectToRoute('joli_media_sonata_admin_show', ['key' => $from]);
     }
 
-    #[Route(path: '/regenerate/{variation}/{key}', name: 'regenerate_variation', requirements: ['key' => '.+'])]
+    #[Route(path: '/regenerate/{variation}/{key}', name: 'regenerate_variation', requirements: ['key' => Requirement::CATCH_ALL])]
     public function regenerateVariation(string $key, string $variation): RedirectResponse
     {
         $this->denyAccessUnlessGranted(AdminAction::REGENERATE_VARIATION, new AdminAction(
@@ -526,7 +527,7 @@ class MediaAdminController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/show/{key}', name: 'show', requirements: ['key' => '.+'])]
+    #[Route(path: '/show/{key}', name: 'show', requirements: ['key' => Requirement::CATCH_ALL])]
     public function show(Request $request, string $key): Response
     {
         $this->denyAccessUnlessGranted(AdminAction::SHOW, new AdminAction(

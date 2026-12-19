@@ -18,11 +18,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class ResolverTest extends BaseTestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-    }
-
     public function testIsMediaProcessable(): void
     {
         $media = new Media('test.jpg', $this->originalStorage, new Binary('image/jpeg', Format::JPEG->value, BaseTestCase::getFixtureBinaryContent(BaseTestCase::JPEG_FIXTURE_PATH)));

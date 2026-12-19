@@ -97,8 +97,6 @@ class Variation
             throw new \RuntimeException(\sprintf('The variation "%s" cannot be applied to the media "%s"', $this->name, $media->getPath()));
         }
 
-        $outputFormat = null;
-
         if (!$this->format instanceof Format && null !== $guessedFormat && Format::fromName($guessedFormat) instanceof Format) {
             $outputFormat = Format::fromName($guessedFormat);
         } else {

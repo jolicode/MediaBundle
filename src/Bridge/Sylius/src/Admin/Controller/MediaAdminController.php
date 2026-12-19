@@ -34,6 +34,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -352,7 +353,7 @@ class MediaAdminController extends AbstractController
         return $this->redirectToRoute('joli_media_sylius_admin_explore');
     }
 
-    #[Route(path: '/regenerate/{variation}/{key}', name: 'regenerate_variation', requirements: ['key' => '.+'], methods: [Request::METHOD_GET])]
+    #[Route(path: '/regenerate/{variation}/{key}', name: 'regenerate_variation', requirements: ['key' => Requirement::CATCH_ALL], methods: [Request::METHOD_GET])]
     public function regenerateVariation(Request $request, string $key, string $variation): RedirectResponse
     {
         $media = $this->resolver->resolveMedia($key);
@@ -618,7 +619,7 @@ class MediaAdminController extends AbstractController
         }
     }
 
-    #[Route(path: '/show/{key}', name: 'show', requirements: ['key' => '.+'], methods: [Request::METHOD_GET, Request::METHOD_POST])]
+    #[Route(path: '/show/{key}', name: 'show', requirements: ['key' => Requirement::CATCH_ALL], methods: [Request::METHOD_GET, Request::METHOD_POST])]
     public function show(string $key): Response
     {
         $media = $this->resolver->resolveMedia($key);

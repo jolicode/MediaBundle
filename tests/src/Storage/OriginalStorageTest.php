@@ -19,11 +19,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class OriginalStorageTest extends BaseTestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-    }
-
     public function testCreateMedia(): void
     {
         $path = 'test.png';
