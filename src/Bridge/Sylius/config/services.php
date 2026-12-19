@@ -96,6 +96,7 @@ return static function (ContainerConfigurator $container): void {
         ->args([
             '$libraries' => service('joli_media.library_container'),
             '$authorizationChecker' => service('security.authorization_checker')->ignoreOnInvalid(),
+            '$resolver' => service('joli_media.resolver'),
         ])
         ->tag('twig.extension')
     ;

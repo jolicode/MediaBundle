@@ -578,7 +578,7 @@ class MediaAdminController extends AbstractController
 
             unlink($uploadedFile->getRealPath());
 
-            if (str_starts_with($media->getMimeType(), 'image/')) {
+            if (str_starts_with($media->getMimeType(), 'image/') || $this->resolver->isMediaProcessable($media)) {
                 $adminVariation = $this->getLibrary()->getVariation('joli_media_sylius_admin');
                 $thumbnailUrl = $media->createVariation($adminVariation)->getUrl();
             } else {

@@ -158,6 +158,57 @@ class MediaAdminControllerTest extends WebTestCase
         $this->assertSame('http://localhost/admin/media/show/circle-pattern.png', $response['files'][0]['link']);
     }
 
+    public function testAVideoIsDisplayedWithAFrameOfIt(): void
+    {
+        if (!is_executable('/usr/bin/ffmpeg')) {
+            self::markTestSkipped('ffmpeg is not installed on this system.');
+        }
+
+        $crawler = $this->client->request(Request::METHOD_GET, '/admin/media/explore');
+        $form = $crawler->filter('form[name="upload"]')->form();
+
+        $tmpFile = tempnam(sys_get_temp_dir(), 'upload-test');
+        copy(__DIR__ . '/../../../../fixtures/video.mp4', $tmpFile);
+
+        $phpValues = $form->getPhpValues();
+        unset($phpValues['upload']['path']);
+
+        $this->client->request($form->getMethod(), $form->getUri(), $phpValues, [
+            'upload' => [
+                'file' => new UploadedFile($tmpFile, 'video.mp4', 'video/mp4', null, true),
+            ],
+        ]);
+
+        $this->assertResponseIsSuccessful();
+        $file = json_decode((string) $this->client->getResponse()->getContent(), true)['files'][0];
+
+        // the path of the video ends up in the name of its variations
+        $this->assertSame('/media/cache/joli-media-easy-admin/video.6d733a42.jpeg', $file['thumbnailUrl']);
+        $this->assertSame('video', $file['mediaType']);
+        $this->assertStringContainsString('<video controls preload="none" poster="/media/cache/joli-media-easy-admin-large/video.6d733a42.jpeg"', $file['mediaTemplate']);
+
+        $this->client->request(Request::METHOD_GET, $file['thumbnailUrl']);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('Content-Type', 'image/jpeg');
+        $dimensions = getimagesizefromstring((string) $this->client->getResponse()->getContent());
+        $this->assertIsArray($dimensions);
+        // the 160x120 frame, resized by the variation
+        $this->assertSame([145, 109], [$dimensions[0], $dimensions[1]]);
+
+        $crawler = $this->client->request(Request::METHOD_GET, '/admin/media/explore');
+
+        $thumbnail = $this->findInGalleryFromName($crawler, 'video.mp4')->filter('.media-preview img');
+        $this->assertSame('/media/cache/joli-media-easy-admin/video.6d733a42.jpeg', $thumbnail->attr('src'));
+        $this->assertSame('video', $thumbnail->attr('data-media-type'));
+
+        // the variations of the video are deleted along with it
+        $this->getOriginalStorage()->delete('video.mp4');
+        $this->client->request(Request::METHOD_GET, $file['thumbnailUrl']);
+
+        $this->assertResponseStatusCodeSame(404);
+    }
+
     public function testUploadRefusesAnExtensionWhichIsNotAccepted(): void
     {
         $crawler = $this->client->request(Request::METHOD_GET, '/admin/media/explore');
@@ -186,7 +237,7 @@ class MediaAdminControllerTest extends WebTestCase
         $this->assertResponseStatusCodeSame(400);
         $responseContent = $this->client->getResponse()->getContent();
         $this->assertIsString($responseContent);
-        $this->assertSame(['error' => 'The extension of the file is invalid ("html"). Allowed extensions are "gif", "jpeg", "jpg", "pdf", "png".'], json_decode($responseContent, true));
+        $this->assertSame(['error' => 'The extension of the file is invalid ("html"). Allowed extensions are "gif", "jpeg", "jpg", "mp4", "pdf", "png".'], json_decode($responseContent, true));
         $this->assertFalse($this->getOriginalStorage()->has('circle-pattern.html'));
     }
 
@@ -231,7 +282,7 @@ class MediaAdminControllerTest extends WebTestCase
             $this->client->followRedirect();
         }
 
-        $this->assertSelectorTextContains('.alert-danger', 'The extension of the file is invalid ("html"). Allowed extensions are "gif", "jpeg", "jpg", "pdf", "png".');
+        $this->assertSelectorTextContains('.alert-danger', 'The extension of the file is invalid ("html"). Allowed extensions are "gif", "jpeg", "jpg", "mp4", "pdf", "png".');
         $this->assertTrue($this->getOriginalStorage()->has('default.pdf'));
         $this->assertFalse($this->getOriginalStorage()->has('default.html'));
     }

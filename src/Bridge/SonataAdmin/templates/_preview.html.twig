@@ -13,7 +13,7 @@
             </audio>
         {% elseif media.fileType == 'video' %}
             {% set className = className|default('') %}
-            <video controls{% if className %} class="{{ className }}"{% endif %}>
+            <video controls preload="none"{% if joli_media_admin_has_thumbnail(media) %} poster="{{ media|joli_media_url('joli_media_sonata_admin_large') }}"{% endif %}{% if className %} class="{{ className }}"{% endif %}>
                 <source src="{{ media.url }}">
                 {{ 'browser.video.unsupported'|trans }}
                 <a href="{{ media.url }}">{{ 'document.download'|trans }}</a>

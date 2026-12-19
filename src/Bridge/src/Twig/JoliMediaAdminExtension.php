@@ -4,6 +4,8 @@ namespace JoliCode\MediaBundle\Bridge\Twig;
 
 use JoliCode\MediaBundle\Bridge\Security\Voter\AdminAction;
 use JoliCode\MediaBundle\Library\LibraryContainer;
+use JoliCode\MediaBundle\Model\Media;
+use JoliCode\MediaBundle\Resolver\Resolver;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
@@ -14,6 +16,7 @@ class JoliMediaAdminExtension extends AbstractExtension
     public function __construct(
         private readonly LibraryContainer $libraries,
         private readonly ?AuthorizationCheckerInterface $authorizationChecker = null,
+        private readonly ?Resolver $resolver = null,
     ) {
     }
 
@@ -31,8 +34,17 @@ class JoliMediaAdminExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
+            new TwigFunction('joli_media_admin_has_thumbnail', $this->hasThumbnail(...)),
             new TwigFunction('joli_media_admin_is_granted', $this->isGranted(...)),
         ];
+    }
+
+    /**
+     * Whether the media is displayed as a picture: an image, or a media that is rasterized, such as a video.
+     */
+    public function hasThumbnail(Media $media): bool
+    {
+        return 'image' === $media->getFileType() || true === $this->resolver?->isMediaProcessable($media);
     }
 
     public function getReadableFileSize(float|int $bytes, int $precision = 2): string

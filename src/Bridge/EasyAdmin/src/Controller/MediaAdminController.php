@@ -628,7 +628,7 @@ class MediaAdminController extends AbstractController
 
             $media = $storage->createMedia($key, $uploadedFile->getContent());
 
-            if (str_starts_with($media->getMimeType(), 'image/')) {
+            if (str_starts_with($media->getMimeType(), 'image/') || $this->resolver->isMediaProcessable($media)) {
                 $adminVariation = $this->getLibrary()->getVariation('joli_media_easy_admin');
                 $thumbnailUrl = $media->createVariation($adminVariation)->getUrl();
             } else {
