@@ -43,13 +43,13 @@ function register_services(RegisterServiceEvent $event): void
             ->link($postgres)
             ->withDomain('jolimediabundle-demo.test')
             ->addExtension('imagick')
-            ->withPhpStanVersion('^2.3.7')
-            ->addPhpStanExtraDependency('phpstan/extension-installer', '^1.4.3')
+            ->withPhpStanVersion('^2.4.0')
+            ->addPhpStanExtraDependency('phpstan/extension-installer', '^1.4.4')
             ->addPhpStanExtraDependency('phpstan/phpstan-deprecation-rules', '^2.0.6')
-            ->addPhpStanExtraDependency('phpstan/phpstan-symfony', '^2.1.1')
-            ->withPhpCsFixerVersion('^3.95.32')
-            ->withRectorVersion('^2.9.2')
-            ->withTwigCsFixerVersion('^4.2.0')
+            ->addPhpStanExtraDependency('phpstan/phpstan-symfony', '^2.1.3')
+            ->withPhpCsFixerVersion('^3.95.33')
+            ->withRectorVersion('^2.9.7')
+            ->withTwigCsFixerVersion('^4.2.1')
     );
 }
 
