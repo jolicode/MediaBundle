@@ -4,28 +4,28 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9277fa916764fbf19a567a7e14125019",
+    "content-hash": "e0a91f882bd950f98db678c5d4739211",
     "packages": [
         {
             "name": "castor-php/docker",
-            "version": "v0.8.1",
+            "version": "v0.12.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/castor-php/docker.git",
-                "reference": "22b97525eb593ef75950e584b40a89ac5f4e804a"
+                "reference": "ab273d87d6c57b75198453335a64cf4b3fdef760"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/castor-php/docker/zipball/22b97525eb593ef75950e584b40a89ac5f4e804a",
-                "reference": "22b97525eb593ef75950e584b40a89ac5f4e804a",
+                "url": "https://api.github.com/repos/castor-php/docker/zipball/ab273d87d6c57b75198453335a64cf4b3fdef760",
+                "reference": "ab273d87d6c57b75198453335a64cf4b3fdef760",
                 "shasum": ""
             },
             "require": {
                 "nikic/php-parser": "^5.3",
-                "php": ">=8.3"
+                "php": ">=8.4.1"
             },
             "require-dev": {
-                "jolicode/castor": "^1.7",
+                "jolicode/castor": "^1.9",
                 "phpunit/phpunit": "^13.2",
                 "twig/twig": "^3.28"
             },
@@ -37,7 +37,11 @@
                     "src/tasks.php",
                     "src/tunnel.php",
                     "src/worktree.php",
-                    "src/database.php"
+                    "src/database.php",
+                    "src/expose.php",
+                    "src/installer.php",
+                    "src/push.php",
+                    "src/stats.php"
                 ],
                 "psr-4": {
                     "Castor\\Docker\\": "src/"
@@ -56,22 +60,22 @@
             "description": "Castor plugin for docker",
             "support": {
                 "issues": "https://github.com/castor-php/docker/issues",
-                "source": "https://github.com/castor-php/docker/tree/v0.8.1"
+                "source": "https://github.com/castor-php/docker/tree/v0.12.0"
             },
-            "time": "2026-09-29T15:13:23+00:00"
+            "time": "2026-12-03T15:38:03+00:00"
         },
         {
             "name": "lyrixx/php-wasm-builder",
-            "version": "v1.0.0",
+            "version": "v1.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lyrixx/php-wasm-builder.git",
-                "reference": "59301bdddfd3d7387e8d7ae3b5e73ff633779a70"
+                "reference": "501310f805aa505c140ef957865da58c80ccceb6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lyrixx/php-wasm-builder/zipball/59301bdddfd3d7387e8d7ae3b5e73ff633779a70",
-                "reference": "59301bdddfd3d7387e8d7ae3b5e73ff633779a70",
+                "url": "https://api.github.com/repos/lyrixx/php-wasm-builder/zipball/501310f805aa505c140ef957865da58c80ccceb6",
+                "reference": "501310f805aa505c140ef957865da58c80ccceb6",
                 "shasum": ""
             },
             "require": {
@@ -101,10 +105,9 @@
             ],
             "support": {
                 "issues": "https://github.com/lyrixx/php-wasm-builder/issues",
-                "source": "https://github.com/lyrixx/php-wasm-builder/tree/v1.0.0"
+                "source": "https://github.com/lyrixx/php-wasm-builder/tree/v1.0.1"
             },
-            "time": "2026-11-24T11:17:01+00:00",
-            "published-time": "2026-11-24T11:17:07+00:00"
+            "time": "2026-11-24T21:57:17+00:00"
         },
         {
             "name": "nikic/php-parser",
@@ -125,5 +128,5 @@
     "prefer-lowest": false,
     "platform": {},
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }

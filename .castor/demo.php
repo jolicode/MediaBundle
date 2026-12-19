@@ -49,7 +49,7 @@ function register_services(RegisterServiceEvent $event): void
             ->addPhpStanExtraDependency('phpstan/phpstan-symfony', '^2.1.1')
             ->withPhpCsFixerVersion('^3.95.32')
             ->withRectorVersion('^2.9.2')
-            ->withPhpTwigCsFixerVersion('^4.2.0')
+            ->withTwigCsFixerVersion('^4.2.0')
     );
 }
 
