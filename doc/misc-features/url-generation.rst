@@ -40,7 +40,7 @@ You will rarely need to instantiate the ``Media`` or ``MediaVariation`` classes 
 Knowing whether a media has variations
 --------------------------------------
 
-Only the media that a processor can read get variations: a PDF or an SVG file, for instance, has none, and a variation URL generated for it would point at a file that is never generated. The ``Resolver`` tells whether a media can be processed::
+Only the media that a processor can read get variations, along with those that a `rasterizer <../variations/rasterizers.rst>`_ turns into an image, such as the videos when the ``video`` rasterizer is enabled. A PDF or an SVG file, for instance, has none, and a variation URL generated for it would point at a file that is never generated. The ``Resolver`` tells whether a media can be processed::
 
     // reads the format of the media, which may reach the storage backend
     $resolver->isMediaProcessable($media);

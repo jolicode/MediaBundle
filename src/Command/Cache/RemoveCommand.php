@@ -93,7 +93,12 @@ class RemoveCommand extends Command
                 $progressBar->advance();
 
                 foreach ($variations as $variation) {
-                    if (!$library->getCacheStorage()->has($mediaPath, $variation)) {
+                    $storedPaths = array_filter(
+                        $library->getCacheStorage()->getCandidatePaths($mediaPath, $variation),
+                        $library->getCacheStorage()->getFilesystem()->has(...),
+                    );
+
+                    if ([] === $storedPaths) {
                         continue;
                     }
 
@@ -101,7 +106,7 @@ class RemoveCommand extends Command
                         $library->getCacheStorage()->delete($mediaPath, $variation);
                     }
 
-                    $removedFiles[] = $library->getCacheStorage()->getPath($mediaPath, $variation);
+                    array_push($removedFiles, ...$storedPaths);
                 }
             }
 

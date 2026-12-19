@@ -10,11 +10,13 @@ readonly class ProcessingChainStatus
      * @param ProcessorStatus[] $preProcessors
      * @param ProcessorStatus[] $processors
      * @param ProcessorStatus[] $postProcessors
+     * @param ProcessorStatus[] $rasterizers
      */
     public function __construct(
         public array $preProcessors = [],
         public array $processors = [],
         public array $postProcessors = [],
+        public array $rasterizers = [],
     ) {
     }
 
@@ -23,7 +25,7 @@ readonly class ProcessingChainStatus
      */
     public function getAll(): array
     {
-        return array_merge($this->preProcessors, $this->processors, $this->postProcessors);
+        return array_merge($this->rasterizers, $this->preProcessors, $this->processors, $this->postProcessors);
     }
 
     /**

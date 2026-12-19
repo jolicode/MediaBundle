@@ -6,6 +6,7 @@ Variations
 
 - `Configuring variations <variations.rst>`_
 - `Transformers <transformers.rst>`_
+- `Rasterizers <rasterizers.rst>`_
 - `Pre-processors <pre-processors.rst>`_
 - `Processors <processors.rst>`_
 - `Post-processors <post-processors.rst>`_

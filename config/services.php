@@ -182,6 +182,7 @@ return static function (ContainerConfigurator $container): void {
             '$preProcessors' => tagged_iterator('joli_media.pre_processor'),
             '$processorDiagnostics' => abstract_arg('processor diagnostics'),
             '$postProcessorDiagnostics' => abstract_arg('post-processor diagnostics'),
+            '$rasterizerDiagnostics' => abstract_arg('rasterizer diagnostics'),
         ])
 
         ->set('joli_media.data_collector.transformation_data_holder', TransformationDataHolder::class)
@@ -344,6 +345,9 @@ return static function (ContainerConfigurator $container): void {
         ])
 
         ->set('joli_media.processor_container', ProcessorContainer::class)
+        ->args([
+            tagged_iterator('joli_media.rasterizer'),
+        ])
 
         // post-processors
         ->set('.joli_media.post_processor.gifsicle', GifsiclePostProcessor::class)

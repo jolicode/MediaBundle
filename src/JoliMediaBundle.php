@@ -22,6 +22,8 @@ use JoliCode\MediaBundle\PreProcessor\AutoOrientPreProcessor;
 use JoliCode\MediaBundle\PreProcessor\HeifPreProcessor;
 use JoliCode\MediaBundle\Placeholder\ThumbHashEncoder;
 use JoliCode\MediaBundle\Processor\Imagine;
+use JoliCode\MediaBundle\Rasterizer\RasterizerInterface;
+use JoliCode\MediaBundle\Rasterizer\VideoRasterizer;
 use JoliCode\MediaBundle\Resolver\Resolver;
 use JoliCode\MediaBundle\Transformer\Resize\Mode;
 use League\Flysystem\PathTraversalDetected;
@@ -106,6 +108,7 @@ class JoliMediaBundle extends AbstractBundle
                 ->append($this->addPreProcessorsNode())
                 ->append($this->addProcessorsNode())
                 ->append($this->addPostProcessorsNode())
+                ->append($this->addRasterizersNode())
             ->end()
             ->validate()
                 ->ifTrue(static fn (array $config): bool => null === $config['message_bus'] && self::generatesAsynchronously($config))
@@ -140,6 +143,7 @@ class JoliMediaBundle extends AbstractBundle
 
         $builder->setParameter('env(JOLI_MEDIA_CWEBP_BINARY)', '/usr/local/bin/cwebp');
         $builder->setParameter('env(JOLI_MEDIA_EXIFTOOL_BINARY)', '/usr/local/bin/exiftool');
+        $builder->setParameter('env(JOLI_MEDIA_FFMPEG_BINARY)', '/usr/bin/ffmpeg');
         $builder->setParameter('env(JOLI_MEDIA_GIF2WEBP_BINARY)', '/usr/local/bin/gif2webp');
         $builder->setParameter('env(JOLI_MEDIA_GIFSICLE_BINARY)', '/usr/local/bin/gifsicle');
         $builder->setParameter('env(JOLI_MEDIA_IDENTIFY_BINARY)', '/usr/local/bin/identify');
@@ -151,6 +155,7 @@ class JoliMediaBundle extends AbstractBundle
 
         $builder->setParameter('joli_media.binary.cwebp', '%env(JOLI_MEDIA_CWEBP_BINARY)%');
         $builder->setParameter('joli_media.binary.exiftool', '%env(JOLI_MEDIA_EXIFTOOL_BINARY)%');
+        $builder->setParameter('joli_media.binary.ffmpeg', '%env(JOLI_MEDIA_FFMPEG_BINARY)%');
         $builder->setParameter('joli_media.binary.gif2webp', '%env(JOLI_MEDIA_GIF2WEBP_BINARY)%');
         $builder->setParameter('joli_media.binary.gifsicle', '%env(JOLI_MEDIA_GIFSICLE_BINARY)%');
         $builder->setParameter('joli_media.binary.identify', '%env(JOLI_MEDIA_IDENTIFY_BINARY)%');
@@ -214,10 +219,34 @@ class JoliMediaBundle extends AbstractBundle
         // post-processors
         $this->createPostProcessorServices($container, $config['post_processors'], $config['process_timeout']);
 
+        // rasterizers
+        $builder->registerForAutoconfiguration(RasterizerInterface::class)->addTag('joli_media.rasterizer');
+        $videoRasterizerConfig = $config['rasterizers']['video'];
+
+        if ($videoRasterizerConfig['enabled']) {
+            $container->services()
+                ->set('.joli_media.rasterizer.video', VideoRasterizer::class)
+                ->args([
+                    '$binary' => $videoRasterizerConfig['binary'],
+                    '$time' => $videoRasterizerConfig['time'],
+                    '$formats' => $videoRasterizerConfig['formats'],
+                    '$processTimeout' => $videoRasterizerConfig['process_timeout'] ?? $config['process_timeout'],
+                    '$cache' => service('joli_media.media_property_accessor_cache'),
+                ])
+                ->tag('joli_media.rasterizer')
+            ;
+        }
+
         $container->services()
             ->get('joli_media.processing_chain_inspector')
             ->arg('$processorDiagnostics', $this->buildProcessorDiagnostics($config['processors']))
             ->arg('$postProcessorDiagnostics', $this->buildPostProcessorDiagnostics($config['post_processors']))
+            ->arg('$rasterizerDiagnostics', [
+                'video' => [
+                    'binaries' => ['ffmpeg' => $videoRasterizerConfig['binary']],
+                    'unavailabilityReason' => $videoRasterizerConfig['enabled'] ? null : 'it is not enabled in the "joli_media.rasterizers.video" configuration',
+                ],
+            ])
         ;
     }
 
@@ -693,6 +722,39 @@ class JoliMediaBundle extends AbstractBundle
             ->arrayPrototype()
                 ->children()
                     ->append($this->addProcessTimeoutNode())
+                ->end()
+            ->end()
+        ;
+    }
+
+    private function addRasterizersNode(): NodeDefinition
+    {
+        $treeBuilder = new TreeBuilder('rasterizers');
+        $node = $treeBuilder->getRootNode();
+
+        return $node
+            ->info('Rasterizers turn the media that no processor can read into an image, which their variations are generated from.')
+            ->addDefaultsIfNotSet()
+            ->children()
+                ->arrayNode('video')
+                    ->info('Extracts a frame of the videos with ffmpeg.')
+                    ->canBeEnabled()
+                    ->children()
+                        ->scalarNode('binary')
+                            ->defaultValue('%joli_media.binary.ffmpeg%')
+                        ->end()
+                        ->floatNode('time')
+                            ->min(0)
+                            ->defaultValue(1.0)
+                            ->info('Position of the extracted frame, in seconds. The first frame is used for the videos that are shorter.')
+                        ->end()
+                        ->arrayNode('formats')
+                            ->info('Formats of the videos to rasterize.')
+                            ->scalarPrototype()->end()
+                            ->defaultValue(VideoRasterizer::DEFAULT_FORMATS)
+                        ->end()
+                        ->append($this->addProcessTimeoutNode())
+                    ->end()
                 ->end()
             ->end()
         ;

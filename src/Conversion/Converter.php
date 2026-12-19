@@ -6,7 +6,6 @@ use JoliCode\MediaBundle\Library\LibraryContainer;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Model\MediaVariation;
 use JoliCode\MediaBundle\Resolver\Resolver;
-use JoliCode\MediaBundle\Transformation\Transformation;
 use JoliCode\MediaBundle\Transformation\TransformationProcessor;
 use Psr\Log\LoggerInterface;
 
@@ -67,12 +66,8 @@ readonly class Converter
             return ConversionResult::AlreadyStored;
         }
 
-        $transformation = new Transformation(
-            $mediaVariation->getMedia()->getBinary(),
-            $mediaVariation,
-        );
         $mediaVariation->store(
-            $this->transformationProcessor->process($transformation),
+            $this->transformationProcessor->processMediaVariation($mediaVariation),
         );
 
         return ConversionResult::Stored;

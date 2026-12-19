@@ -14,6 +14,9 @@ return static function (ContainerConfigurator $container): void {
             ],
         ],
         'post_processors' => [],
+        'rasterizers' => [
+            'video' => true,
+        ],
         'message_bus' => 'messenger.default_bus',
         'libraries' => [
             'default' => [

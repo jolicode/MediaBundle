@@ -89,6 +89,10 @@ Each of the following tools takes over one task from Imagine, or adds an optimiz
       - `Rasterizing SVG images <../variations/processors.rst#rasterizing-svg-images>`_ with librsvg
       - ``librsvg2-bin``
       - ``JOLI_MEDIA_RSVG_CONVERT_BINARY``
+    * - `ffmpeg <https://ffmpeg.org/>`_
+      - Extracting a frame of the videos, with the `video rasterizer <../variations/rasterizers.rst>`_
+      - ``ffmpeg``
+      - ``JOLI_MEDIA_FFMPEG_BINARY``
 
 The bundle works without them. A `post-processor <../variations/post-processors.rst>`_ whose binary is not found is skipped, and a warning is logged. A `processor <../variations/processors.rst>`_ that cannot convert an image leaves it to the next one, down to ``imagine``.
 
@@ -104,6 +108,7 @@ A Debian-based system installs the packaged tools, and the libraries that ImageM
 .. code-block:: bash
 
     sudo apt install \
+        ffmpeg \
         file \
         gifsicle \
         imagemagick \
@@ -141,7 +146,7 @@ The other tools are not available in the default repositories. The following com
 Paths of the binaries
 ---------------------
 
-The bundle looks for the binaries in ``/usr/local/bin`` by default (``/usr/bin`` for ``rsvg-convert``), whereas ``apt`` installs them in ``/usr/bin``. Tell the bundle where each tool is with its environment variable. For the installation described above, ``cwebp``, ``gif2webp`` and ``oxipng`` are at their default path, and the other ones are not:
+The bundle looks for the binaries in ``/usr/local/bin`` by default (``/usr/bin`` for ``rsvg-convert`` and ``ffmpeg``), whereas ``apt`` installs them in ``/usr/bin``. Tell the bundle where each tool is with its environment variable. For the installation described above, ``cwebp``, ``gif2webp`` and ``oxipng`` are at their default path, and the other ones are not:
 
 .. code-block:: bash
 
@@ -169,10 +174,10 @@ The preview itself is computed by the ``imagine`` processor, which must be enabl
 Checking the setup
 ------------------
 
-The following command lists the pre-processors, processors and post-processors, tells why some of them are not registered, and checks that the binaries they rely on can be executed:
+The following command lists the rasterizers, pre-processors, processors and post-processors, tells why some of them are not registered, and checks that the binaries they rely on can be executed:
 
 .. code-block:: terminal
 
     $ php bin/console joli:media:debug:processors
 
-It fails when a processor or a post-processor points at a missing binary, so it can be used as a smoke test when deploying. When you chose not to install some of the tools, run it with the ``--no-fail`` option: it reports the missing binaries without failing.
+It fails when a rasterizer, a processor or a post-processor points at a missing binary, so it can be used as a smoke test when deploying. When you chose not to install some of the tools, run it with the ``--no-fail`` option: it reports the missing binaries without failing.

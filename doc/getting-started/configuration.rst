@@ -8,6 +8,7 @@ The bundle can be configured in the ``config/packages/joli_media.yaml`` file wit
 
 - ``libraries``: defines the media libraries configuration
 - ``default_library``: defines the library to use by default
+- ``rasterizers``: enables the `rasterizers <../variations/rasterizers.rst>`_, which give variations to the videos
 - ``pre_processors``: defines the media pre-processors configuration
 - ``processors``: defines the media processors configuration
 - ``post_processors``: defines the media post processors configuration

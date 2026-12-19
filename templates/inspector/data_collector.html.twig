@@ -404,6 +404,7 @@
                         {% endif %}
 
                         {% set processingChainSections = [
+                            { title: 'Rasterizers', processors: processingChain.rasterizers },
                             { title: 'Pre-processors', processors: processingChain.preProcessors },
                             { title: 'Processors', processors: processingChain.processors },
                             { title: 'Post-processors', processors: processingChain.postProcessors },

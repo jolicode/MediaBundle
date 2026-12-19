@@ -6,8 +6,10 @@ use JoliCode\MediaBundle\Binary\Binary;
 use JoliCode\MediaBundle\Exception\UnprocessableMediaException;
 use JoliCode\MediaBundle\Inspector\TransformationDataHolder;
 use JoliCode\MediaBundle\Model\Format;
+use JoliCode\MediaBundle\Model\MediaVariation;
 use JoliCode\MediaBundle\PostProcessor\PostProcessorContainer;
 use JoliCode\MediaBundle\Processor\ProcessorContainer;
+use JoliCode\MediaBundle\Rasterizer\RasterizerInterface;
 use JoliCode\MediaBundle\Transformer\NeedsImmediateProcessingTransformerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -33,6 +35,41 @@ readonly class TransformationProcessor
     {
         $this->transformationDataHolder?->create($transformation->getMediaVariation());
 
+        return $this->runTransformers($transformation);
+    }
+
+    /**
+     * Generates a variation from its media, rasterized first when no processor can read it.
+     */
+    public function processMediaVariation(MediaVariation $mediaVariation): Binary
+    {
+        $this->transformationDataHolder?->create($mediaVariation);
+
+        $media = $mediaVariation->getMedia();
+        $rasterizer = $this->processorContainer->getRasterizer($media->getFormat());
+
+        if (!$rasterizer instanceof RasterizerInterface) {
+            return $this->runTransformers(new Transformation($media->getBinary(), $mediaVariation));
+        }
+
+        try {
+            $binary = $rasterizer->rasterize($media);
+        } catch (\Throwable $throwable) {
+            $this->transformationDataHolder?->abort();
+
+            throw $throwable;
+        }
+
+        $this->transformationDataHolder?->addPreProcessorStep($mediaVariation, \sprintf(
+            'Executed the "%s" rasterizer',
+            $rasterizer->getName(),
+        ));
+
+        return $this->runTransformers(new Transformation($binary, $mediaVariation));
+    }
+
+    private function runTransformers(Transformation $transformation): Binary
+    {
         try {
             $this->runPreProcessors($transformation);
 

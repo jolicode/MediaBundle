@@ -3,6 +3,7 @@
 namespace JoliCode\MediaBundle\Processor;
 
 use JoliCode\MediaBundle\Model\Format;
+use JoliCode\MediaBundle\Rasterizer\RasterizerInterface;
 use JoliCode\MediaBundle\Variation\Variation;
 
 class ProcessorContainer
@@ -12,6 +13,14 @@ class ProcessorContainer
      */
     private array $processors = [];
 
+    /**
+     * @param iterable<RasterizerInterface> $rasterizers
+     */
+    public function __construct(
+        private readonly iterable $rasterizers = [],
+    ) {
+    }
+
     public function add(string $name, ProcessorInterface $processor): void
     {
         $this->processors[$name] = $processor;
@@ -19,13 +28,7 @@ class ProcessorContainer
 
     public function canProcessInputFormat(string $inputFormat, ?Variation $variation = null): bool
     {
-        foreach ($this->getEnabledProcessors($variation) as $processor) {
-            if ($processor->canProcessInputFormat($inputFormat)) {
-                return true;
-            }
-        }
-
-        return false;
+        return $this->canReadFormat($inputFormat, $variation) || $this->getRasterizer($inputFormat) instanceof RasterizerInterface;
     }
 
     public function canProcessOutputFormat(string $outputFormat, ?Variation $variation = null): bool
@@ -65,6 +68,40 @@ class ProcessorContainer
         }
 
         return array_values($uniqueFormats);
+    }
+
+    /**
+     * The format the processors are given for a media of the given format.
+     */
+    public function getProcessedFormat(string $mediaFormat): string
+    {
+        return $this->getRasterizer($mediaFormat)?->getOutputFormat()->value ?? $mediaFormat;
+    }
+
+    /**
+     * The rasterizer of the media of the given format, when no processor reads it.
+     */
+    public function getRasterizer(string $mediaFormat): ?RasterizerInterface
+    {
+        if ($this->canReadFormat($mediaFormat)) {
+            return null;
+        }
+
+        foreach ($this->rasterizers as $rasterizer) {
+            if ($rasterizer->supports($mediaFormat)) {
+                return $rasterizer;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return iterable<RasterizerInterface>
+     */
+    public function getRasterizers(): iterable
+    {
+        return $this->rasterizers;
     }
 
     /**
@@ -151,6 +188,17 @@ class ProcessorContainer
     public function removeAll(): void
     {
         $this->processors = [];
+    }
+
+    private function canReadFormat(string $format, ?Variation $variation = null): bool
+    {
+        foreach ($this->getEnabledProcessors($variation) as $processor) {
+            if ($processor->canProcessInputFormat($format)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

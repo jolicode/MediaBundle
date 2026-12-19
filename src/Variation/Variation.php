@@ -7,6 +7,7 @@ use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Model\MediaVariation;
 use JoliCode\MediaBundle\PreProcessor\PreProcessorInterface;
 use JoliCode\MediaBundle\Processor\ProcessorContainer;
+use JoliCode\MediaBundle\Rasterizer\RasterizerInterface;
 use JoliCode\MediaBundle\Transformer\TransformerChain;
 use JoliCode\MediaBundle\Variation\Voter\VoterInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
@@ -41,6 +42,11 @@ class Variation
         private readonly ?bool $mustGenerateAsynchronously = null,
         private readonly ?ProcessorContainer $processorContainer = null,
     ) {
+    }
+
+    public function acceptsFormat(string $mediaFormat): bool
+    {
+        return $this->rasterizeSvg || Format::SVG !== Format::fromName($mediaFormat);
     }
 
     public function canBeAppliedTo(Media $media): bool
@@ -97,10 +103,12 @@ class Variation
             throw new \RuntimeException(\sprintf('The variation "%s" cannot be applied to the media "%s"', $this->name, $media->getPath()));
         }
 
-        if (!$this->format instanceof Format && null !== $guessedFormat && Format::fromName($guessedFormat) instanceof Format) {
-            $outputFormat = Format::fromName($guessedFormat);
-        } else {
-            $outputFormat = $this->getForcedFormatForMedia($media);
+        $outputFormat = null;
+
+        if (!$this->format instanceof Format) {
+            $guessedFormat ??= $this->guessOutputFormat($media->getFormat());
+            $outputFormat = null === $guessedFormat ? null : Format::fromName($guessedFormat);
+            $outputFormat ??= $this->getForcedFormatForMedia($media);
         }
 
         if ($outputFormat instanceof Format && !$outputFormat->identical($media->getFormat())) {
@@ -112,6 +120,62 @@ class Variation
         $media->addVariation($mediaVariation);
 
         return $mediaVariation;
+    }
+
+    /**
+     * The format this variation stores a media of the given format in, null when no processor can convert it.
+     */
+    public function guessOutputFormat(string $mediaFormat, ?ProcessorContainer $processorContainer = null): ?string
+    {
+        $processorContainer ??= $this->processorContainer;
+
+        if (!$processorContainer instanceof ProcessorContainer || !$this->acceptsFormat($mediaFormat)) {
+            return null;
+        }
+
+        $inputFormat = $processorContainer->getProcessedFormat($mediaFormat);
+        $outputFormat = $this->format->value ?? $inputFormat;
+        $outputFormats = [$outputFormat];
+
+        if ($fallbackOutputFormat = Format::fromName($outputFormat)?->getFallbackOutputFormat()?->value) {
+            $outputFormats[] = $fallbackOutputFormat;
+        }
+
+        foreach ($outputFormats as $outputFormat) {
+            if ([] !== $processorContainer->getProcessors($inputFormat, $outputFormat, $this)) {
+                return $outputFormat;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return self[] this variation, then its clones for the formats it may store a media in when it forces none
+     */
+    public function getStorageCandidates(): array
+    {
+        if ($this->format instanceof Format) {
+            return [$this];
+        }
+
+        $formats = array_map(static fn (Format $format): ?Format => $format->getFallbackOutputFormat(), Format::cases());
+
+        foreach ($this->getPreProcessors() as $preProcessor) {
+            $formats[] = $preProcessor->getDefaultOutputFormat();
+        }
+
+        foreach ($this->processorContainer?->getRasterizers() ?? [] as $rasterizer) {
+            $formats[] = $rasterizer->getOutputFormat();
+        }
+
+        $candidates = [$this];
+
+        foreach (array_filter($formats) as $format) {
+            $candidates[$format->value] ??= $this->cloneWithOutputFormat($format);
+        }
+
+        return array_values($candidates);
     }
 
     public function getMultiplier(): float
@@ -273,11 +337,14 @@ class Variation
 
     private function getForcedFormatForMedia(Media $media): ?Format
     {
-        if (!$this->format instanceof Format) {
-            foreach ($this->getPreProcessors() as $preProcessor) {
-                if (null !== $preProcessor->getDefaultOutputFormat() && $preProcessor->supports($media->getBinary())) {
-                    return $preProcessor->getDefaultOutputFormat();
-                }
+        // the pre-processors are given the rasterized media, not its binary
+        if ($this->processorContainer?->getRasterizer($media->getFormat()) instanceof RasterizerInterface) {
+            return null;
+        }
+
+        foreach ($this->getPreProcessors() as $preProcessor) {
+            if (null !== $preProcessor->getDefaultOutputFormat() && $preProcessor->supports($media->getBinary())) {
+                return $preProcessor->getDefaultOutputFormat();
             }
         }
 

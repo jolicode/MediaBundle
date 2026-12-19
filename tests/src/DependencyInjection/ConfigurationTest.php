@@ -231,6 +231,44 @@ class ConfigurationTest extends TestCase
         ]);
     }
 
+    public function testTheVideoRasterizerIsDisabledByDefault(): void
+    {
+        $config = $this->processConfiguration([]);
+
+        $this->assertFalse($config['rasterizers']['video']['enabled']);
+    }
+
+    public function testVideoRasterizerConfiguration(): void
+    {
+        $config = $this->processConfiguration([['rasterizers' => ['video' => null]]]);
+
+        $this->assertTrue($config['rasterizers']['video']['enabled']);
+        $this->assertSame('%joli_media.binary.ffmpeg%', $config['rasterizers']['video']['binary']);
+        $this->assertSame(1.0, $config['rasterizers']['video']['time']);
+        $this->assertContains('mp4', $config['rasterizers']['video']['formats']);
+        $this->assertNull($config['rasterizers']['video']['process_timeout']);
+
+        $config = $this->processConfiguration([['rasterizers' => ['video' => [
+            'binary' => '/opt/ffmpeg',
+            'time' => 12.5,
+            'formats' => ['mp4'],
+            'process_timeout' => 10.5,
+        ]]]]);
+
+        $this->assertTrue($config['rasterizers']['video']['enabled']);
+        $this->assertSame('/opt/ffmpeg', $config['rasterizers']['video']['binary']);
+        $this->assertSame(12.5, $config['rasterizers']['video']['time']);
+        $this->assertSame(['mp4'], $config['rasterizers']['video']['formats']);
+        $this->assertSame(10.5, $config['rasterizers']['video']['process_timeout']);
+    }
+
+    public function testANegativeVideoRasterizerTimeIsRejected(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->processConfiguration([['rasterizers' => ['video' => ['time' => -1]]]]);
+    }
+
     public function testGlobalProcessTimeoutConfiguration(): void
     {
         $config = $this->processConfiguration([

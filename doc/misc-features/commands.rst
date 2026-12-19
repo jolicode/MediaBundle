@@ -16,7 +16,7 @@ JoliMediaBundle provides some commands to streamline the management of media and
         joli:media:cache:prune                     Remove files in the media cache storage, that are not associated with any media from the original storage
         joli:media:cache:remove                    Remove media cache files
         joli:media:convert                         Generate media cache files for specific files in a library
-        joli:media:debug:processors                Display the pre-processors, processors and post-processors, and whether their binaries are available
+        joli:media:debug:processors                Display the rasterizers, pre-processors, processors and post-processors, and whether their binaries are available
       ...
 
 
@@ -179,7 +179,7 @@ The above command will remove all cache files in the "media" library, for the "p
 joli:media:debug:processors
 ---------------------------
 
-Use this command to inspect the processing chain: it lists the `pre-processors <../variations/pre-processors.rst>`_, `processors <../variations/processors.rst>`_ and `post-processors <../variations/post-processors.rst>`_, tells why some of them are not registered, and checks that the binaries they rely on can actually be executed.
+Use this command to inspect the processing chain: it lists the `rasterizers <../variations/rasterizers.rst>`_, `pre-processors <../variations/pre-processors.rst>`_, `processors <../variations/processors.rst>`_ and `post-processors <../variations/post-processors.rst>`_, tells why some of them are not registered, and checks that the binaries they rely on can actually be executed.
 
 It is the first thing to run when a variation fails with an error stating that no registered processor can output the requested format, or that every processor failed.
 
@@ -202,7 +202,7 @@ It is the first thing to run when a variation fails with an error stating that n
 
 The command warns when the registered processors can only output WebP and GIF files, which means that the ``imagine`` processor is not registered. In this situation, any variation that outputs another format will fail.
 
-The command exits with a non-zero status code when a registered processor points at a binary that cannot be executed, so it can be used as a smoke test when deploying the application.
+The command exits with a non-zero status code when a registered processor, or an enabled rasterizer, points at a binary that cannot be executed, so it can be used as a smoke test when deploying the application.
 
 .. note::
 

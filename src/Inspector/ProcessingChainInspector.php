@@ -18,6 +18,7 @@ readonly class ProcessingChainInspector
      * @param iterable<PreProcessorInterface>                                                                                          $preProcessors
      * @param array<string, array{binaries?: array<string, string>, unavailabilityReason?: string|null}>                               $processorDiagnostics
      * @param array<string, array{binaries?: array<string, string>, unavailabilityReason?: string|null, disabledReason?: string|null}> $postProcessorDiagnostics
+     * @param array<string, array{binaries?: array<string, string>, unavailabilityReason?: string|null}>                               $rasterizerDiagnostics
      */
     public function __construct(
         private ProcessorContainer $processorContainer,
@@ -25,6 +26,7 @@ readonly class ProcessingChainInspector
         private iterable $preProcessors = [],
         private array $processorDiagnostics = [],
         private array $postProcessorDiagnostics = [],
+        private array $rasterizerDiagnostics = [],
     ) {
     }
 
@@ -34,7 +36,38 @@ readonly class ProcessingChainInspector
             $this->inspectPreProcessors(),
             $this->inspectProcessors(),
             $this->inspectPostProcessors(),
+            $this->inspectRasterizers(),
         );
+    }
+
+    /**
+     * @return ProcessorStatus[]
+     */
+    private function inspectRasterizers(): array
+    {
+        $statuses = [];
+
+        foreach ($this->processorContainer->getRasterizers() as $rasterizer) {
+            $statuses[$rasterizer->getName()] = new ProcessorStatus(
+                name: $rasterizer->getName(),
+                kind: ProcessorStatus::KIND_RASTERIZER,
+                registered: true,
+                class: $rasterizer::class,
+                outputFormats: [$rasterizer->getOutputFormat()->value],
+                binaries: $this->rasterizerDiagnostics[$rasterizer->getName()]['binaries'] ?? [],
+            );
+        }
+
+        foreach ($this->rasterizerDiagnostics as $name => $diagnostic) {
+            $statuses[$name] ??= new ProcessorStatus(
+                name: $name,
+                kind: ProcessorStatus::KIND_RASTERIZER,
+                registered: false,
+                unavailabilityReason: $diagnostic['unavailabilityReason'] ?? null,
+            );
+        }
+
+        return array_values($statuses);
     }
 
     /**

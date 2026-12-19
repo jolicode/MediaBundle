@@ -15,6 +15,7 @@ The bundle uses multiple terms that are defined below.
 - a **Transformation** is the operation during which a *media* is transformed into a *variation* using the associated *transformers*.
 - **Processors** are responsible for executing a *transformation*, that is applying the *transformers* to the *media*.
 - **Post-processors** are responsible for optimizing the *variation* after the *transformation*.
+- **Rasterizers** turn a *media* that no *processor* can read, such as a video, into an image its *variations* are generated from.
 - **Pre-processors** are responsible for preparing the *media* before the *transformation*, for example if you need to apply transforms that are not supported by this bundle
 - the **Converter** is the conversion service. Given a *media*, it can generate one or more *variations*.
 - the **Resolver** service allows to locate a *media* or a *media variation* in a *storage*. It is used by the *converter* to locate the *media* to convert.

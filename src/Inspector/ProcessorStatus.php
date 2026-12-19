@@ -16,6 +16,8 @@ readonly class ProcessorStatus
 
     public const KIND_POST_PROCESSOR = 'post_processor';
 
+    public const KIND_RASTERIZER = 'rasterizer';
+
     /**
      * @param string[]              $inputFormats
      * @param string[]              $outputFormats

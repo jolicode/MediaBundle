@@ -64,12 +64,15 @@ A variation outputs the format set by its ``format`` option: AVIF, GIF, JPEG, PN
     * - SVG
       - PNG
       - ``imagine``, when `rasterizing SVG images`_ is enabled
+    * - Videos
+      - JPEG
+      - ``imagine``, after the `video rasterizer <rasterizers.rst>`_, when it is enabled
 
 The ``imagine`` processor relies on the PHP extension of its driver: with ``gd``, the AVIF, HEIF and TIFF formats are not supported, and with ``imagick``, the AVIF and HEIF formats require the ``libheif`` libraries (see the `dependencies <../getting-started/dependencies-and-tooling.rst#required-the-imagine-library>`_).
 
 Animated GIF images keep their animation when they are converted by ``gif2webp`` or ``gifsicle``. Converting them to AVIF only keeps their first frame (see the `imagine processor options`_).
 
-The other files, such as PDF documents or videos, can be stored in a library, browsed and picked in the admin bridges, and linked to your entities. They have no variations: their URL is the one of the original file, and the `Twig components <../misc-features/twig-components.rst>`_ output the original file.
+The other files, such as PDF documents or videos, can be stored in a library, browsed and picked in the admin bridges, and linked to your entities. They have no variations: their URL is the one of the original file, and the `Twig components <../misc-features/twig-components.rst>`_ output the original file. A `rasterizer <rasterizers.rst>`_ gives them variations, by turning them into an image first: the bundle provides one for the videos.
 
 Default configuration
 ~~~~~~~~~~~~~~~~~~~~~

@@ -32,7 +32,10 @@ class CacheStorage
 
     public function delete(string $path, Variation $variation): void
     {
-        $this->deleteFile($this->strategy->getPath($path, $variation));
+        foreach ($this->getCandidatePaths($path, $variation) as $candidatePath) {
+            $this->deleteFile($candidatePath);
+        }
+
         $this->mediaVariationPropertyAccessor->clearCache($path, $variation);
     }
 
@@ -62,6 +65,17 @@ class CacheStorage
             $format,
             $this->filesystem->read($path),
             $path,
+        );
+    }
+
+    /**
+     * @return string[] the paths the variation of a media may be stored at, as a variation that forces no format stores some media in another one
+     */
+    public function getCandidatePaths(string $path, Variation $variation): array
+    {
+        return array_map(
+            fn (Variation $candidate): string => $this->strategy->getPath($path, $candidate),
+            $variation->getStorageCandidates(),
         );
     }
 

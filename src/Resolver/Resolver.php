@@ -50,28 +50,7 @@ readonly class Resolver
             $variation = $media->getLibrary()->getVariationContainer()->get($variation);
         }
 
-        $mediaFormat = $media->getFormat();
-
-        if (!$this->acceptsFormat($variation, $mediaFormat)) {
-            return null;
-        }
-
-        $outputFormat = $variation->getFormat()->value ?? $mediaFormat;
-        $outputFormats = [$outputFormat];
-
-        if ($fallbackOutputFormat = Format::fromName($outputFormat)?->getFallbackOutputFormat()?->value) {
-            $outputFormats[] = $fallbackOutputFormat;
-        }
-
-        foreach ($outputFormats as $outputFormat) {
-            $processors = $this->processorContainer->getProcessors($mediaFormat, $outputFormat, $variation);
-
-            if ([] !== $processors) {
-                return $outputFormat;
-            }
-        }
-
-        return null;
+        return $variation->guessOutputFormat($media->getFormat(), $this->processorContainer);
     }
 
     /**
@@ -97,7 +76,7 @@ readonly class Resolver
 
         $variation = $this->getVariation($variation, $media->getLibrary()->getName());
 
-        return $this->processorContainer->canProcessInputFormat($mediaFormat, $variation) && $this->acceptsFormat($variation, $mediaFormat);
+        return $this->processorContainer->canProcessInputFormat($mediaFormat, $variation) && $variation->acceptsFormat($mediaFormat);
     }
 
     /**
@@ -210,11 +189,6 @@ readonly class Resolver
         }
 
         return $this->resolveMediaVariation($media, $variation, $libraryName);
-    }
-
-    private function acceptsFormat(Variation $variation, string $mediaFormat): bool
-    {
-        return $variation->rasterizesSvg() || Format::SVG !== Format::fromName($mediaFormat);
     }
 
     private function getVariation(Variation|string $variation, ?string $libraryName = null): Variation

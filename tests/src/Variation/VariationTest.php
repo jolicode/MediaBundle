@@ -200,6 +200,43 @@ class VariationTest extends BaseTestCase
         self::assertNull((new Variation('test_variation', Format::JPEG, $this->transformerChain))->mustGenerateAsynchronously());
     }
 
+    public function testStorageCandidates(): void
+    {
+        // a variation that forces a format always stores its media in it
+        self::assertSame([$this->variation], $this->variation->getStorageCandidates());
+
+        $variation = new Variation('test_variation', null, $this->transformerChain, preProcessors: new ServiceLocator([
+            TestPreProcessor::class => static fn (): PreProcessorInterface => new TestPreProcessor(Format::WEBP),
+        ]));
+        $candidates = $variation->getStorageCandidates();
+
+        self::assertSame($variation, $candidates[0]);
+        // the formats the unsupported ones fall back to, then those of the pre-processors
+        self::assertSame(
+            [null, Format::JPEG, Format::PNG, Format::WEBP],
+            array_map(static fn (Variation $candidate): ?Format => $candidate->getFormat(), $candidates),
+        );
+    }
+
+    public function testGuessOutputFormat(): void
+    {
+        $processorContainer = new ProcessorContainer();
+        $processorContainer->add('imagine', new StubProcessor(
+            BaseTestCase::getFixtureBinary('jpeg'),
+            outputFormats: [Format::JPEG, Format::WEBP],
+        ));
+        $variation = new Variation('test_variation', null, $this->transformerChain, processorContainer: $processorContainer);
+
+        self::assertSame('jpeg', $variation->guessOutputFormat('jpeg'));
+        self::assertSame('jpeg', $variation->guessOutputFormat('tiff'));
+        self::assertNull($variation->guessOutputFormat('png'));
+        self::assertNull($variation->guessOutputFormat('svg'));
+        self::assertSame('webp', $variation->cloneWithOutputFormat(Format::WEBP)->guessOutputFormat('tiff'));
+        // without a processor container, the one of the caller is used
+        self::assertNull((new Variation('test_variation', null, $this->transformerChain))->guessOutputFormat('jpeg'));
+        self::assertSame('jpeg', (new Variation('test_variation', null, $this->transformerChain))->guessOutputFormat('jpeg', $processorContainer));
+    }
+
     public function testAlternativeVariations(): void
     {
         $webpVariation = new Variation('test_variation.webp', Format::WEBP, $this->transformerChain);
