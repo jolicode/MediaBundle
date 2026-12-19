@@ -19,7 +19,7 @@
 /phpstan.neon           export-ignore
 /phpunit.dist.xml       export-ignore
 /rector.php             export-ignore
-/webpack.config.js      export-ignore
+/webpack.config.mjs     export-ignore
 /yarn.lock              export-ignore
 /demo                   export-ignore
 /doc                    export-ignore
