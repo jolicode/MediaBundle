@@ -80,7 +80,7 @@ readonly class TransformationProcessor
         $failures = [];
 
         foreach ($outputFormats as $outputFormat) {
-            $processors = $this->processorContainer->getProcessors($transformation->getInputFormat(), $outputFormat);
+            $processors = $this->processorContainer->getProcessors($transformation->getInputFormat(), $outputFormat, $transformation->getVariation());
 
             foreach ($processors as $processor) {
                 $processorOptions = $transformation->getProcessorOptions($processor->getName());

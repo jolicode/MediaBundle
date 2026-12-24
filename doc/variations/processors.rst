@@ -247,6 +247,38 @@ The ``rsvg-convert`` renderer only needs the ``rsvg-convert`` binary (the ``libr
 
     JPEG has no transparency: the transparent background of a SVG image is flattened on white in its JPEG variations. Prefer the PNG, WebP or AVIF formats to keep it transparent.
 
+Disabling a processor
+~~~~~~~~~~~~~~~~~~~~~
+
+All the processors are enabled by default. To disable a processor everywhere, set its ``enabled`` option to ``false`` in the global ``processors`` configuration:
+
+.. code-block:: yaml
+
+    joli_media:
+        processors:
+            cwebp:
+                options:
+                    enabled: false
+
+A processor can also be disabled for a library, or for a variation, by setting it to ``false``. The next processor able to do the conversion is then used: here, ``imagine`` generates the WebP files of the ``hero`` variation:
+
+.. code-block:: yaml
+
+    joli_media:
+        libraries:
+            default:
+                variations:
+                    hero:
+                        format: webp
+                        processors:
+                            cwebp: false
+
+This is a shortcut for ``cwebp: { enabled: false }``. A variation can enable again a processor disabled by its library with ``cwebp: { enabled: true }``, but not a processor disabled in the global configuration.
+
+.. note::
+
+    The ``expand`` transformer always uses the ``imagine`` processor, even for a variation that disables it.
+
 Customizing processor options for a library or a variation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

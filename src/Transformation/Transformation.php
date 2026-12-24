@@ -254,7 +254,7 @@ class Transformation
     }
 
     /**
-     * @return array<string, string[]>
+     * @return array<string, mixed>
      */
     public function getProcessorOptions(string $processorName): array
     {

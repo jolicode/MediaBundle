@@ -240,6 +240,11 @@ class VariationTest extends BaseTestCase
         $avifOnly->addAlternativeVariation(new Variation('test_variation.avif', Format::AVIF, $this->transformerChain));
 
         self::assertFalse($avifOnly->hasAlternativeVariations());
+
+        $withoutImagine = new Variation('test_variation', Format::JPEG, $this->transformerChain, processorContainer: $processorContainer);
+        $withoutImagine->addAlternativeVariation(new Variation('test_variation.webp', Format::WEBP, $this->transformerChain, processorsConfiguration: ['imagine' => ['enabled' => false]]));
+
+        self::assertFalse($withoutImagine->hasAlternativeVariations());
     }
 
     #[DataProvider('provideNonAlternativeFormats')]

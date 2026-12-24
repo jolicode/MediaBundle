@@ -82,6 +82,37 @@ class ConfigurationTest extends TestCase
         $this->assertFalse($library['variations']['thumbnail']['post_processors']['jpegoptim']['enabled']);
     }
 
+    public function testLibrariesAndVariationsDoNotOverrideTheProcessorsActivationByDefault(): void
+    {
+        $config = $this->processConfiguration([
+            [
+                'libraries' => [
+                    'default' => [
+                        'original' => ['flysystem' => 'flysystem.original'],
+                        'cache' => ['flysystem' => 'flysystem.cache'],
+                        'processors' => ['cwebp' => false],
+                        'variations' => [
+                            'thumbnail' => ['processors' => ['imagine' => ['quality' => 60]]],
+                            'hero' => ['processors' => ['cwebp' => ['enabled' => true]]],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+
+        $this->assertTrue($config['processors']['cwebp']['options']['enabled']);
+        $this->assertTrue($config['processors']['imagine']['options']['enabled']);
+
+        $library = $config['libraries']['default'];
+        $this->assertSame(['enabled' => false], $library['processors']['cwebp']);
+
+        foreach (['cwebp', 'gif2webp', 'gifsicle', 'imagine'] as $name) {
+            $this->assertArrayNotHasKey('enabled', $library['variations']['thumbnail']['processors'][$name]);
+        }
+
+        $this->assertSame(['enabled' => true], $library['variations']['hero']['processors']['cwebp']);
+    }
+
     public function testDefaultSvgRendererConfiguration(): void
     {
         $config = $this->processConfiguration([]);
