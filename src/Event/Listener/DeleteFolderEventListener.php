@@ -5,20 +5,19 @@ namespace JoliCode\MediaBundle\Event\Listener;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
-use JoliCode\MediaBundle\Cache\MediaEntityMetadataWarmer;
+use JoliCode\MediaBundle\Cache\MediaEntityMetadataProvider;
 use JoliCode\MediaBundle\DeleteBehavior\Strategy;
 use JoliCode\MediaBundle\Doctrine\Type\MediaType;
 use JoliCode\MediaBundle\Event\PostDeleteFolderEvent;
 use JoliCode\MediaBundle\Event\PreDeleteFolderEvent;
 use JoliCode\MediaBundle\Exception\MediaInUseException;
 use JoliCode\MediaBundle\Library\LibraryContainer;
-use Symfony\Contracts\Cache\CacheInterface;
 
 readonly class DeleteFolderEventListener
 {
     public function __construct(
         private Registry $managerRegistry,
-        private CacheInterface $cache,
+        private MediaEntityMetadataProvider $metadataProvider,
         private LibraryContainer $libraryContainer,
     ) {
     }
@@ -29,10 +28,7 @@ readonly class DeleteFolderEventListener
             return;
         }
 
-        /**
-         * @var array<string, array<class-string, array<string, Strategy>>> $metadata
-         */
-        $metadata = $this->cache->get(MediaEntityMetadataWarmer::MEDIA_DELETE_BEHAVIORS_CACHE_KEY, static fn (): array => []);
+        $metadata = $this->metadataProvider->getDeleteBehaviors();
         $mediaType = new MediaType();
 
         foreach ($metadata as $objectManagerName => $entities) {
@@ -73,10 +69,7 @@ readonly class DeleteFolderEventListener
         $mediaType = new MediaType();
 
         try {
-            /**
-             * @var array<string, array<class-string, array<string, Strategy>>> $metadata
-             */
-            $metadata = $this->cache->get(MediaEntityMetadataWarmer::MEDIA_DELETE_BEHAVIORS_CACHE_KEY, static fn (): array => []);
+            $metadata = $this->metadataProvider->getDeleteBehaviors();
 
             foreach ($metadata as $objectManagerName => $entities) {
                 /** @var EntityManagerInterface $objectManager */

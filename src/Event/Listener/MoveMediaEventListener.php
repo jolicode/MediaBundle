@@ -5,18 +5,16 @@ namespace JoliCode\MediaBundle\Event\Listener;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
-use JoliCode\MediaBundle\Cache\MediaEntityMetadata;
-use JoliCode\MediaBundle\Cache\MediaEntityMetadataWarmer;
+use JoliCode\MediaBundle\Cache\MediaEntityMetadataProvider;
 use JoliCode\MediaBundle\Doctrine\Type\MediaType;
 use JoliCode\MediaBundle\Event\PostMoveMediaEvent;
 use JoliCode\MediaBundle\Library\LibraryContainer;
-use Symfony\Contracts\Cache\CacheInterface;
 
 readonly class MoveMediaEventListener
 {
     public function __construct(
         private Registry $managerRegistry,
-        private CacheInterface $cache,
+        private MediaEntityMetadataProvider $metadataProvider,
         private LibraryContainer $libraryContainer,
     ) {
     }
@@ -27,10 +25,7 @@ readonly class MoveMediaEventListener
             return;
         }
 
-        /**
-         * @var MediaEntityMetadata[] $metadata
-         */
-        $metadata = $this->cache->get(MediaEntityMetadataWarmer::MEDIA_FIELDS_CACHE_KEY, static fn (): array => []);
+        $metadata = $this->metadataProvider->getMediaFields();
         $mediaType = new MediaType();
         $objectManagers = [];
 

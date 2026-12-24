@@ -4,20 +4,19 @@ namespace JoliCode\MediaBundle\Event\Listener;
 
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityManagerInterface;
-use JoliCode\MediaBundle\Cache\MediaEntityMetadataWarmer;
+use JoliCode\MediaBundle\Cache\MediaEntityMetadataProvider;
 use JoliCode\MediaBundle\DeleteBehavior\Strategy;
 use JoliCode\MediaBundle\Doctrine\Type\MediaType;
 use JoliCode\MediaBundle\Event\PostDeleteMediaEvent;
 use JoliCode\MediaBundle\Event\PreDeleteMediaEvent;
 use JoliCode\MediaBundle\Exception\MediaInUseException;
 use JoliCode\MediaBundle\Library\LibraryContainer;
-use Symfony\Contracts\Cache\CacheInterface;
 
 readonly class DeleteMediaEventListener
 {
     public function __construct(
         private Registry $managerRegistry,
-        private CacheInterface $cache,
+        private MediaEntityMetadataProvider $metadataProvider,
         private LibraryContainer $libraryContainer,
     ) {
     }
@@ -28,10 +27,7 @@ readonly class DeleteMediaEventListener
             return;
         }
 
-        /**
-         * @var array<string, array<class-string, array<string, Strategy>>> $metadata
-         */
-        $metadata = $this->cache->get(MediaEntityMetadataWarmer::MEDIA_DELETE_BEHAVIORS_CACHE_KEY, static fn (): array => []);
+        $metadata = $this->metadataProvider->getDeleteBehaviors();
         $mediaType = new MediaType();
 
         foreach ($metadata as $objectManagerName => $entities) {
@@ -65,10 +61,7 @@ readonly class DeleteMediaEventListener
         $mediaType = new MediaType();
 
         try {
-            /**
-             * @var array<string, array<class-string, array<string, Strategy>>> $metadata
-             */
-            $metadata = $this->cache->get(MediaEntityMetadataWarmer::MEDIA_DELETE_BEHAVIORS_CACHE_KEY, static fn (): array => []);
+            $metadata = $this->metadataProvider->getDeleteBehaviors();
 
             foreach ($metadata as $objectManagerName => $entities) {
                 /** @var EntityManagerInterface $objectManager */

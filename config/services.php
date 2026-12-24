@@ -3,6 +3,7 @@
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use JoliCode\MediaBundle\Binary\MimeTypeGuesser;
+use JoliCode\MediaBundle\Cache\MediaEntityMetadataProvider;
 use JoliCode\MediaBundle\Cache\MediaEntityMetadataWarmer;
 use JoliCode\MediaBundle\Command\AuditCommand;
 use JoliCode\MediaBundle\Command\BatchConvertCommand;
@@ -189,10 +190,15 @@ return static function (ContainerConfigurator $container): void {
         ])
 
         // events
-        ->set('joli_media.cache_warmer.media_entity_metadata', MediaEntityMetadataWarmer::class)
+        ->set('joli_media.media_entity_metadata_provider', MediaEntityMetadataProvider::class)
         ->args([
             service('doctrine'),
             service(CacheInterface::class),
+        ])
+        ->set('joli_media.cache_warmer.media_entity_metadata', MediaEntityMetadataWarmer::class)
+        ->args([
+            service('doctrine'),
+            service('joli_media.media_entity_metadata_provider'),
         ])
         ->tag('kernel.cache_warmer', [
             'priority' => 0,
@@ -200,7 +206,7 @@ return static function (ContainerConfigurator $container): void {
         ->set('joli_media.event_listener.folder_delete', DeleteFolderEventListener::class)
         ->args([
             service('doctrine'),
-            service(CacheInterface::class),
+            service('joli_media.media_entity_metadata_provider'),
             service('joli_media.library_container'),
         ])
         ->tag('kernel.event_listener', [
@@ -214,7 +220,7 @@ return static function (ContainerConfigurator $container): void {
         ->set('joli_media.event_listener.folder_move', MoveFolderEventListener::class)
         ->args([
             service('doctrine'),
-            service(CacheInterface::class),
+            service('joli_media.media_entity_metadata_provider'),
             service('joli_media.library_container'),
         ])
         ->tag('kernel.event_listener', [
@@ -224,7 +230,7 @@ return static function (ContainerConfigurator $container): void {
         ->set('joli_media.event_listener.media_delete', DeleteMediaEventListener::class)
         ->args([
             service('doctrine'),
-            service(CacheInterface::class),
+            service('joli_media.media_entity_metadata_provider'),
             service('joli_media.library_container'),
         ])
         ->tag('kernel.event_listener', [
@@ -238,7 +244,7 @@ return static function (ContainerConfigurator $container): void {
         ->set('joli_media.event_listener.media_move', MoveMediaEventListener::class)
         ->args([
             service('doctrine'),
-            service(CacheInterface::class),
+            service('joli_media.media_entity_metadata_provider'),
             service('joli_media.library_container'),
         ])
         ->tag('kernel.event_listener', [

@@ -11,6 +11,7 @@ use JoliCode\MediaBundle\Tests\Application\Entity\Article;
 use JoliCode\MediaBundle\Tests\Application\Entity\Page;
 use JoliCode\MediaBundle\Tests\Application\Kernel;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Console\Input\StringInput;
@@ -130,8 +131,26 @@ class DeleteMediaEventListenerTest extends WebTestCase
         $this->assertSame(1, $this->pageRepository->count(['mediaSetNull' => $setNullPath]), 'Deleting a media of another library should not set the entity fields to null.');
     }
 
+    public function testTheMediaDeleteBehaviorsApplyWhenTheCacheIsEmpty(): void
+    {
+        $this->clearCache();
+        $this->originalStorage->delete('sub/folder/deep/test.txt');
+        $this->assertSame(0, $this->pageRepository->count(['mediaSetNull' => 'sub/folder/deep/test.txt']));
+
+        $this->clearCache();
+        $this->expectException(MediaInUseException::class);
+        $this->originalStorage->delete('sub/folder/circle-pattern.png');
+    }
+
     protected static function getKernelClass(): string
     {
         return Kernel::class;
+    }
+
+    private function clearCache(): void
+    {
+        /** @var CacheItemPoolInterface $cache */
+        $cache = static::getContainer()->get('cache.app');
+        $cache->clear();
     }
 }
