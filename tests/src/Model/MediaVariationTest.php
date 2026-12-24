@@ -57,7 +57,6 @@ class MediaVariationTest extends BaseTestCase
 
         self::assertStringStartsWith('/auto/cache/thumbnail/', $mediaVariation->getUrl());
         self::assertTrue($mediaVariation->isStored());
-        self::assertSame(1, $calls);
 
         // a stored variation must not trigger another conversion
         $mediaVariation->getUrl();

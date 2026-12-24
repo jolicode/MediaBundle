@@ -1,9 +1,14 @@
-var Encore = require('@symfony/webpack-encore');
+import Encore from '@symfony/webpack-encore';
 
 // keep the manifest.json values relative to the bundle public directory, as
 // expected by the Asset\Package classes of the bridges
 const relativeManifestValues = (options) => {
     options.publicPath = '';
+};
+
+// Encore enables no CSS minifier by default
+const minifyWithCssnano = (options, MinimizerPlugin) => {
+    options.minify = MinimizerPlugin.cssnanoMinify;
 };
 
 // JoliMediaEasyAdminBundle
@@ -13,9 +18,10 @@ Encore
     .setManifestKeyPrefix('')
     .configureManifestPlugin(relativeManifestValues)
     // postcss-calc cannot parse CSS relative color syntax channels (e.g. calc(s + 3))
-    .configureCssMinimizerPlugin((options) => {
+    .configureCssMinimizerPlugin((options, MinimizerPlugin) => {
+        minifyWithCssnano(options, MinimizerPlugin);
         options.minimizerOptions = {
-            preset: ['default', { calc: false }],
+            disable: ['calc'],
         };
     })
     .cleanupOutputBeforeBuild()
@@ -24,7 +30,7 @@ Encore
     .enableSourceMaps(!Encore.isProduction())
     .addEntry('joli-media-easy-admin', './src/Bridge/EasyAdmin/assets/js/joli-media-easy-admin.js')
 ;
-const easyAdminConfig = Encore.getWebpackConfig();
+const easyAdminConfig = await Encore.getWebpackConfig();
 easyAdminConfig.name = 'easyAdminConfig';
 Encore.reset();
 
@@ -34,13 +40,14 @@ Encore
     .setPublicPath('/bundles/jolimediasonataadmin')
     .setManifestKeyPrefix('')
     .configureManifestPlugin(relativeManifestValues)
+    .configureCssMinimizerPlugin(minifyWithCssnano)
     .cleanupOutputBeforeBuild()
     .enableVersioning(true)
     .disableSingleRuntimeChunk()
     .enableSourceMaps(!Encore.isProduction())
     .addEntry('joli-media-sonata-admin', './src/Bridge/SonataAdmin/assets/js/joli-media-sonata-admin.js')
 ;
-const sonataAdminConfig = Encore.getWebpackConfig();
+const sonataAdminConfig = await Encore.getWebpackConfig();
 sonataAdminConfig.name = 'sonataAdminConfig';
 Encore.reset();
 
@@ -50,14 +57,15 @@ Encore
     .setPublicPath('/bundles/jolimediasylius')
     .setManifestKeyPrefix('')
     .configureManifestPlugin(relativeManifestValues)
+    .configureCssMinimizerPlugin(minifyWithCssnano)
     .cleanupOutputBeforeBuild()
     .enableVersioning(true)
     .disableSingleRuntimeChunk()
     .enableSourceMaps(!Encore.isProduction())
     .addEntry('joli-media-sylius-admin', './src/Bridge/Sylius/assets/js/joli-media-sylius-admin.js')
 ;
-const syliusConfig = Encore.getWebpackConfig();
+const syliusConfig = await Encore.getWebpackConfig();
 syliusConfig.name = 'syliusConfig';
 Encore.reset();
 
-module.exports = [easyAdminConfig, sonataAdminConfig, syliusConfig];
+export default [easyAdminConfig, sonataAdminConfig, syliusConfig];

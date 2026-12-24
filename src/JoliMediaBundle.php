@@ -782,7 +782,7 @@ class JoliMediaBundle extends AbstractBundle
             // allow up to 3 levels of nested voters
             return $node
                 ->validate()
-                    ->always(fn () => throw new \LogicException(sprintf('The voters cannot be nested more than %d level.', $maxDepth)))
+                    ->always(fn (): never => throw new \LogicException(sprintf('The voters cannot be nested more than %d level.', $maxDepth)))
                 ->end()
             ;
         }

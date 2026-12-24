@@ -9,6 +9,7 @@ use JoliCode\MediaBundle\Tests\BaseTestCase;
 use JoliCode\MediaBundle\Transformation\Transformation;
 use JoliCode\MediaBundle\Transformer\Resize;
 use JoliCode\MediaBundle\Transformer\TransformerChain;
+use JoliCode\MediaBundle\Transformer\TransformerInterface;
 use JoliCode\MediaBundle\Variation\Variation;
 
 class TransformationTest extends BaseTestCase
@@ -63,7 +64,7 @@ class TransformationTest extends BaseTestCase
 
         self::assertTrue($transformation->hasTransformers());
 
-        while ($transformation->shiftTransformers()) {
+        while ($transformation->shiftTransformers() instanceof TransformerInterface) {
         }
 
         self::assertFalse($transformation->hasTransformers());

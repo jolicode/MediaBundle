@@ -4,12 +4,10 @@ use Rector\Caching\ValueObject\Storage\FileCacheStorage;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\If_\RemoveAlwaysTrueIfConditionRector;
 use Rector\Doctrine\Set\DoctrineSetList;
-use Rector\Symfony\CodeQuality\Rector\Class_\ControllerMethodInjectionToConstructorRector;
 use Rector\Symfony\Configs\Rector\Closure\FromServicePublicToDefaultsPublicRector;
 use Rector\Symfony\Configs\Rector\Closure\ServiceArgsToServiceNamedArgRector;
 use Rector\Symfony\Configs\Rector\Closure\ServiceTagsToDefaultsAutoconfigureRector;
 use Rector\Symfony\Set\SymfonySetList;
-use Rector\Symfony\Set\TwigSetList;
 use Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRector;
 
 return RectorConfig::configure()
@@ -22,6 +20,7 @@ return RectorConfig::configure()
     ->withImportNames(importShortClasses: false, removeUnusedImports: true)
     ->withParallel(120, 4, 16)
     ->withPhpSets()
+    ->withComposerBased(twig: true, symfony: true)
     ->withPreparedSets(
         codeQuality: true,
         deadCode: true,
@@ -33,19 +32,12 @@ return RectorConfig::configure()
     ->withSets([
         DoctrineSetList::DOCTRINE_CODE_QUALITY,
         SymfonySetList::CONFIGS,
-        SymfonySetList::SYMFONY_70,
-        SymfonySetList::SYMFONY_71,
-        SymfonySetList::SYMFONY_72,
         SymfonySetList::SYMFONY_CODE_QUALITY,
         SymfonySetList::SYMFONY_CONSTRUCTOR_INJECTION,
-        TwigSetList::TWIG_UNDERSCORE_TO_NAMESPACE,
     ])
     ->withSkip([
         RemoveAlwaysTrueIfConditionRector::class => [
             __DIR__ . '/tests/src/Twig/Component/PictureTest.php',
-        ],
-        ControllerMethodInjectionToConstructorRector::class => [
-            __DIR__ . '/src/Bridge/EasyAdmin/src/Controller/MediaAdminController.php',
         ],
         // crashes on string-keyed args() arrays ('$name' => ...): its
         // resolveParameterPosition() is typed int but returns the string key

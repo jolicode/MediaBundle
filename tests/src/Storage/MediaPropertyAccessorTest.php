@@ -33,8 +33,12 @@ class MediaPropertyAccessorTest extends BaseTestCase
         $this->filesystem->write('test.jpg', self::getFixtureBinaryContent(self::JPEG_FIXTURE_PATH));
         $this->encoder->expects(self::once())->method('encode')->willReturn('hash');
 
-        self::assertSame('hash', $this->accessor->getThumbHash('test.jpg'));
-        self::assertSame('hash', $this->accessor->getThumbHash('test.jpg'));
+        $thumbHashes = [
+            $this->accessor->getThumbHash('test.jpg'),
+            $this->accessor->getThumbHash('test.jpg'),
+        ];
+
+        self::assertSame(['hash', 'hash'], $thumbHashes);
     }
 
     public function testClearCacheForgetsTheThumbHash(): void

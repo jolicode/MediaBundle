@@ -146,12 +146,10 @@ class MediaVariation implements StorableInterface
 
     public function isStored(): bool
     {
-        if (null === $this->stored) {
-            $this->stored = $this->getStorage()->isStored(
-                $this->media->getPath(),
-                $this->variation,
-            );
-        }
+        $this->stored ??= $this->getStorage()->isStored(
+            $this->media->getPath(),
+            $this->variation,
+        );
 
         return $this->stored;
     }

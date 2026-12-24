@@ -242,9 +242,7 @@ class Media implements StorableInterface
 
     public function isStored(): bool
     {
-        if (null === $this->stored) {
-            $this->stored = $this->storage->has($this->path);
-        }
+        $this->stored ??= $this->storage->has($this->path);
 
         return $this->stored;
     }

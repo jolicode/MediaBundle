@@ -40,6 +40,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
@@ -378,7 +379,7 @@ class MediaAdminController extends AbstractController
         ));
     }
 
-    #[Route(path: '/regenerate/{variation}/{key}', name: 'regenerate_variation', requirements: ['key' => '.+'], methods: [Request::METHOD_GET])]
+    #[Route(path: '/regenerate/{variation}/{key}', name: 'regenerate_variation', requirements: ['key' => Requirement::CATCH_ALL], methods: [Request::METHOD_GET])]
     #[AdminRoute(path: '/regenerate/{variation}/{key}', name: 'regenerate_variation', options: ['requirements' => ['key' => '.+'], 'methods' => [Request::METHOD_GET]])]
     public function regenerateVariation(string $key, string $variation): RedirectResponse
     {
@@ -496,7 +497,7 @@ class MediaAdminController extends AbstractController
         ));
     }
 
-    #[Route(path: '/show/{key}', name: 'show', requirements: ['key' => '.+'], methods: [Request::METHOD_GET, Request::METHOD_POST])]
+    #[Route(path: '/show/{key}', name: 'show', requirements: ['key' => Requirement::CATCH_ALL], methods: [Request::METHOD_GET, Request::METHOD_POST])]
     #[AdminRoute(path: '/show/{key}', name: 'show', options: ['requirements' => ['key' => '.+'], 'methods' => [Request::METHOD_GET, Request::METHOD_POST]])]
     public function show(AdminContext $adminContext, Request $request, string $key): Response
     {
