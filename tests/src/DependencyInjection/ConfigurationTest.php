@@ -86,6 +86,7 @@ class ConfigurationTest extends TestCase
     {
         $config = $this->processConfiguration([
             [
+                'processors' => ['cwebp' => ['options' => ['preset' => 'lossy']]],
                 'libraries' => [
                     'default' => [
                         'original' => ['flysystem' => 'flysystem.original'],
@@ -93,7 +94,7 @@ class ConfigurationTest extends TestCase
                         'processors' => ['cwebp' => false],
                         'variations' => [
                             'thumbnail' => ['processors' => ['imagine' => ['quality' => 60]]],
-                            'hero' => ['processors' => ['cwebp' => ['enabled' => true]]],
+                            'hero' => ['processors' => ['cwebp' => ['enabled' => true, 'preset' => 'auto']]],
                         ],
                     ],
                 ],
@@ -101,6 +102,7 @@ class ConfigurationTest extends TestCase
         ]);
 
         $this->assertTrue($config['processors']['cwebp']['options']['enabled']);
+        $this->assertSame('lossy', $config['processors']['cwebp']['options']['preset']);
         $this->assertTrue($config['processors']['imagine']['options']['enabled']);
 
         $library = $config['libraries']['default'];
@@ -110,7 +112,8 @@ class ConfigurationTest extends TestCase
             $this->assertArrayNotHasKey('enabled', $library['variations']['thumbnail']['processors'][$name]);
         }
 
-        $this->assertSame(['enabled' => true], $library['variations']['hero']['processors']['cwebp']);
+        $this->assertArrayNotHasKey('preset', $library['variations']['thumbnail']['processors']['cwebp']);
+        $this->assertSame(['enabled' => true, 'preset' => 'auto'], $library['variations']['hero']['processors']['cwebp']);
     }
 
     public function testDefaultSvgRendererConfiguration(): void

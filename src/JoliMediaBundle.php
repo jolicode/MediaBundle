@@ -725,6 +725,21 @@ class JoliMediaBundle extends AbstractBundle
         return $node;
     }
 
+    private function addCwebpPresetNode(bool $global): NodeDefinition
+    {
+        $node = (new TreeBuilder('preset', 'enum'))->getRootNode()
+            ->values(['auto', 'lossy'])
+            ->info('"auto" picks the "near_lossless" or the "lossy" preset depending on the image, "lossy" always uses the "lossy" one')
+        ;
+
+        // without a default value in the libraries and variations, the global value applies
+        if ($global) {
+            $node->defaultValue('auto');
+        }
+
+        return $node;
+    }
+
     private function addVariationPreProcessorsNode(): NodeDefinition
     {
         $treeBuilder = new TreeBuilder('pre_processors');
@@ -836,6 +851,7 @@ class JoliMediaBundle extends AbstractBundle
             ->treatFalseLike(['enabled' => false])
             ->children()
                 ->append($this->addEnabledNode('cwebp processor', 'options' === $name))
+                ->append($this->addCwebpPresetNode('options' === $name))
                 ->arrayNode('near_lossless')
                     ->children()
                         ->integerNode('quality')
