@@ -61,8 +61,8 @@ services:
 
 when@wasm:
     services:
-        # There is no other process to run in WebAssembly. The bundle runs the
-        # "file" command by default
+        # There is no other process to run in WebAssembly. The bundle falls back
+        # to the "file" command by default
         joli_media.mime_type_guesser.inner:
             class: Symfony\Component\Mime\FileinfoMimeTypeGuesser
 

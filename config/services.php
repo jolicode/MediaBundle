@@ -75,7 +75,7 @@ use JoliCode\MediaBundle\Variation\Voter\MimeTypeVoter;
 use JoliCode\MediaBundle\Variation\Voter\OneOfVoter;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Adapter\ChainAdapter;
-use Symfony\Component\Mime\FileBinaryMimeTypeGuesser;
+use Symfony\Component\Mime\MimeTypes;
 use Symfony\Component\Mime\MimeTypesInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\String\Slugger\SluggerInterface;
@@ -297,7 +297,7 @@ return static function (ContainerConfigurator $container): void {
             '$mimeTypes' => service(MimeTypesInterface::class),
             '$mimeTypeGuesser' => service('joli_media.mime_type_guesser.inner'),
         ])
-        ->set('joli_media.mime_type_guesser.inner', FileBinaryMimeTypeGuesser::class)
+        ->set('joli_media.mime_type_guesser.inner', MimeTypes::class)
 
         // pre processors
         ->set(AutoOrientPreProcessor::class, AutoOrientPreProcessor::class)
