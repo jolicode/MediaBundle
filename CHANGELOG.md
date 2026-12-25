@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+- fix - The `RESTRICT` and `SET_NULL` deletion behaviors, and the update of the entities when a media or a folder is moved, still apply after the `cache.app` pool has been cleared: they were silently ignored until the next cache warmup
+- fix - Moving a folder no longer stores paths with a double slash in the entities, which made the `RESTRICT` and `SET_NULL` deletion behaviors ignore the moved media, and no longer truncates the paths when the name of the folder has accented characters
+- fix - Disabling a processor for a library or a variation, with `processors: { cwebp: false }`, is now taken into account - see the [documentation](doc/variations/processors.rst#disabling-a-processor)
+- fix - The MIME types are detected with the `fileinfo` PHP extension, as documented: the `file` command is only a fallback, and is no longer required
+- feature - Add a `preset` option to the `cwebp` processor, to always use its `lossy` preset - see the [documentation](doc/variations/processors.rst#cwebp-processor-options)
+- bc break - The `DeleteMediaEventListener`, `DeleteFolderEventListener`, `MoveMediaEventListener`, `MoveFolderEventListener` and `MediaEntityMetadataWarmer` constructors take a `MediaEntityMetadataProvider` instead of a `CacheInterface`, and the cache key constants of `MediaEntityMetadataWarmer` are removed
+
 ## [0.13.0] - 2026-12-08
 
 - feature - Add a `must_store_when_creating_media` cache setting, on the library or on a variation, to generate the variations as soon as a media is created or moved - see the [documentation](doc/misc-features/url-generation.rst#generating-the-variation-files-when-a-media-is-created)

@@ -59,6 +59,7 @@ readonly class Gif2webp extends AbstractProcessor implements ProcessorInterface
         $gifProcessors = $this->processorContainer->getProcessors(
             $binary->getFormat(),
             Format::GIF->value,
+            $transformation->getVariation(),
         );
         $transformed = false;
 

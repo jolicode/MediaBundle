@@ -6,6 +6,7 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use JoliCode\MediaBundle\Doctrine\Type\MediaType;
+use JoliCode\MediaBundle\Exception\MediaInUseException;
 use JoliCode\MediaBundle\Exception\PathAlreadyExistsException;
 use JoliCode\MediaBundle\Library\LibraryContainer;
 use JoliCode\MediaBundle\Model\Media;
@@ -15,6 +16,7 @@ use JoliCode\MediaBundle\Tests\Application\Entity\Page;
 use JoliCode\MediaBundle\Tests\Application\Kernel;
 use League\Flysystem\UnableToMoveFile;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Console\Input\StringInput;
@@ -260,8 +262,39 @@ class MoveFolderEventListenerTest extends WebTestCase
         $this->assertCount(1, $this->pageRepository->findBy(['mediaDefault' => $path]), 'Moving a folder of another library should not update the entities.');
     }
 
+    public function testTheEntitiesFollowTheMovedFolderWhenTheCacheIsEmpty(): void
+    {
+        $count = $this->pageRepository->count(['mediaDefault' => 'sub/folder/deep/test.txt']);
+        $this->assertGreaterThan(0, $count);
+
+        $this->clearCache();
+        $this->originalStorage->moveFolder('sub/folder/deep', 'moved');
+
+        $this->assertSame(0, $this->pageRepository->count(['mediaDefault' => 'sub/folder/deep/test.txt']));
+        $this->assertSame($count, $this->pageRepository->count(['mediaDefault' => 'moved/test.txt']));
+    }
+
+    public function testTheMediaOfAMovedFolderAreStillProtected(): void
+    {
+        $this->originalStorage->moveFolder('sub/folder', 'dossier été');
+        $this->assertSame(1, $this->pageRepository->count(['mediaRestrict' => 'dossier été/circle-pattern.png']));
+
+        $this->originalStorage->moveFolder('dossier été', 'moved');
+        $this->assertSame(1, $this->pageRepository->count(['mediaRestrict' => 'moved/circle-pattern.png']));
+
+        $this->expectException(MediaInUseException::class);
+        $this->originalStorage->delete('moved/circle-pattern.png');
+    }
+
     protected static function getKernelClass(): string
     {
         return Kernel::class;
+    }
+
+    private function clearCache(): void
+    {
+        /** @var CacheItemPoolInterface $cache */
+        $cache = static::getContainer()->get('cache.app');
+        $cache->clear();
     }
 }

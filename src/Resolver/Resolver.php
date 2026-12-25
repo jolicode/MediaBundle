@@ -64,7 +64,7 @@ readonly class Resolver
         }
 
         foreach ($outputFormats as $outputFormat) {
-            $processors = $this->processorContainer->getProcessors($mediaFormat, $outputFormat);
+            $processors = $this->processorContainer->getProcessors($mediaFormat, $outputFormat, $variation);
 
             if ([] !== $processors) {
                 return $outputFormat;
@@ -91,7 +91,13 @@ readonly class Resolver
             return false;
         }
 
-        return null === $variation || $this->acceptsFormat($this->getVariation($variation, $media->getLibrary()->getName()), $mediaFormat);
+        if (null === $variation) {
+            return true;
+        }
+
+        $variation = $this->getVariation($variation, $media->getLibrary()->getName());
+
+        return $this->processorContainer->canProcessInputFormat($mediaFormat, $variation) && $this->acceptsFormat($variation, $mediaFormat);
     }
 
     /**

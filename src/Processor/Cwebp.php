@@ -30,7 +30,7 @@ readonly class Cwebp extends AbstractProcessor implements ProcessorInterface
     ];
 
     /**
-     * @param array<string, array<string, mixed>> $options
+     * @param array<string, mixed> $options
      */
     public function __construct(
         private ?string $cwebpBinary = '/usr/local/bin/cwebp',
@@ -63,7 +63,7 @@ readonly class Cwebp extends AbstractProcessor implements ProcessorInterface
     }
 
     /**
-     * @param array<string, array<string, mixed>> $processingOptions
+     * @param array<string, mixed> $processingOptions
      */
     public function process(Binary $binary, Transformation $transformation, array $processingOptions = [], ?string $forceOutputFormat = null): Binary
     {
@@ -72,7 +72,9 @@ readonly class Cwebp extends AbstractProcessor implements ProcessorInterface
         $temporaryFile = $this->writeTemporaryFile($binary);
         $fileSize = filesize($temporaryFile);
 
-        $nearLossless = !\in_array(Format::fromName($binary->getFormat()), [Format::JPEG, Format::TIFF], true) && !$this->guessIsPhotoFile($temporaryFile);
+        $nearLossless = 'lossy' !== ($processingOptions['preset'] ?? $this->options['preset'] ?? 'auto')
+            && !\in_array(Format::fromName($binary->getFormat()), [Format::JPEG, Format::TIFF], true)
+            && !$this->guessIsPhotoFile($temporaryFile);
         $transformationOptions = $transformation->getAsCwebpOptions();
         $process = $this->getCwebpProcess(
             $temporaryFile,
@@ -161,7 +163,7 @@ readonly class Cwebp extends AbstractProcessor implements ProcessorInterface
     }
 
     /**
-     * @param array<string, array<string, mixed>> $presetOptions
+     * @param array<string, mixed> $presetOptions
      *
      * @return string[]
      */
@@ -204,14 +206,14 @@ readonly class Cwebp extends AbstractProcessor implements ProcessorInterface
     }
 
     /**
-     * @param array<string, array<string, mixed>> $options
+     * @param array<string, mixed> $options
      *
      * @return array<string, string[]>
      */
     private function parsePresets(array $options = []): array
     {
         $presets = array_merge(self::DEFAULT_OPTIONS, $this->options, $options);
-        unset($presets['enabled']);
+        unset($presets['enabled'], $presets['preset']);
         $parsedOptions = [];
 
         foreach ($presets as $name => $preset) {

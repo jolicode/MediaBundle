@@ -711,15 +711,30 @@ class JoliMediaBundle extends AbstractBundle
         ;
     }
 
-    private function addPostProcessorEnabledNode(string $postProcessorName, bool $global): NodeDefinition
+    private function addEnabledNode(string $label, bool $global): NodeDefinition
     {
         $node = (new TreeBuilder('enabled', 'boolean'))->getRootNode()
-            ->info(sprintf('Enable the %s post-processor', $postProcessorName))
+            ->info(sprintf('Enable the %s', $label))
         ;
 
         // without a default value in the libraries and variations, the global value applies
         if ($global) {
             $node->defaultTrue();
+        }
+
+        return $node;
+    }
+
+    private function addCwebpPresetNode(bool $global): NodeDefinition
+    {
+        $node = (new TreeBuilder('preset', 'enum'))->getRootNode()
+            ->values(['auto', 'lossy'])
+            ->info('"auto" picks the "near_lossless" or the "lossy" preset depending on the image, "lossy" always uses the "lossy" one')
+        ;
+
+        // without a default value in the libraries and variations, the global value applies
+        if ($global) {
+            $node->defaultValue('auto');
         }
 
         return $node;
@@ -835,10 +850,8 @@ class JoliMediaBundle extends AbstractBundle
             ->addDefaultsIfNotSet()
             ->treatFalseLike(['enabled' => false])
             ->children()
-                ->booleanNode('enabled')
-                    ->defaultTrue()
-                    ->info('Enable the cwebp post-processor')
-                ->end()
+                ->append($this->addEnabledNode('cwebp processor', 'options' === $name))
+                ->append($this->addCwebpPresetNode('options' === $name))
                 ->arrayNode('near_lossless')
                     ->children()
                         ->integerNode('quality')
@@ -931,10 +944,7 @@ class JoliMediaBundle extends AbstractBundle
             ->addDefaultsIfNotSet()
             ->treatFalseLike(['enabled' => false])
             ->children()
-                ->booleanNode('enabled')
-                    ->defaultTrue()
-                    ->info('Enable the gif2webp post-processor')
-                ->end()
+                ->append($this->addEnabledNode('gif2webp processor', 'options' === $name))
                 ->booleanNode('lossy')
                     ->defaultValue(true)
                     ->info('Encode the image using lossy compression')
@@ -979,10 +989,7 @@ class JoliMediaBundle extends AbstractBundle
             ->addDefaultsIfNotSet()
             ->treatFalseLike(['enabled' => false])
             ->children()
-                ->booleanNode('enabled')
-                    ->defaultTrue()
-                    ->info('Enable the gifsicle post-processor')
-                ->end()
+                ->append($this->addEnabledNode('gifsicle processor', 'options' === $name))
                 ->integerNode('optimize')
                     ->defaultValue(3)
                     ->min(1)
@@ -1037,10 +1044,7 @@ class JoliMediaBundle extends AbstractBundle
             ->addDefaultsIfNotSet()
             ->treatFalseLike(['enabled' => false])
             ->children()
-                ->booleanNode('enabled')
-                    ->defaultTrue()
-                    ->info('Enable the imagine post-processor')
-                ->end()
+                ->append($this->addEnabledNode('imagine processor', 'options' === $name))
                 ->integerNode('quality')
                     ->defaultValue(80)
                     ->min(0)
@@ -1088,7 +1092,7 @@ class JoliMediaBundle extends AbstractBundle
             ->addDefaultsIfNotSet()
             ->treatFalseLike(['enabled' => false])
             ->children()
-                ->append($this->addPostProcessorEnabledNode('gifsicle', 'options' === $name))
+                ->append($this->addEnabledNode('gifsicle post-processor', 'options' === $name))
                 ->integerNode('optimize')
                     ->defaultValue(3)
                     ->min(1)
@@ -1134,7 +1138,7 @@ class JoliMediaBundle extends AbstractBundle
             ->addDefaultsIfNotSet()
             ->treatFalseLike(['enabled' => false])
             ->children()
-                ->append($this->addPostProcessorEnabledNode('jpegoptim', 'options' === $name))
+                ->append($this->addEnabledNode('jpegoptim post-processor', 'options' === $name))
                 ->booleanNode('strip_all')
                     ->defaultValue(true)
                     ->info('Strip  all (Comment & Exif) markers from output file')
@@ -1178,7 +1182,7 @@ class JoliMediaBundle extends AbstractBundle
             ->addDefaultsIfNotSet()
             ->treatFalseLike(['enabled' => false])
             ->children()
-                ->append($this->addPostProcessorEnabledNode('mozjpeg', 'options' === $name))
+                ->append($this->addEnabledNode('mozjpeg post-processor', 'options' === $name))
                 ->booleanNode('optimize')
                     ->defaultValue(false)
                     ->info('Optimize Huffman table')
@@ -1222,7 +1226,7 @@ class JoliMediaBundle extends AbstractBundle
             ->addDefaultsIfNotSet()
             ->treatFalseLike(['enabled' => false])
             ->children()
-                ->append($this->addPostProcessorEnabledNode('oxipng', 'options' === $name))
+                ->append($this->addEnabledNode('oxipng post-processor', 'options' === $name))
                 ->integerNode('optimization')
                     ->defaultValue(4)
                     ->min(0)
@@ -1270,7 +1274,7 @@ class JoliMediaBundle extends AbstractBundle
             ->addDefaultsIfNotSet()
             ->treatFalseLike(['enabled' => false])
             ->children()
-                ->append($this->addPostProcessorEnabledNode('pngquant', 'options' === $name))
+                ->append($this->addEnabledNode('pngquant post-processor', 'options' === $name))
                 ->scalarNode('quality')
                     ->defaultValue('75-85')
                     ->info("Don't save below min, use fewer colors below max")

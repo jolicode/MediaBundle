@@ -64,6 +64,14 @@ class UnprocessableMediaException extends \RuntimeException
             }
 
             $reason .= '. Registered processors: ' . implode(', ', $descriptions);
+            $disabledProcessors = array_filter(
+                array_keys($registeredProcessors),
+                static fn (string $name): bool => !$transformation->getVariation()->isProcessorEnabled($name),
+            );
+
+            if ([] !== $disabledProcessors) {
+                $reason .= \sprintf('. Disabled for this variation: "%s"', implode('", "', $disabledProcessors));
+            }
         }
 
         // with the imagine processor registered, the failure has another cause

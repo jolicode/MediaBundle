@@ -13,6 +13,7 @@ use JoliCode\MediaBundle\Tests\Application\Entity\Article;
 use JoliCode\MediaBundle\Tests\Application\Entity\Page;
 use JoliCode\MediaBundle\Tests\Application\Kernel;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Console\Input\StringInput;
@@ -157,8 +158,27 @@ class MoveMediaEventListenerTest extends WebTestCase
         $this->assertCount(1, $this->pageRepository->findBy(['mediaDefault' => $path]), 'Moving a media of another library should not update the entities.');
     }
 
+    public function testTheEntitiesFollowTheMovedMediaWhenTheCacheIsEmpty(): void
+    {
+        $count = $this->pageRepository->count(['mediaDefault' => 'sub/folder/deep/test.txt']);
+        $this->assertGreaterThan(0, $count);
+
+        $this->clearCache();
+        $this->originalStorage->move('sub/folder/deep/test.txt', 'moved/test.txt');
+
+        $this->assertSame(0, $this->pageRepository->count(['mediaDefault' => 'sub/folder/deep/test.txt']));
+        $this->assertSame($count, $this->pageRepository->count(['mediaDefault' => 'moved/test.txt']));
+    }
+
     protected static function getKernelClass(): string
     {
         return Kernel::class;
+    }
+
+    private function clearCache(): void
+    {
+        /** @var CacheItemPoolInterface $cache */
+        $cache = static::getContainer()->get('cache.app');
+        $cache->clear();
     }
 }

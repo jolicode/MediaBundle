@@ -28,7 +28,6 @@ use League\Flysystem\UrlGeneration\TemporaryUrlGenerator;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Symfony\Component\Mime\FileBinaryMimeTypeGuesser;
 use Symfony\Component\Mime\MimeTypes;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -226,7 +225,7 @@ class BaseTestCase extends WebTestCase
         $cache = $this->createCache();
         $mimeTypeGuesser = new MimeTypeGuesser(
             new MimeTypes(),
-            new FileBinaryMimeTypeGuesser()
+            new MimeTypes()
         );
         $mediaPropertyAccessor = new MediaPropertyAccessor(
             $libraryName,
@@ -261,7 +260,7 @@ class BaseTestCase extends WebTestCase
         $cache = $this->createCache();
         $mimeTypeGuesser = new MimeTypeGuesser(
             new MimeTypes(),
-            new FileBinaryMimeTypeGuesser()
+            new MimeTypes()
         );
         $strategy = new FolderStorageStrategy();
         $mediaVariationPropertyAccessor = new MediaVariationPropertyAccessor(

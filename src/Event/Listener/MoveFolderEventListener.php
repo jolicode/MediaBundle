@@ -5,18 +5,16 @@ namespace JoliCode\MediaBundle\Event\Listener;
 use Doctrine\Bundle\DoctrineBundle\Registry;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
-use JoliCode\MediaBundle\Cache\MediaEntityMetadata;
-use JoliCode\MediaBundle\Cache\MediaEntityMetadataWarmer;
+use JoliCode\MediaBundle\Cache\MediaEntityMetadataProvider;
 use JoliCode\MediaBundle\Doctrine\Type\MediaType;
 use JoliCode\MediaBundle\Event\PostMoveFolderEvent;
 use JoliCode\MediaBundle\Library\LibraryContainer;
-use Symfony\Contracts\Cache\CacheInterface;
 
 readonly class MoveFolderEventListener
 {
     public function __construct(
         private Registry $managerRegistry,
-        private CacheInterface $cache,
+        private MediaEntityMetadataProvider $metadataProvider,
         private LibraryContainer $libraryContainer,
     ) {
     }
@@ -27,10 +25,7 @@ readonly class MoveFolderEventListener
             return;
         }
 
-        /**
-         * @var MediaEntityMetadata[] $metadata
-         */
-        $metadata = $this->cache->get(MediaEntityMetadataWarmer::MEDIA_FIELDS_CACHE_KEY, static fn (): array => []);
+        $metadata = $this->metadataProvider->getMediaFields();
         $mediaType = new MediaType();
         $objectManagers = [];
 
@@ -62,7 +57,7 @@ readonly class MoveFolderEventListener
                         $fieldName,
                         $qb->expr()->concat(
                             $qb->expr()->literal($to . '/'),
-                            $qb->expr()->substring($fieldName, \strlen($from) + 1),
+                            $qb->expr()->substring($fieldName, mb_strlen($from) + 2),
                         )
                     )
                     ->where(\sprintf('%s LIKE :from', $fieldName))

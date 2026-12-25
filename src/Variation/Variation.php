@@ -16,7 +16,7 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 class Variation
 {
     /**
-     * @param array<string, array<string, string[]>> $processorsConfiguration
+     * @param array<string, array<string, mixed>>    $processorsConfiguration
      * @param array<string, array<string, string[]>> $postProcessorsConfiguration
      * @param VoterInterface[]                       $voters
      * @param array<value-of<Format>, self>          $alternativeVariations       keyed by format, in the configured order
@@ -182,11 +182,16 @@ class Variation
     }
 
     /**
-     * @return array<string, string[]>
+     * @return array<string, mixed>
      */
     public function getProcessorConfiguration(string $processorName): array
     {
         return $this->processorsConfiguration[$processorName] ?? [];
+    }
+
+    public function isProcessorEnabled(string $processorName): bool
+    {
+        return false !== ($this->getProcessorConfiguration($processorName)['enabled'] ?? true);
     }
 
     public function getSlug(): string
@@ -226,8 +231,8 @@ class Variation
 
         return array_filter(
             $this->alternativeVariations,
-            $this->processorContainer->canProcessOutputFormat(...),
-            \ARRAY_FILTER_USE_KEY,
+            fn (self $variation, string $format): bool => $this->processorContainer->canProcessOutputFormat($format, $variation),
+            \ARRAY_FILTER_USE_BOTH,
         );
     }
 

@@ -153,6 +153,29 @@ class TransformationProcessorTest extends BaseTestCase
         }
     }
 
+    public function testProcessSkipsTheProcessorsDisabledByTheVariation(): void
+    {
+        $expected = self::getFixtureBinary('webp');
+        $processorContainer = new ProcessorContainer();
+        $processorContainer->add('cwebp', new StubProcessor(self::getFixtureBinary('webp')));
+        $processorContainer->add('imagine', new StubProcessor($expected));
+
+        $processor = new TransformationProcessor($processorContainer, new PostProcessorContainer());
+        $transformation = $this->createTransformation(self::getFixtureBinary('jpeg'), new TransformerChain([]), processorsConfiguration: ['cwebp' => ['enabled' => false]]);
+
+        self::assertSame($expected, $processor->process($transformation));
+    }
+
+    public function testProcessReportsTheProcessorsDisabledByTheVariation(): void
+    {
+        $transformation = $this->createTransformation(self::getFixtureBinary('jpeg'), new TransformerChain([]), processorsConfiguration: ['imagine' => ['enabled' => false]]);
+
+        $this->expectException(UnprocessableMediaException::class);
+        $this->expectExceptionMessage('Disabled for this variation: "imagine"');
+
+        $this->createTransformationProcessor()->process($transformation);
+    }
+
     public function testProcessDoesNotSuggestEnablingAProcessorWhichIsAlreadyRegistered(): void
     {
         $processorContainer = new ProcessorContainer();
@@ -189,9 +212,10 @@ class TransformationProcessorTest extends BaseTestCase
     }
 
     /**
-     * @param array<string, callable> $preProcessors
+     * @param array<string, callable>             $preProcessors
+     * @param array<string, array<string, mixed>> $processorsConfiguration
      */
-    private function createTransformation(Binary $binary, TransformerChain $transformerChain, array $preProcessors = []): Transformation
+    private function createTransformation(Binary $binary, TransformerChain $transformerChain, array $preProcessors = [], array $processorsConfiguration = []): Transformation
     {
         $media = new Media($binary->getPath() ?? 'test/media.jpeg', $this->originalStorage, $binary);
         $variation = new Variation(
@@ -199,6 +223,7 @@ class TransformationProcessorTest extends BaseTestCase
             Format::WEBP,
             $transformerChain,
             preProcessors: new ServiceLocator($preProcessors),
+            processorsConfiguration: $processorsConfiguration,
         );
 
         return new Transformation($binary, $media->createVariation($variation));

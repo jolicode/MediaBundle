@@ -82,6 +82,7 @@ Here is the default configuration that defines the processors options. These def
         processors:
             cwebp:
                 options:
+                    preset: auto
                     near_lossless:
                         quality: 40
                         method: 6
@@ -153,6 +154,22 @@ The ``near_lossless`` configuration preset is used for images that you want to c
 The ``lossy`` configuration preset is the default preset, it offers a good balance between quality and file size for most images.
 
 If the ``near_lossless`` preset is used by the processor, it will check that the processing result is not larger than the original image, and that the ratio between the resulting image pixels area and its file size is satisfying. If the processor finds it is necessary, it will fall back to the ``lossy`` preset.
+
+By default, the processor picks the preset that suits each image. Set the ``preset`` option to ``lossy`` to always use the ``lossy`` one, for example for a variation where the file size matters more than the quality:
+
+.. code-block:: yaml
+
+    joli_media:
+        libraries:
+            default:
+                variations:
+                    thumbnail:
+                        format: webp
+                        processors:
+                            cwebp:
+                                preset: lossy
+
+The option can also be set on a library, or for the whole application with ``joli_media.processors.cwebp.options.preset``. Its default value is ``auto``.
 
 The various configuration keys are mapped to `the official cwebp options <https://developers.google.com/speed/webp/docs/cwebp>`_:
 
@@ -246,6 +263,38 @@ The ``rsvg-convert`` renderer only needs the ``rsvg-convert`` binary (the ``libr
 .. note::
 
     JPEG has no transparency: the transparent background of a SVG image is flattened on white in its JPEG variations. Prefer the PNG, WebP or AVIF formats to keep it transparent.
+
+Disabling a processor
+~~~~~~~~~~~~~~~~~~~~~
+
+All the processors are enabled by default. To disable a processor everywhere, set its ``enabled`` option to ``false`` in the global ``processors`` configuration:
+
+.. code-block:: yaml
+
+    joli_media:
+        processors:
+            cwebp:
+                options:
+                    enabled: false
+
+A processor can also be disabled for a library, or for a variation, by setting it to ``false``. The next processor able to do the conversion is then used: here, ``imagine`` generates the WebP files of the ``hero`` variation:
+
+.. code-block:: yaml
+
+    joli_media:
+        libraries:
+            default:
+                variations:
+                    hero:
+                        format: webp
+                        processors:
+                            cwebp: false
+
+This is a shortcut for ``cwebp: { enabled: false }``. A variation can enable again a processor disabled by its library with ``cwebp: { enabled: true }``, but not a processor disabled in the global configuration.
+
+.. note::
+
+    The ``expand`` transformer always uses the ``imagine`` processor, even for a variation that disables it.
 
 Customizing processor options for a library or a variation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

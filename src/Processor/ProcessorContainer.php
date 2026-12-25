@@ -3,6 +3,7 @@
 namespace JoliCode\MediaBundle\Processor;
 
 use JoliCode\MediaBundle\Model\Format;
+use JoliCode\MediaBundle\Variation\Variation;
 
 class ProcessorContainer
 {
@@ -16,9 +17,9 @@ class ProcessorContainer
         $this->processors[$name] = $processor;
     }
 
-    public function canProcessInputFormat(string $inputFormat): bool
+    public function canProcessInputFormat(string $inputFormat, ?Variation $variation = null): bool
     {
-        foreach ($this->processors as $processor) {
+        foreach ($this->getEnabledProcessors($variation) as $processor) {
             if ($processor->canProcessInputFormat($inputFormat)) {
                 return true;
             }
@@ -27,9 +28,9 @@ class ProcessorContainer
         return false;
     }
 
-    public function canProcessOutputFormat(string $outputFormat): bool
+    public function canProcessOutputFormat(string $outputFormat, ?Variation $variation = null): bool
     {
-        foreach ($this->processors as $processor) {
+        foreach ($this->getEnabledProcessors($variation) as $processor) {
             if ($processor->canProcessOutputFormat($outputFormat)) {
                 return true;
             }
@@ -88,33 +89,34 @@ class ProcessorContainer
     /**
      * @return ProcessorInterface[]
      */
-    public function getProcessors(string $inputFormat, ?string $variationFormat = null): array
+    public function getProcessors(string $inputFormat, ?string $variationFormat = null, ?Variation $variation = null): array
     {
         $outputFormat = $this->getOutputFormat($inputFormat, $variationFormat);
+        $enabledProcessors = $this->getEnabledProcessors($variation);
         $processors = [];
 
-        if ($this->has('cwebp')
+        if (isset($enabledProcessors['cwebp'])
             && $this->get('cwebp')->canProcessInputFormat($inputFormat)
             && $this->get('cwebp')->canProcessOutputFormat($outputFormat)
         ) {
             $processors[] = $this->get('cwebp');
         }
 
-        if ($this->has('gif2webp')
+        if (isset($enabledProcessors['gif2webp'])
             && $this->get('gif2webp')->canProcessInputFormat($inputFormat)
             && $this->get('gif2webp')->canProcessOutputFormat($outputFormat)
         ) {
             $processors[] = $this->get('gif2webp');
         }
 
-        if ($this->has('gifsicle')
+        if (isset($enabledProcessors['gifsicle'])
             && $this->get('gifsicle')->canProcessInputFormat($inputFormat)
             && $this->get('gifsicle')->canProcessOutputFormat($outputFormat)
         ) {
             $processors[] = $this->get('gifsicle');
         }
 
-        if ($this->has('imagine')
+        if (isset($enabledProcessors['imagine'])
             && $this->get('imagine')->canProcessInputFormat($inputFormat)
             && $this->get('imagine')->canProcessOutputFormat($outputFormat)
         ) {
@@ -149,6 +151,18 @@ class ProcessorContainer
     public function removeAll(): void
     {
         $this->processors = [];
+    }
+
+    /**
+     * @return array<string, ProcessorInterface>
+     */
+    private function getEnabledProcessors(?Variation $variation): array
+    {
+        if (!$variation instanceof Variation) {
+            return $this->processors;
+        }
+
+        return array_filter($this->processors, $variation->isProcessorEnabled(...), \ARRAY_FILTER_USE_KEY);
     }
 
     private function getOutputFormat(string $inputFormat, ?string $variationFormat = null): string
