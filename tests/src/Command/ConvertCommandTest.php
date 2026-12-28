@@ -75,7 +75,8 @@ class ConvertCommandTest extends BaseTestCase
 
         self::assertSame(Command::SUCCESS, $exitCode);
         self::assertCount(1, $bus->messages);
-        self::assertStringContainsString('1 variation(s) has been dispatched', $commandTester->getDisplay());
+        // the message wraps at the terminal width
+        self::assertMatchesRegularExpression('/1\s+variation\(s\)\s+has\s+been\s+dispatched/', $commandTester->getDisplay());
     }
 
     public function testTheSyncOptionGeneratesEveryVariationRightAway(): void

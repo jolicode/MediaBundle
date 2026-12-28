@@ -5,6 +5,7 @@ namespace JoliCode\MediaBundle\Tests\Transformation;
 use Imagine\Imagick\Imagine as ImagickImagine;
 use JoliCode\MediaBundle\Binary\Binary;
 use JoliCode\MediaBundle\Exception\UnprocessableMediaException;
+use JoliCode\MediaBundle\Inspector\TransformationDataHolder;
 use JoliCode\MediaBundle\Model\Format;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\PostProcessor\PostProcessorContainer;
@@ -18,6 +19,7 @@ use JoliCode\MediaBundle\Transformer\Resize;
 use JoliCode\MediaBundle\Transformer\TransformerChain;
 use JoliCode\MediaBundle\Variation\Variation;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\Stopwatch\Stopwatch;
 
 class TransformationProcessorTest extends BaseTestCase
 {
@@ -211,6 +213,94 @@ class TransformationProcessorTest extends BaseTestCase
         }
     }
 
+    public function testProcessKeepsTheStopwatchEventsOfTheCaller(): void
+    {
+        // an event of the caller, such as the API Platform provider
+        $stopwatch = new Stopwatch();
+        $stopwatch->start('outer');
+
+        $transformationDataHolder = new TransformationDataHolder($stopwatch);
+        $transformation = $this->createTransformation(
+            new Binary('image/jpeg', 'jpeg', self::getFixtureBinaryContent(self::JPEG_FIXTURE_PATH), 'media.jpeg'),
+            new TransformerChain([]),
+        );
+        $processor = $this->createTransformationProcessor(transformationDataHolder: $transformationDataHolder);
+
+        $processor->process($transformation);
+
+        // throws when the conversion leaves a section open
+        self::assertCount(1, $stopwatch->stop('outer')->getPeriods());
+        self::assertArrayHasKey('duration', current($transformationDataHolder->getData()));
+        self::assertSame(['outer', 'JoliMediaBundle default-media.jpeg-admin'], array_keys($stopwatch->getSectionEvents('__root__')));
+    }
+
+    public function testEachConversionHasItsOwnStopwatchEvent(): void
+    {
+        $stopwatch = new Stopwatch();
+        $transformationDataHolder = new TransformationDataHolder($stopwatch);
+        $processor = $this->createTransformationProcessor(transformationDataHolder: $transformationDataHolder);
+        $binary = new Binary('image/jpeg', 'jpeg', self::getFixtureBinaryContent(self::JPEG_FIXTURE_PATH), 'media.jpeg');
+
+        $processor->process($this->createTransformation($binary, new TransformerChain([])));
+        $processor->process($this->createTransformation($binary, new TransformerChain([])));
+
+        $events = $stopwatch->getSectionEvents('__root__');
+        self::assertSame(['JoliMediaBundle default-media.jpeg-admin', 'JoliMediaBundle default-media.jpeg-admin #2'], array_keys($events));
+        self::assertFalse($events['JoliMediaBundle default-media.jpeg-admin']->isStarted());
+        self::assertFalse($events['JoliMediaBundle default-media.jpeg-admin #2']->isStarted());
+        self::assertSame('joli_media', $events['JoliMediaBundle default-media.jpeg-admin #2']->getCategory());
+    }
+
+    public function testFailedProcessKeepsTheStopwatchEventsOfTheCaller(): void
+    {
+        $stopwatch = new Stopwatch();
+        $stopwatch->start('outer');
+
+        $transformationDataHolder = new TransformationDataHolder($stopwatch);
+        $transformation = $this->createTransformation(
+            new Binary('image/jpeg', 'jpeg', '', 'test/empty.jpeg'),
+            new TransformerChain([new Resize(400, 300)]),
+        );
+        $processor = $this->createTransformationProcessor(transformationDataHolder: $transformationDataHolder);
+
+        try {
+            $processor->process($transformation);
+            self::fail('An UnprocessableMediaException should have been thrown.');
+        } catch (UnprocessableMediaException) {
+        }
+
+        // throws when the conversion leaves a section open
+        self::assertCount(1, $stopwatch->stop('outer')->getPeriods());
+    }
+
+    public function testFailedCompletionKeepsTheStopwatchEventsOfTheCaller(): void
+    {
+        $stopwatch = new Stopwatch();
+        $stopwatch->start('outer');
+
+        $transformationDataHolder = new TransformationDataHolder($stopwatch);
+        $transformation = $this->createTransformation(
+            new Binary('image/jpeg', 'jpeg', self::getFixtureBinaryContent(self::JPEG_FIXTURE_PATH), 'media.jpeg'),
+            new TransformerChain([]),
+        );
+        $result = new class('image/webp', 'webp', '') extends Binary {
+            public function getContentSize(): int
+            {
+                throw new \RuntimeException('Unreadable binary.');
+            }
+        };
+        $processor = $this->createTransformationProcessor($result, $transformationDataHolder);
+
+        try {
+            $processor->process($transformation);
+            self::fail('A RuntimeException should have been thrown.');
+        } catch (\RuntimeException) {
+        }
+
+        // throws when the conversion leaves a section open
+        self::assertCount(1, $stopwatch->stop('outer')->getPeriods());
+    }
+
     /**
      * @param array<string, callable>             $preProcessors
      * @param array<string, array<string, mixed>> $processorsConfiguration
@@ -229,11 +319,11 @@ class TransformationProcessorTest extends BaseTestCase
         return new Transformation($binary, $media->createVariation($variation));
     }
 
-    private function createTransformationProcessor(?Binary $result = null): TransformationProcessor
+    private function createTransformationProcessor(?Binary $result = null, ?TransformationDataHolder $transformationDataHolder = null): TransformationProcessor
     {
         $processorContainer = new ProcessorContainer();
         $processorContainer->add('imagine', new StubProcessor($result ?? self::getFixtureBinary('webp')));
 
-        return new TransformationProcessor($processorContainer, new PostProcessorContainer());
+        return new TransformationProcessor($processorContainer, new PostProcessorContainer(), transformationDataHolder: $transformationDataHolder);
     }
 }
