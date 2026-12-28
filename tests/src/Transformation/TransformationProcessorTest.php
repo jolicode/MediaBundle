@@ -213,7 +213,7 @@ class TransformationProcessorTest extends BaseTestCase
         }
     }
 
-    public function testProcessClosesItsStopwatchSection(): void
+    public function testProcessKeepsTheStopwatchEventsOfTheCaller(): void
     {
         // an event of the caller, such as the API Platform provider
         $stopwatch = new Stopwatch();
@@ -228,12 +228,30 @@ class TransformationProcessorTest extends BaseTestCase
 
         $processor->process($transformation);
 
-        // throws when the conversion leaves its section open
+        // throws when the conversion leaves a section open
         self::assertCount(1, $stopwatch->stop('outer')->getPeriods());
         self::assertArrayHasKey('duration', current($transformationDataHolder->getData()));
+        self::assertSame(['outer', 'JoliMediaBundle default-media.jpeg-admin'], array_keys($stopwatch->getSectionEvents('__root__')));
     }
 
-    public function testFailedProcessClosesItsStopwatchSection(): void
+    public function testEachConversionHasItsOwnStopwatchEvent(): void
+    {
+        $stopwatch = new Stopwatch();
+        $transformationDataHolder = new TransformationDataHolder($stopwatch);
+        $processor = $this->createTransformationProcessor(transformationDataHolder: $transformationDataHolder);
+        $binary = new Binary('image/jpeg', 'jpeg', self::getFixtureBinaryContent(self::JPEG_FIXTURE_PATH), 'media.jpeg');
+
+        $processor->process($this->createTransformation($binary, new TransformerChain([])));
+        $processor->process($this->createTransformation($binary, new TransformerChain([])));
+
+        $events = $stopwatch->getSectionEvents('__root__');
+        self::assertSame(['JoliMediaBundle default-media.jpeg-admin', 'JoliMediaBundle default-media.jpeg-admin #2'], array_keys($events));
+        self::assertFalse($events['JoliMediaBundle default-media.jpeg-admin']->isStarted());
+        self::assertFalse($events['JoliMediaBundle default-media.jpeg-admin #2']->isStarted());
+        self::assertSame('joli_media', $events['JoliMediaBundle default-media.jpeg-admin #2']->getCategory());
+    }
+
+    public function testFailedProcessKeepsTheStopwatchEventsOfTheCaller(): void
     {
         $stopwatch = new Stopwatch();
         $stopwatch->start('outer');
@@ -251,11 +269,11 @@ class TransformationProcessorTest extends BaseTestCase
         } catch (UnprocessableMediaException) {
         }
 
-        // throws when the conversion leaves its section open
+        // throws when the conversion leaves a section open
         self::assertCount(1, $stopwatch->stop('outer')->getPeriods());
     }
 
-    public function testFailedCompletionClosesItsStopwatchSection(): void
+    public function testFailedCompletionKeepsTheStopwatchEventsOfTheCaller(): void
     {
         $stopwatch = new Stopwatch();
         $stopwatch->start('outer');
@@ -279,7 +297,7 @@ class TransformationProcessorTest extends BaseTestCase
         } catch (\RuntimeException) {
         }
 
-        // throws when the conversion leaves its section open
+        // throws when the conversion leaves a section open
         self::assertCount(1, $stopwatch->stop('outer')->getPeriods());
     }
 

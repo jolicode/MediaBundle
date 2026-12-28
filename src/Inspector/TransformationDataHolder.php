@@ -12,6 +12,8 @@ class TransformationDataHolder
 {
     private const STOPWATCH_KEY = 'JoliMediaBundle';
 
+    private const STOPWATCH_CATEGORY = 'joli_media';
+
     private const TRANSFORMATION_PROPERTIES = [
         'binaryWidth' => 'Binary width (before the transformation)',
         'binaryHeight' => 'Binary height (before the transformation)',
@@ -31,6 +33,13 @@ class TransformationDataHolder
      */
     private array $data = [];
 
+    private ?string $eventName = null;
+
+    /**
+     * @var array<string, int>
+     */
+    private array $conversionCounts = [];
+
     public function __construct(
         private readonly ?Stopwatch $stopwatch,
     ) {
@@ -38,7 +47,7 @@ class TransformationDataHolder
 
     public function complete(MediaVariation $mediaVariation, Binary $binary): void
     {
-        if (true !== $this->stopwatch?->isStarted(self::STOPWATCH_KEY)) {
+        if (null === $this->eventName) {
             return;
         }
 
@@ -68,24 +77,27 @@ class TransformationDataHolder
 
     public function abort(): void
     {
-        if (true !== $this->stopwatch?->isStarted(self::STOPWATCH_KEY)) {
+        if (null === $eventName = $this->eventName) {
             return;
         }
 
-        $this->stopwatch->stop(self::STOPWATCH_KEY);
-        $this->stopwatch->stopSection(self::STOPWATCH_KEY);
+        $this->eventName = null;
+        $this->stopwatch?->stop($eventName);
     }
 
     public function create(MediaVariation $mediaVariation): void
     {
-        if (true === $this->stopwatch?->isStarted(self::STOPWATCH_KEY)) {
+        if (null !== $this->eventName) {
             return;
         }
 
         $media = $mediaVariation->getMedia();
         $key = $this->getKey($mediaVariation);
-        $this->stopwatch?->openSection();
-        $this->stopwatch?->start(self::STOPWATCH_KEY);
+
+        if ($this->stopwatch instanceof Stopwatch) {
+            $this->eventName = $this->createEventName($key);
+            $this->stopwatch->start($this->eventName, self::STOPWATCH_CATEGORY);
+        }
 
         $this->data[$key] = [
             'library' => $media->getLibrary()->getName(),
@@ -168,6 +180,8 @@ class TransformationDataHolder
     public function reset(): void
     {
         $this->data = [];
+        $this->eventName = null;
+        $this->conversionCounts = [];
     }
 
     private function getKey(MediaVariation $mediaVariation): string
@@ -182,13 +196,20 @@ class TransformationDataHolder
         );
     }
 
+    private function createEventName(string $key): string
+    {
+        $count = $this->conversionCounts[$key] = ($this->conversionCounts[$key] ?? 0) + 1;
+
+        return \sprintf('%s %s%s', self::STOPWATCH_KEY, $key, $count > 1 ? ' #' . $count : '');
+    }
+
     private function getStopWatchEvent(): ?StopwatchEvent
     {
-        if (true !== $this->stopwatch?->isStarted(self::STOPWATCH_KEY)) {
+        if (null === $this->eventName) {
             return null;
         }
 
-        return $this->stopwatch->getEvent(self::STOPWATCH_KEY);
+        return $this->stopwatch?->getEvent($this->eventName);
     }
 
     /**
