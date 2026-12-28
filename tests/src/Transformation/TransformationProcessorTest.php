@@ -215,8 +215,7 @@ class TransformationProcessorTest extends BaseTestCase
 
     public function testProcessClosesItsStopwatchSection(): void
     {
-        // the conversion runs inside an event of its own, such as the
-        // API Platform provider of a request in the dev environment
+        // an event of the caller, such as the API Platform provider
         $stopwatch = new Stopwatch();
         $stopwatch->start('outer');
 
@@ -229,7 +228,7 @@ class TransformationProcessorTest extends BaseTestCase
 
         $processor->process($transformation);
 
-        // throws "Event "outer" is not started." when a section is left open
+        // throws when the conversion leaves its section open
         self::assertCount(1, $stopwatch->stop('outer')->getPeriods());
         self::assertArrayHasKey('duration', current($transformationDataHolder->getData()));
     }
@@ -252,7 +251,7 @@ class TransformationProcessorTest extends BaseTestCase
         } catch (UnprocessableMediaException) {
         }
 
-        // throws "Event "outer" is not started." when a section is left open
+        // throws when the conversion leaves its section open
         self::assertCount(1, $stopwatch->stop('outer')->getPeriods());
     }
 
@@ -280,7 +279,7 @@ class TransformationProcessorTest extends BaseTestCase
         } catch (\RuntimeException) {
         }
 
-        // throws "Event "outer" is not started." when a section is left open
+        // throws when the conversion leaves its section open
         self::assertCount(1, $stopwatch->stop('outer')->getPeriods());
     }
 

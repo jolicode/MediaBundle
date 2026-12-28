@@ -66,10 +66,6 @@ class TransformationDataHolder
         }
     }
 
-    /**
-     * Stops timing a conversion that failed, so that its stopwatch section
-     * does not stay open.
-     */
     public function abort(): void
     {
         if (true !== $this->stopwatch?->isStarted(self::STOPWATCH_KEY)) {
