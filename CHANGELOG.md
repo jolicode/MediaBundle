@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- fix - Searching in the media picker opened from the toolbar of an EasyAdmin text editor no longer fails with a 405 error
+
 ## [0.14.0] - 2026-12-28
 
 - fix - The `RESTRICT` and `SET_NULL` deletion behaviors, and the update of the entities when a media or a folder is moved, still apply after the `cache.app` pool has been cleared: they were silently ignored until the next cache warmup
