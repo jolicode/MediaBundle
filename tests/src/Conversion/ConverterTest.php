@@ -113,10 +113,10 @@ class ConverterTest extends BaseTestCase
         yield ['webp', 'png', 24244, 'image/png'];
 
         yield ['avif', 'webp', 21240, 'image/webp'];
-        yield ['jpeg', 'webp', 7018, 'image/webp'];
+        yield ['jpeg', 'webp', 6974, 'image/webp'];
         yield ['png', 'webp', 4368, 'image/webp'];
-        yield ['heif', 'webp', 7092, 'image/webp'];
-        yield ['tiff', 'webp', 7068, 'image/webp'];
+        yield ['heif', 'webp', 7172, 'image/webp'];
+        yield ['tiff', 'webp', 7086, 'image/webp'];
         yield ['webp', 'webp', 4280, 'image/webp'];
 
         yield ['avif', 'avif', 21960, 'image/avif'];

@@ -63,7 +63,7 @@ Here is the default configuration that defines the post-processors options:
                     quality: 80
             oxipng:
                 options:
-                    optimization: 4
+                    optimization: 2
                     strip:
                         - all
                     zopfli: false
