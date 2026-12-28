@@ -17,15 +17,14 @@ readonly class Cwebp extends AbstractProcessor implements ProcessorInterface
         'near_lossless' => [
             'quality' => 40,
             'method' => 6,
-            'metadata' => 'none',
+            'metadata' => 'icc',
             'near_lossless' => 0,
         ],
         'lossy' => [
             'quality' => 75,
             'method' => 6,
             'af' => true,
-            'pass' => 10,
-            'metadata' => 'none',
+            'metadata' => 'icc',
         ],
     ];
 

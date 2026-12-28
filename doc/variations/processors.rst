@@ -87,15 +87,14 @@ Here is the default configuration that defines the processors options. These def
                         quality: 40
                         method: 6
                         metadata:
-                            - none
+                            - icc
                         near_lossless: 0
                     lossy:
                         quality: 75
                         method: 6
                         af: true
-                        pass: 10
                         metadata:
-                            - none
+                            - icc
             gif2webp:
                 options:
                     lossy: true
