@@ -256,6 +256,34 @@ class TransformationProcessorTest extends BaseTestCase
         self::assertCount(1, $stopwatch->stop('outer')->getPeriods());
     }
 
+    public function testFailedCompletionClosesItsStopwatchSection(): void
+    {
+        $stopwatch = new Stopwatch();
+        $stopwatch->start('outer');
+
+        $transformationDataHolder = new TransformationDataHolder($stopwatch);
+        $transformation = $this->createTransformation(
+            new Binary('image/jpeg', 'jpeg', self::getFixtureBinaryContent(self::JPEG_FIXTURE_PATH), 'media.jpeg'),
+            new TransformerChain([]),
+        );
+        $result = new class('image/webp', 'webp', '') extends Binary {
+            public function getContentSize(): int
+            {
+                throw new \RuntimeException('Unreadable binary.');
+            }
+        };
+        $processor = $this->createTransformationProcessor($result, $transformationDataHolder);
+
+        try {
+            $processor->process($transformation);
+            self::fail('A RuntimeException should have been thrown.');
+        } catch (\RuntimeException) {
+        }
+
+        // throws "Event "outer" is not started." when a section is left open
+        self::assertCount(1, $stopwatch->stop('outer')->getPeriods());
+    }
+
     /**
      * @param array<string, callable>             $preProcessors
      * @param array<string, array<string, mixed>> $processorsConfiguration

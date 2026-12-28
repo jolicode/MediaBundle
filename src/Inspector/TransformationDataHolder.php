@@ -42,26 +42,28 @@ class TransformationDataHolder
             return;
         }
 
-        $key = $this->getKey($mediaVariation);
-        // build the URL through the storage to avoid triggering a nested
-        // conversion: complete() runs before the variation binary is stored
-        $this->data[$key]['url'] = $mediaVariation->getStorage()->getUrl(
-            $mediaVariation->getMedia()->getPath(),
-            $mediaVariation->getVariation(),
-        );
-        $this->data[$key]['duration'] = $this->getStopWatchEvent()?->getDuration();
+        try {
+            $key = $this->getKey($mediaVariation);
+            // build the URL through the storage to avoid triggering a nested
+            // conversion: complete() runs before the variation binary is stored
+            $this->data[$key]['url'] = $mediaVariation->getStorage()->getUrl(
+                $mediaVariation->getMedia()->getPath(),
+                $mediaVariation->getVariation(),
+            );
+            $this->data[$key]['duration'] = $this->getStopWatchEvent()?->getDuration();
 
-        if ('image' === $this->data[$key]['fileType']) {
-            $pixelDimensions = $binary->getPixelDimensions();
-            $this->data[$key]['outputFileSize'] = $binary->getContentSize();
+            if ('image' === $this->data[$key]['fileType']) {
+                $pixelDimensions = $binary->getPixelDimensions();
+                $this->data[$key]['outputFileSize'] = $binary->getContentSize();
 
-            if (false !== $pixelDimensions) {
-                $this->data[$key]['width'] = $pixelDimensions['width'];
-                $this->data[$key]['height'] = $pixelDimensions['height'];
+                if (false !== $pixelDimensions) {
+                    $this->data[$key]['width'] = $pixelDimensions['width'];
+                    $this->data[$key]['height'] = $pixelDimensions['height'];
+                }
             }
+        } finally {
+            $this->abort();
         }
-
-        $this->stop();
     }
 
     /**
@@ -74,7 +76,8 @@ class TransformationDataHolder
             return;
         }
 
-        $this->stop();
+        $this->stopwatch->stop(self::STOPWATCH_KEY);
+        $this->stopwatch->stopSection(self::STOPWATCH_KEY);
     }
 
     public function create(MediaVariation $mediaVariation): void
@@ -181,12 +184,6 @@ class TransformationDataHolder
             $media->getPath(),
             $mediaVariation->getVariation()->getName(),
         );
-    }
-
-    private function stop(): void
-    {
-        $this->stopwatch?->stop(self::STOPWATCH_KEY);
-        $this->stopwatch?->stopSection(self::STOPWATCH_KEY);
     }
 
     private function getStopWatchEvent(): ?StopwatchEvent
