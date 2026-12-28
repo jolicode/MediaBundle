@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.14.0] - 2026-12-28
 
 - fix - The `RESTRICT` and `SET_NULL` deletion behaviors, and the update of the entities when a media or a folder is moved, still apply after the `cache.app` pool has been cleared: they were silently ignored until the next cache warmup
 - fix - Moving a folder no longer stores paths with a double slash in the entities, which made the `RESTRICT` and `SET_NULL` deletion behaviors ignore the moved media, and no longer truncates the paths when the name of the folder has accented characters
@@ -272,3 +272,4 @@ This is the initial release of the bundle.
 [0.11.0]: https://github.com/jolicode/mediabundle/releases/tag/v0.11.0
 [0.12.0]: https://github.com/jolicode/mediabundle/releases/tag/v0.12.0
 [0.13.0]: https://github.com/jolicode/mediabundle/releases/tag/v0.13.0
+[0.14.0]: https://github.com/jolicode/mediabundle/releases/tag/v0.14.0
