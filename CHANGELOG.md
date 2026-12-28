@@ -9,6 +9,7 @@
 - feature - Add a `preset` option to the `cwebp` processor, to always use its `lossy` preset - see the [documentation](doc/variations/processors.rst#cwebp-processor-options)
 - improvement - The `lossy` preset of the `cwebp` processor no longer sets `pass: 10`, which only applies to the `-size` and `-psnr` options: the output is the same, for 57 to 74 % less CPU time
 - improvement - The `cwebp` processor keeps the ICC profile of the images (`metadata: [icc]`), so that the colors of wide-gamut images, like Display P3 screenshots, no longer shift
+- improvement - The `oxipng` post-processor uses the optimization level 2 by default instead of 4, 5 to 7 times faster for 1 to 2 % larger files
 - bc break - The `DeleteMediaEventListener`, `DeleteFolderEventListener`, `MoveMediaEventListener`, `MoveFolderEventListener` and `MediaEntityMetadataWarmer` constructors take a `MediaEntityMetadataProvider` instead of a `CacheInterface`, and the cache key constants of `MediaEntityMetadataWarmer` are removed
 
 ## [0.13.0] - 2026-12-08

@@ -1227,7 +1227,7 @@ class JoliMediaBundle extends AbstractBundle
             ->children()
                 ->append($this->addEnabledNode('oxipng post-processor', 'options' === $name))
                 ->integerNode('optimization')
-                    ->defaultValue(4)
+                    ->defaultValue(2)
                     ->min(0)
                     ->max(6)
                     ->info('Optimization level. A higher level means slower, but better compression')

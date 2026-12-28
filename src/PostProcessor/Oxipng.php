@@ -11,7 +11,7 @@ readonly class Oxipng extends AbstractPostProcessor implements PostProcessorInte
      * @var array<string, mixed>
      */
     private const DEFAULT_OPTIONS = [
-        'optimization' => 4,
+        'optimization' => 2,
         'strip' => 'all',
         'zopfli' => true,
     ];
