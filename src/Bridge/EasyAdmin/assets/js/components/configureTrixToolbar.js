@@ -1,4 +1,5 @@
 import buildFolderUrl from "../../../../assets/js/helpers/folderUrl.js";
+import { getSearchUrl } from "../../../../assets/js/helpers/modalFetch.js";
 
 const configureTrixToolbar = () => {
     document.querySelectorAll("trix-toolbar").forEach((toolbar) => {
@@ -38,6 +39,13 @@ const configureTrixToolbar = () => {
 
         const configureModal = (html) => {
             modalContent.innerHTML = html;
+
+            // keep the search panel visible as long as a search is active
+            const searchInput = modalContent.querySelector('[data-component="media-search-input"]');
+
+            if (searchInput?.value) {
+                searchInput.closest('[data-component="search-container"]').toggleAttribute('data-active', true);
+            }
         };
 
         const handleEdit = (event) => {
@@ -101,6 +109,11 @@ const configureTrixToolbar = () => {
             const form = event.target.closest("form");
             const formData = new FormData(form);
             const url = form.action;
+
+            if (form.dataset.component === 'media-search') {
+                fetchFolder(getSearchUrl(url, formData.get('query').trim())).then(configureModal);
+                return;
+            }
 
             fetch(withVariation(url), {
                 method: "POST",
