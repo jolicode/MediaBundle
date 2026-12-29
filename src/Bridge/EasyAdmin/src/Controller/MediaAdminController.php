@@ -19,6 +19,7 @@ use JoliCode\MediaBundle\Bridge\Security\Voter\AdminAction;
 use JoliCode\MediaBundle\Conversion\Converter;
 use JoliCode\MediaBundle\Exception\ForbiddenPathException;
 use JoliCode\MediaBundle\Exception\MediaInUseException;
+use JoliCode\MediaBundle\Exception\RasterizationFailedException;
 use JoliCode\MediaBundle\Exception\UnprocessableMediaException;
 use JoliCode\MediaBundle\Library\Library;
 use JoliCode\MediaBundle\Library\LibraryContainer;
@@ -412,7 +413,7 @@ class MediaAdminController extends AbstractController
                         'JoliMediaEasyAdminBundle'
                     )
                 );
-            } catch (UnprocessableMediaException) {
+            } catch (RasterizationFailedException|UnprocessableMediaException) {
                 $this->addFlash(
                     'danger',
                     $this->translator->trans(

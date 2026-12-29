@@ -3,6 +3,7 @@
 namespace JoliCode\MediaBundle\Exception;
 
 use JoliCode\MediaBundle\Model\Format;
+use JoliCode\MediaBundle\Model\MediaVariation;
 use JoliCode\MediaBundle\Processor\ProcessorInterface;
 use JoliCode\MediaBundle\Transformation\Transformation;
 
@@ -16,8 +17,25 @@ class UnprocessableMediaException extends \RuntimeException
         private readonly string $binaryFormat,
         private readonly int $contentSize,
         private readonly string $reason = '',
+        ?\Throwable $previous = null,
     ) {
-        parent::__construct($this->format());
+        parent::__construct($this->format(), previous: $previous);
+    }
+
+    public static function fromRasterizationFailure(MediaVariation $mediaVariation, RasterizationFailedException $rasterizationFailedException): self
+    {
+        $media = $mediaVariation->getMedia();
+
+        return new self(
+            $media->getPath(),
+            $media->getLibrary()->getName(),
+            $mediaVariation->getVariation()->getName(),
+            $media->getMimeType(),
+            $media->getFormat(),
+            $media->getFileSize(),
+            $rasterizationFailedException->getMessage(),
+            $rasterizationFailedException,
+        );
     }
 
     public static function fromTransformation(Transformation $transformation, string $reason): self

@@ -4,10 +4,13 @@
 
 - fix - Searching in the media picker opened from the toolbar of an EasyAdmin text editor no longer fails with a 405 error
 - fix - The HTML code of an image in the admin bridges points to the original file instead of the admin thumbnail
-- feature - Rasterizers turn the media that no processor can read into an image, from which their variations are generated. The new `video` rasterizer, enabled with the `joli_media.rasterizers.video` setting, extracts a frame of the videos with ffmpeg: a video then has variations, like an image. Your own rasterizers implement the `RasterizerInterface` - see the [documentation](doc/variations/rasterizers.rst)
-- feature - The EasyAdmin, SonataAdmin and Sylius bridges display the thumbnail of the videos, instead of an icon, when the `video` rasterizer is enabled, and use it as the poster of their video players
-- improvement - The video players of the admin bridges no longer preload the videos
-- feature - The `joli:media:debug:processors` command and the profiler list the rasterizers, and tell whether the ffmpeg binary can be executed
+- feature - Rasterizers turn the media that no processor can read into an image, from which their variations are generated. The new `video` rasterizer, enabled with the `joli_media.rasterizers.video` setting, extracts a frame of the videos with ffmpeg: a video then has variations, like an image. Once it is enabled, the variation URLs of a video point at an image, no longer at the video. Your own rasterizers implement the `RasterizerInterface` - see the [documentation](doc/variations/rasterizers.rst)
+- feature - Add a `use_rasterizers` setting, on a library or on a variation, to keep variations away from the media that a rasterizer handles, such as the videos - see the [documentation](doc/variations/rasterizers.rst#keeping-a-variation-for-the-images)
+- feature - A media that cannot be rasterized is remembered for a day, or for an hour when the rasterization timed out, until it changes: `Resolver::isMediaProcessable()` then answers `false` for it, and its conversion throws an `UnprocessableMediaException`, which Messenger does not retry - see the [documentation](doc/variations/rasterizers.rst#when-a-rasterization-fails)
+- feature - When the `symfony/lock` component is installed, a variation requested by several requests at the same time is generated once, the other requests waiting for it
+- feature - The EasyAdmin, SonataAdmin and Sylius bridges display the thumbnail of the videos, instead of an icon, when the `video` rasterizer is enabled, use it as the poster of their video players, and no longer preload the videos
+- feature - The `joli:media:debug:processors` command and the profiler list the rasterizers and the formats they read, and tell whether the ffmpeg binary can be executed
+- feature - Add `Media::readStream()`, to read a media without loading it in memory
 - fix - The variations stored in another format than their media (those of the HEIC and TIFF images, and of the rasterized SVG ones, when the variation sets no `format`) were left in the cache storage when the media was deleted, moved or replaced, and the `joli:media:cache:remove` command ignored them
 - fix - `Media::createVariation()` now picks the same format as the resolver for a variation that sets no `format`: the variation of a TIFF image was given a path at which it is never stored, which made the `joli:media:cache:prune` command delete it
 - improvement - `Media::createVariation()` no longer reads the original file to pick the format of a variation

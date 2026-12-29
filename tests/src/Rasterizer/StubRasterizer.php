@@ -19,7 +19,7 @@ class StubRasterizer implements RasterizerInterface
      * @param string[] $formats
      */
     public function __construct(
-        private readonly ?Binary $result,
+        private readonly Binary|RasterizationFailedException|null $result,
         private readonly array $formats = ['mp4'],
         private readonly Format $outputFormat = Format::JPEG,
     ) {
@@ -39,10 +39,19 @@ class StubRasterizer implements RasterizerInterface
     {
         $this->rasterized[] = $media->getPath();
 
+        if ($this->result instanceof RasterizationFailedException) {
+            throw $this->result;
+        }
+
         return $this->result ?? throw new RasterizationFailedException($media, $this->getName(), 'it is a stub');
     }
 
-    public function supports(string $format): bool
+    public function getSupportedFormats(): array
+    {
+        return $this->formats;
+    }
+
+    public function supportsFormat(string $format): bool
     {
         return \in_array($format, $this->formats, true);
     }

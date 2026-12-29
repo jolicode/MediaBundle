@@ -53,6 +53,7 @@ readonly class ProcessingChainInspector
                 kind: ProcessorStatus::KIND_RASTERIZER,
                 registered: true,
                 class: $rasterizer::class,
+                inputFormats: $rasterizer->getSupportedFormats(),
                 outputFormats: [$rasterizer->getOutputFormat()->value],
                 binaries: $this->rasterizerDiagnostics[$rasterizer->getName()]['binaries'] ?? [],
             );

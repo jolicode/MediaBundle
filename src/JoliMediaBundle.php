@@ -228,10 +228,9 @@ class JoliMediaBundle extends AbstractBundle
                 ->set('.joli_media.rasterizer.video', VideoRasterizer::class)
                 ->args([
                     '$binary' => $videoRasterizerConfig['binary'],
-                    '$time' => $videoRasterizerConfig['time'],
+                    '$position' => $videoRasterizerConfig['position'],
                     '$formats' => $videoRasterizerConfig['formats'],
                     '$processTimeout' => $videoRasterizerConfig['process_timeout'] ?? $config['process_timeout'],
-                    '$cache' => service('joli_media.media_property_accessor_cache'),
                 ])
                 ->tag('joli_media.rasterizer')
             ;
@@ -390,6 +389,10 @@ class JoliMediaBundle extends AbstractBundle
                         ->defaultFalse()
                         ->info('If true, the variations rasterize the SVG media into PNG, WebP, AVIF, JPEG or GIF images. Requires the "imagine" processor, with the "imagick" driver and the SVG support of ImageMagick, or its "svg_renderer" setting set to "rsvg-convert". Each variation can override this value.')
                     ->end()
+                    ->booleanNode('use_rasterizers')
+                        ->defaultTrue()
+                        ->info('If false, the variations do not apply to the media that a rasterizer handles, such as the videos with the "video" rasterizer. Each variation can override this value. Unrelated to "rasterize_svg": the SVG media are read by the "imagine" processor, not by a rasterizer.')
+                    ->end()
                     ->append($this->addPixelRatiosNode())
                     ->append($this->addVariationsNode())
                     ->append($this->addPostProcessorOptionsNode())
@@ -533,6 +536,10 @@ class JoliMediaBundle extends AbstractBundle
                     ->booleanNode('rasterize_svg')
                         ->defaultNull()
                         ->info('If true, this variation rasterizes the SVG media. Overrides the library-level rasterize_svg setting; when null, falls back to it.')
+                    ->end()
+                    ->booleanNode('use_rasterizers')
+                        ->defaultNull()
+                        ->info('If false, this variation does not apply to the media that a rasterizer handles, such as the videos. Overrides the library-level use_rasterizers setting; when null, falls back to it.')
                     ->end()
                     ->booleanNode('must_store_when_generating_url')
                         ->defaultNull()
@@ -743,13 +750,13 @@ class JoliMediaBundle extends AbstractBundle
                         ->scalarNode('binary')
                             ->defaultValue('%joli_media.binary.ffmpeg%')
                         ->end()
-                        ->floatNode('time')
+                        ->floatNode('position')
                             ->min(0)
                             ->defaultValue(1.0)
                             ->info('Position of the extracted frame, in seconds. The first frame is used for the videos that are shorter.')
                         ->end()
                         ->arrayNode('formats')
-                            ->info('Formats of the videos to rasterize.')
+                            ->info('Extensions of the videos to rasterize. ffmpeg only reads the containers it lists in "'.VideoRasterizer::class.'::DEMUXERS", whatever their extension.')
                             ->scalarPrototype()->end()
                             ->defaultValue(VideoRasterizer::DEFAULT_FORMATS)
                         ->end()
@@ -1874,6 +1881,7 @@ class JoliMediaBundle extends AbstractBundle
                 '$multiplier' => $variationConfig['pixel_ratio'],
                 '$mustStoreWhenGeneratingUrl' => $variationConfig['must_store_when_generating_url'] ?? null,
                 '$rasterizeSvg' => $rasterizeSvg,
+                '$useRasterizers' => $variationConfig['use_rasterizers'] ?? $libraryConfig['use_rasterizers'],
                 '$mustStoreWhenCreatingMedia' => $variationConfig['must_store_when_creating_media'] ?? null,
                 '$mustGenerateAsynchronously' => $variationConfig['generate_asynchronously'] ?? null,
             ])

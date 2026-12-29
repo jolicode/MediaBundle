@@ -93,17 +93,17 @@ class RemoveCommand extends Command
                 $progressBar->advance();
 
                 foreach ($variations as $variation) {
-                    $storedPaths = array_filter(
+                    $storedPaths = array_values(array_filter(
                         $library->getCacheStorage()->getCandidatePaths($mediaPath, $variation),
                         $library->getCacheStorage()->getFilesystem()->has(...),
-                    );
+                    ));
 
                     if ([] === $storedPaths) {
                         continue;
                     }
 
                     if ($input->getOption('force')) {
-                        $library->getCacheStorage()->delete($mediaPath, $variation);
+                        $library->getCacheStorage()->delete($mediaPath, $variation, $storedPaths);
                     }
 
                     array_push($removedFiles, ...$storedPaths);

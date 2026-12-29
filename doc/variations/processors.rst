@@ -66,7 +66,7 @@ A variation outputs the format set by its ``format`` option: AVIF, GIF, JPEG, PN
       - ``imagine``, when `rasterizing SVG images`_ is enabled
     * - Videos
       - JPEG
-      - ``imagine``, after the `video rasterizer <rasterizers.rst>`_, when it is enabled
+      - ``cwebp`` (to WebP), ``imagine``, after the `video rasterizer <rasterizers.rst>`_, when it is enabled
 
 The ``imagine`` processor relies on the PHP extension of its driver: with ``gd``, the AVIF, HEIF and TIFF formats are not supported, and with ``imagick``, the AVIF and HEIF formats require the ``libheif`` libraries (see the `dependencies <../getting-started/dependencies-and-tooling.rst#required-the-imagine-library>`_).
 

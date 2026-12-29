@@ -60,12 +60,13 @@ class ProcessorsCommand extends Command
             $rows[] = [
                 $rasterizer->name,
                 $this->describeStatus($rasterizer),
+                [] === $rasterizer->inputFormats ? '-' : implode(', ', $rasterizer->inputFormats),
                 [] === $rasterizer->outputFormats ? '-' : implode(', ', $rasterizer->outputFormats),
                 $this->describeBinaries($rasterizer),
             ];
         }
 
-        $ioStyle->table(['Name', 'Status', 'Output format', 'Binaries'], $rows);
+        $ioStyle->table(['Name', 'Status', 'Input formats', 'Output format', 'Binaries'], $rows);
     }
 
     private function displayPreProcessors(SymfonyStyle $ioStyle, ProcessingChainStatus $status): void

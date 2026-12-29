@@ -8,6 +8,8 @@ use JoliCode\MediaBundle\Model\MediaVariation;
 use JoliCode\MediaBundle\Resolver\Resolver;
 use JoliCode\MediaBundle\Transformation\TransformationProcessor;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\SharedLockInterface;
 
 readonly class Converter
 {
@@ -16,6 +18,7 @@ readonly class Converter
         private Resolver $resolver,
         private TransformationProcessor $transformationProcessor,
         private ?LoggerInterface $logger = null,
+        private ?LockFactory $lockFactory = null,
     ) {
     }
 
@@ -66,9 +69,22 @@ readonly class Converter
             return ConversionResult::AlreadyStored;
         }
 
-        $mediaVariation->store(
-            $this->transformationProcessor->processMediaVariation($mediaVariation),
-        );
+        // another request may be generating the same variation
+        $lock = $this->lockFactory?->createLock('joli_media_conversion_' . hash('xxh128', $mediaVariation->getMedia()->getLibrary()->getName() . '/' . $mediaVariation->getStoragePath()));
+        $lock?->acquire(true);
+
+        try {
+            // a missing variation is remembered by the media variation, not by the storage
+            if (!$force && $lock instanceof SharedLockInterface && $mediaVariation->getStorage()->isStored($mediaVariation->getMedia()->getPath(), $mediaVariation->getVariation())) {
+                return ConversionResult::AlreadyStored;
+            }
+
+            $mediaVariation->store(
+                $this->transformationProcessor->processMediaVariation($mediaVariation),
+            );
+        } finally {
+            $lock?->release();
+        }
 
         return ConversionResult::Stored;
     }

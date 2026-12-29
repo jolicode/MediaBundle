@@ -9,6 +9,7 @@ use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Model\MediaVariation;
 use JoliCode\MediaBundle\Model\NullMedia;
 use JoliCode\MediaBundle\Processor\ProcessorContainer;
+use JoliCode\MediaBundle\Rasterizer\RasterizerInterface;
 use JoliCode\MediaBundle\Variation\Variation;
 use League\Flysystem\PathTraversalDetected;
 use League\Flysystem\WhitespacePathNormalizer;
@@ -70,13 +71,25 @@ readonly class Resolver
             return false;
         }
 
+        $isRasterized = $this->processorContainer->getRasterizer($mediaFormat) instanceof RasterizerInterface;
+
+        // not submitted again until it changes
+        if ($isRasterized && $this->processorContainer->hasRasterizationFailed($media)) {
+            return false;
+        }
+
         if (null === $variation) {
             return true;
         }
 
         $variation = $this->getVariation($variation, $media->getLibrary()->getName());
 
-        return $this->processorContainer->canProcessInputFormat($mediaFormat, $variation) && $variation->acceptsFormat($mediaFormat);
+        if (!$this->processorContainer->canProcessInputFormat($mediaFormat, $variation) || !$variation->acceptsFormat($mediaFormat, $this->processorContainer)) {
+            return false;
+        }
+
+        // the rasterization is costly: only run it for a variation that can be generated
+        return !$isRasterized || null !== $variation->guessOutputFormat($mediaFormat, $this->processorContainer);
     }
 
     /**

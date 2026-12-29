@@ -15,6 +15,7 @@ use JoliCode\MediaBundle\Bridge\SonataAdmin\Pager\MediaPager;
 use JoliCode\MediaBundle\Conversion\Converter;
 use JoliCode\MediaBundle\Exception\ForbiddenPathException;
 use JoliCode\MediaBundle\Exception\MediaInUseException;
+use JoliCode\MediaBundle\Exception\RasterizationFailedException;
 use JoliCode\MediaBundle\Exception\UnprocessableMediaException;
 use JoliCode\MediaBundle\Library\Library;
 use JoliCode\MediaBundle\Library\LibraryContainer;
@@ -445,7 +446,7 @@ class MediaAdminController extends AbstractController
                         'JoliMediaSonataAdminBundle'
                     )
                 );
-            } catch (UnprocessableMediaException) {
+            } catch (RasterizationFailedException|UnprocessableMediaException) {
                 $this->addFlash(
                     'sonata_flash_error',
                     $this->translator->trans(

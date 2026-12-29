@@ -146,7 +146,7 @@ The other tools are not available in the default repositories. The following com
 Paths of the binaries
 ---------------------
 
-The bundle looks for the binaries in ``/usr/local/bin`` by default (``/usr/bin`` for ``rsvg-convert`` and ``ffmpeg``), whereas ``apt`` installs them in ``/usr/bin``. Tell the bundle where each tool is with its environment variable. For the installation described above, ``cwebp``, ``gif2webp`` and ``oxipng`` are at their default path, and the other ones are not:
+The bundle looks for the binaries in ``/usr/local/bin`` by default (``/usr/bin`` for ``rsvg-convert`` and ``ffmpeg``), whereas ``apt`` installs them in ``/usr/bin``. Tell the bundle where each tool is with its environment variable. For the installation described above, ``cwebp``, ``gif2webp``, ``oxipng``, ``ffmpeg`` and ``rsvg-convert`` are at their default path, and the other ones are not:
 
 .. code-block:: bash
 

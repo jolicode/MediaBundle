@@ -8,6 +8,9 @@ use JoliCode\MediaBundle\Command\Cache\PruneCommand;
 use JoliCode\MediaBundle\Conversion\ConversionResult;
 use JoliCode\MediaBundle\Conversion\Converter;
 use JoliCode\MediaBundle\Exception\RasterizationFailedException;
+use JoliCode\MediaBundle\Exception\RasterizationTimedOutException;
+use JoliCode\MediaBundle\Exception\RasterizerUnavailableException;
+use JoliCode\MediaBundle\Exception\UnprocessableMediaException;
 use JoliCode\MediaBundle\Library\Library;
 use JoliCode\MediaBundle\Library\LibraryContainer;
 use JoliCode\MediaBundle\Model\Format;
@@ -24,8 +27,12 @@ use JoliCode\MediaBundle\Transformation\TransformationProcessor;
 use JoliCode\MediaBundle\Transformer\Resize;
 use JoliCode\MediaBundle\Transformer\TransformerChain;
 use JoliCode\MediaBundle\Variation\Variation;
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Process\ExecutableFinder;
 
 class RasterizedMediaTest extends BaseTestCase
@@ -105,7 +112,7 @@ class RasterizedMediaTest extends BaseTestCase
         $thumbnail = $this->resolver->resolveMediaVariation(self::VIDEO_PATH, 'thumbnail');
         $webpThumbnail = $this->resolver->resolveMediaVariation(self::VIDEO_PATH, 'thumbnail-webp');
 
-        self::assertSame([self::VIDEO_PATH, self::VIDEO_PATH], $this->rasterizer->rasterized);
+        self::assertSame([self::VIDEO_PATH], $this->rasterizer->rasterized);
         self::assertTrue($thumbnail?->isStored());
         self::assertSame('image/jpeg', $thumbnail->getMimeType());
         self::assertSame(['height' => 30, 'width' => 40], $thumbnail->getPixelDimensions());
@@ -126,20 +133,132 @@ class RasterizedMediaTest extends BaseTestCase
         self::assertSame([], $this->listCacheFiles());
     }
 
-    public function testAFailedRasterizationFailsTheVariation(): void
+    public function testAMediaIsRasterizedOnceForAllItsVariations(): void
     {
-        $this->useRasterizer(new StubRasterizer(null));
+        $this->converter->convert(self::VIDEO_PATH);
+        $this->converter->convert(self::VIDEO_PATH, force: true);
+
+        self::assertSame([self::VIDEO_PATH], $this->rasterizer->rasterized);
+        self::assertTrue($this->processorContainer->isRasterized($this->resolver->resolveMedia(self::VIDEO_PATH)));
+    }
+
+    public function testAFailedRasterizationMakesTheMediaUnprocessable(): void
+    {
+        $cache = new ArrayAdapter();
+        $rasterizer = new StubRasterizer(null);
+        $this->useRasterizer($rasterizer, cache: $cache);
         $mediaVariation = $this->resolver->resolveMediaVariation(self::VIDEO_PATH, 'thumbnail');
         self::assertInstanceOf(MediaVariation::class, $mediaVariation);
 
         try {
             $this->converter->convertMediaVariation($mediaVariation);
             self::fail('The conversion should have failed.');
-        } catch (RasterizationFailedException $rasterizationFailedException) {
-            self::assertStringContainsString('"folder/video.mp4"', $rasterizationFailedException->getMessage());
+        } catch (UnprocessableMediaException $unprocessableMediaException) {
+            self::assertStringContainsString('"folder/video.mp4"', $unprocessableMediaException->getMessage());
+            self::assertStringContainsString('"thumbnail"', $unprocessableMediaException->getMessage());
+            self::assertInstanceOf(RasterizationFailedException::class, $unprocessableMediaException->getPrevious());
         }
 
         self::assertSame([], $this->listCacheFiles());
+        self::assertTrue($this->processorContainer->hasRasterizationFailed($mediaVariation->getMedia()));
+        self::assertFalse($this->resolver->isMediaProcessable($mediaVariation->getMedia(), 'thumbnail'));
+        self::assertSame(ConversionResult::NotProcessable, $this->converter->convertMediaVariation($mediaVariation));
+
+        // the failure is remembered by the cache, until the media changes
+        $this->useRasterizer($rasterizer, cache: $cache);
+        self::assertFalse($this->resolver->isMediaProcessable($this->resolver->resolveMedia(self::VIDEO_PATH)));
+        self::assertSame([self::VIDEO_PATH], $rasterizer->rasterized);
+
+        sleep(1);
+        (new Media(self::VIDEO_PATH, $this->originalStorage))->store($this->getVideoBinary());
+        $this->useRasterizer($rasterizer, cache: $cache);
+        self::assertTrue($this->resolver->isMediaProcessable($this->resolver->resolveMedia(self::VIDEO_PATH)));
+    }
+
+    public function testATimedOutRasterizationIsRemembered(): void
+    {
+        $cache = new ArrayAdapter();
+        $media = $this->resolver->resolveMedia(self::VIDEO_PATH);
+        $this->useRasterizer(new StubRasterizer(new RasterizationTimedOutException($media, 'stub', 'too long')), cache: $cache);
+
+        $this->expectException(UnprocessableMediaException::class);
+
+        try {
+            $this->converter->convert(self::VIDEO_PATH);
+        } finally {
+            $this->useRasterizer($this->rasterizer, cache: $cache);
+            self::assertFalse($this->resolver->isMediaProcessable($this->resolver->resolveMedia(self::VIDEO_PATH)));
+        }
+    }
+
+    public function testAnUnavailableRasterizerIsNotRemembered(): void
+    {
+        $cache = new ArrayAdapter();
+        $media = $this->resolver->resolveMedia(self::VIDEO_PATH);
+        $unavailable = new StubRasterizer(new RasterizerUnavailableException($media, 'stub', 'no binary'));
+        $this->useRasterizer($unavailable, cache: $cache);
+        $mediaVariation = $this->resolver->resolveMediaVariation(self::VIDEO_PATH, 'thumbnail');
+        self::assertInstanceOf(MediaVariation::class, $mediaVariation);
+
+        try {
+            $this->converter->convertMediaVariation($mediaVariation);
+            self::fail('The conversion should have failed.');
+        } catch (RasterizerUnavailableException) {
+        }
+
+        // the other variations of the media do not run it again
+        self::assertTrue($this->resolver->isMediaProcessable($mediaVariation->getMedia(), 'thumbnail-webp'));
+        $this->expectException(RasterizerUnavailableException::class);
+
+        try {
+            $this->converter->convert(self::VIDEO_PATH, variationName: 'thumbnail-webp');
+        } finally {
+            self::assertSame([self::VIDEO_PATH], $unavailable->rasterized);
+
+            $this->useRasterizer($this->rasterizer, cache: $cache);
+            $this->converter->convert(self::VIDEO_PATH);
+            self::assertSame([self::VIDEO_PATH], $this->rasterizer->rasterized);
+        }
+    }
+
+    public function testAVariationThatDoesNotUseTheRasterizersIgnoresTheVideos(): void
+    {
+        $this->useRasterizer($this->rasterizer, useRasterizers: false);
+        $media = $this->resolver->resolveMedia(self::VIDEO_PATH);
+
+        self::assertTrue($this->resolver->isMediaProcessable($media));
+        self::assertFalse($this->resolver->isMediaProcessable($media, 'thumbnail'));
+        self::assertFalse($this->library->getVariation('thumbnail')->canBeAppliedTo($media));
+        self::assertNull($this->resolver->resolveMediaVariation(self::VIDEO_PATH, 'thumbnail'));
+        self::assertTrue($this->resolver->isMediaProcessable($media, 'thumbnail-webp'));
+    }
+
+    public function testAMediaIsNotRasterizedForAVariationThatCannotBeGenerated(): void
+    {
+        $this->useRasterizer($this->rasterizer, imagineEnabledForThumbnail: false);
+        $media = $this->resolver->resolveMedia(self::VIDEO_PATH);
+
+        self::assertFalse($this->resolver->isMediaProcessable($media, 'thumbnail'));
+        self::assertSame(ConversionResult::NotProcessable, $this->converter->convertMediaVariation($this->library->getVariation('thumbnail')->getForMedia($media)));
+        self::assertSame([], $this->rasterizer->rasterized);
+    }
+
+    public function testTheConversionIsLockedWhenALockFactoryIsGiven(): void
+    {
+        $lockFactory = new LockFactory(new InMemoryStore());
+        $converter = new Converter($this->libraries, $this->resolver, new TransformationProcessor($this->processorContainer, new PostProcessorContainer()), lockFactory: $lockFactory);
+        $mediaVariation = $this->resolver->resolveMediaVariation(self::VIDEO_PATH, 'thumbnail');
+        self::assertInstanceOf(MediaVariation::class, $mediaVariation);
+
+        self::assertSame(ConversionResult::Stored, $converter->convertMediaVariation($mediaVariation, false));
+        self::assertTrue($lockFactory->createLock('joli_media_conversion_' . hash('xxh128', 'default/' . $mediaVariation->getStoragePath()))->acquire());
+
+        // a variation generated by another request while this one waited is not generated again
+        $other = $this->resolver->resolveMediaVariation(self::VIDEO_PATH, 'thumbnail-webp');
+        self::assertInstanceOf(MediaVariation::class, $other);
+        self::assertFalse($other->isStored());
+        $this->converter->convertMediaVariation($this->resolver->resolveMediaVariation(self::VIDEO_PATH, 'thumbnail-webp') ?? self::fail());
+        self::assertSame(ConversionResult::AlreadyStored, $converter->convertMediaVariation($other, false));
     }
 
     public function testAVideoIsRasterizedWithFfmpeg(): void
@@ -157,14 +276,14 @@ class RasterizedMediaTest extends BaseTestCase
         self::assertSame(['height' => 30, 'width' => 40], $mediaVariation->getPixelDimensions());
     }
 
-    private function useRasterizer(RasterizerInterface ...$rasterizers): void
+    private function useRasterizer(?RasterizerInterface $rasterizer = null, ?CacheItemPoolInterface $cache = null, bool $useRasterizers = true, bool $imagineEnabledForThumbnail = true): void
     {
-        $this->processorContainer = new ProcessorContainer($rasterizers);
+        $this->processorContainer = new ProcessorContainer(array_filter([$rasterizer]), $cache);
         $this->processorContainer->add('imagine', new Imagine(new ImagineImagine()));
 
         $transformerChain = new TransformerChain([new Resize(40, 30)]);
         $variations = [
-            'thumbnail' => new Variation('thumbnail', null, $transformerChain, processorContainer: $this->processorContainer),
+            'thumbnail' => new Variation('thumbnail', null, $transformerChain, processorsConfiguration: ['imagine' => ['enabled' => $imagineEnabledForThumbnail]], processorContainer: $this->processorContainer, useRasterizers: $useRasterizers),
             'thumbnail-webp' => new Variation('thumbnail-webp', Format::WEBP, $transformerChain, processorContainer: $this->processorContainer),
         ];
         $this->library = new Library(

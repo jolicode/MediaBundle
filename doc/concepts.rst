@@ -2,7 +2,7 @@ Concepts
 ========
 
 .. meta::
-    :description: The terms used in the JoliMediaBundle documentation: library, storages, variation, transformer, processor, pre-processor, post-processor, converter and resolver.
+    :description: The terms used in the JoliMediaBundle documentation: library, storages, variation, transformer, processor, pre-processor, post-processor, rasterizer, converter and resolver.
 
 The bundle uses multiple terms that are defined below.
 

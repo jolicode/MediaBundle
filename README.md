@@ -92,7 +92,9 @@ Each file is generated the first time it is requested, then served as a static f
 The [EasyAdmin](https://mediabundle.jolicode.com/bridges/easy-admin/),
 [SonataAdmin](https://mediabundle.jolicode.com/bridges/sonata-admin/) and
 [Sylius](https://mediabundle.jolicode.com/bridges/sylius/) bridges add a media library to browse,
-upload and organize the files, and a media picker for your forms.
+upload and organize the files, and a media picker for your forms. With the
+[video rasterizer](https://mediabundle.jolicode.com/variations/rasterizers/), the videos get
+thumbnails and variations too.
 
 ![The media library of JoliMediaBundle in EasyAdmin](doc/images/bridges/easyadmin/grid-view.png)
 

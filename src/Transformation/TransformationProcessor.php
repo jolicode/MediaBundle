@@ -3,6 +3,8 @@
 namespace JoliCode\MediaBundle\Transformation;
 
 use JoliCode\MediaBundle\Binary\Binary;
+use JoliCode\MediaBundle\Exception\RasterizationFailedException;
+use JoliCode\MediaBundle\Exception\RasterizerUnavailableException;
 use JoliCode\MediaBundle\Exception\UnprocessableMediaException;
 use JoliCode\MediaBundle\Inspector\TransformationDataHolder;
 use JoliCode\MediaBundle\Model\Format;
@@ -45,27 +47,49 @@ readonly class TransformationProcessor
     {
         $this->transformationDataHolder?->create($mediaVariation);
 
-        $media = $mediaVariation->getMedia();
-        $rasterizer = $this->processorContainer->getRasterizer($media->getFormat());
-
-        if (!$rasterizer instanceof RasterizerInterface) {
-            return $this->runTransformers(new Transformation($media->getBinary(), $mediaVariation));
-        }
-
         try {
-            $binary = $rasterizer->rasterize($media);
+            $media = $mediaVariation->getMedia();
+            $rasterizer = $this->processorContainer->getRasterizer($media->getFormat());
+
+            if (!$rasterizer instanceof RasterizerInterface) {
+                $binary = $media->getBinary();
+            } else {
+                $reused = $this->processorContainer->isRasterized($media);
+                $binary = $this->rasterize($mediaVariation);
+                $this->transformationDataHolder?->addRasterizerStep($mediaVariation, $rasterizer->getName(), $reused);
+            }
         } catch (\Throwable $throwable) {
             $this->transformationDataHolder?->abort();
 
             throw $throwable;
         }
 
-        $this->transformationDataHolder?->addPreProcessorStep($mediaVariation, \sprintf(
-            'Executed the "%s" rasterizer',
-            $rasterizer->getName(),
-        ));
-
         return $this->runTransformers(new Transformation($binary, $mediaVariation));
+    }
+
+    private function rasterize(MediaVariation $mediaVariation): Binary
+    {
+        try {
+            return $this->processorContainer->rasterize($mediaVariation->getMedia());
+        } catch (RasterizationFailedException $rasterizationFailedException) {
+            $this->logger?->error(\sprintf(
+                'Could not apply the variation "%s" to the media "%s". %s',
+                $mediaVariation->getVariation()->getName(),
+                $mediaVariation->getMedia()->getPath(),
+                $rasterizationFailedException->getMessage(),
+            ), [
+                'exception' => $rasterizationFailedException,
+                'media' => $mediaVariation->getMedia()->getPath(),
+                'variation' => $mediaVariation->getVariation()->getName(),
+            ]);
+
+            // a missing binary may be installed before the next attempt
+            if ($rasterizationFailedException instanceof RasterizerUnavailableException) {
+                throw $rasterizationFailedException;
+            }
+
+            throw UnprocessableMediaException::fromRasterizationFailure($mediaVariation, $rasterizationFailedException);
+        }
     }
 
     private function runTransformers(Transformation $transformation): Binary

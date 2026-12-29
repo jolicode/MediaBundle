@@ -162,6 +162,7 @@ return static function (ContainerConfigurator $container): void {
             '$resolver' => service('joli_media.resolver'),
             '$transformationProcessor' => service('joli_media.transformation_processor'),
             '$logger' => service('logger')->ignoreOnInvalid(),
+            '$lockFactory' => service('lock.factory')->ignoreOnInvalid(),
         ])
         ->public()
         ->alias(Converter::class, 'joli_media.converter')
@@ -346,7 +347,8 @@ return static function (ContainerConfigurator $container): void {
 
         ->set('joli_media.processor_container', ProcessorContainer::class)
         ->args([
-            tagged_iterator('joli_media.rasterizer'),
+            '$rasterizers' => tagged_iterator('joli_media.rasterizer'),
+            '$rasterizationFailureCache' => service('joli_media.media_property_accessor_cache'),
         ])
 
         // post-processors

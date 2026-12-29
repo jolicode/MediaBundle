@@ -74,6 +74,8 @@ class DebugProcessorsCommandTest extends TestCase
         self::assertStringContainsString('Rasterizers', $commandTester->getDisplay());
         self::assertStringContainsString('ffmpeg: ' . \PHP_BINARY, $commandTester->getDisplay());
         self::assertStringContainsString('stub', $commandTester->getDisplay());
+        self::assertStringContainsString('Input formats', $commandTester->getDisplay());
+        self::assertStringContainsString('3g2, 3gp, asf', $commandTester->getDisplay());
     }
 
     public function testItReportsTheVideoRasterizerWhenItIsNotEnabled(): void

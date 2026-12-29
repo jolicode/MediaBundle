@@ -4,6 +4,9 @@ namespace JoliCode\MediaBundle\Exception;
 
 use JoliCode\MediaBundle\Model\Media;
 
+/**
+ * The media cannot be rasterized: it is not submitted again for a day, until it changes.
+ */
 class RasterizationFailedException extends \RuntimeException
 {
     public function __construct(Media $media, string $rasterizerName, string $reason, ?\Throwable $previous = null)

@@ -10,6 +10,7 @@ use JoliCode\MediaBundle\PreProcessor\HeifPreProcessor;
 use JoliCode\MediaBundle\PreProcessor\PreProcessorInterface;
 use JoliCode\MediaBundle\Processor\ProcessorContainer;
 use JoliCode\MediaBundle\Tests\BaseTestCase;
+use JoliCode\MediaBundle\Tests\Rasterizer\StubRasterizer;
 use JoliCode\MediaBundle\Tests\Transformation\StubProcessor;
 use JoliCode\MediaBundle\Transformer\Resize;
 use JoliCode\MediaBundle\Transformer\Resize\Mode;
@@ -203,19 +204,45 @@ class VariationTest extends BaseTestCase
     public function testStorageCandidates(): void
     {
         // a variation that forces a format always stores its media in it
-        self::assertSame([$this->variation], $this->variation->getStorageCandidates());
+        self::assertSame([$this->variation], $this->variation->getStorageCandidates('tiff'));
 
         $variation = new Variation('test_variation', null, $this->transformerChain, preProcessors: new ServiceLocator([
             TestPreProcessor::class => static fn (): PreProcessorInterface => new TestPreProcessor(Format::WEBP),
         ]));
-        $candidates = $variation->getStorageCandidates();
+        $formatsOf = static fn (array $candidates): array => array_map(static fn (Variation $candidate): ?Format => $candidate->getFormat(), $candidates);
 
-        self::assertSame($variation, $candidates[0]);
-        // the formats the unsupported ones fall back to, then those of the pre-processors
+        self::assertSame($variation, $variation->getStorageCandidates('tiff')[0]);
+        // the format the media falls back to, then those of the pre-processors
+        self::assertSame([null, Format::JPEG, Format::WEBP], $formatsOf($variation->getStorageCandidates('TIFF')));
+        self::assertSame([null, Format::PNG, Format::WEBP], $formatsOf($variation->getStorageCandidates('svg')));
+        // a pre-processor that outputs the format of the media stores it at the path of the variation
+        self::assertSame([null], $formatsOf($variation->getStorageCandidates('webp')));
+        self::assertSame($variation->getStorageCandidates('tiff'), $variation->getStorageCandidates('tiff'));
+    }
+
+    public function testTheStorageCandidatesOfARasterizedMediaHaveTheFormatOfItsRasterizer(): void
+    {
+        $processorContainer = new ProcessorContainer([new StubRasterizer(null)]);
+        $variation = new Variation('test_variation', null, $this->transformerChain, processorContainer: $processorContainer);
+
         self::assertSame(
-            [null, Format::JPEG, Format::PNG, Format::WEBP],
-            array_map(static fn (Variation $candidate): ?Format => $candidate->getFormat(), $candidates),
+            [null, Format::JPEG],
+            array_map(static fn (Variation $candidate): ?Format => $candidate->getFormat(), $variation->getStorageCandidates('mp4')),
         );
+        self::assertSame([$variation], $variation->getStorageCandidates('png'));
+    }
+
+    public function testAVariationMayNotUseTheRasterizers(): void
+    {
+        $processorContainer = new ProcessorContainer([new StubRasterizer(null)]);
+        $processorContainer->add('imagine', new \JoliCode\MediaBundle\Processor\Imagine(new Imagine()));
+        $variation = new Variation('test_variation', null, $this->transformerChain, processorContainer: $processorContainer, useRasterizers: false);
+
+        self::assertFalse($variation->acceptsFormat('mp4'));
+        self::assertTrue($variation->acceptsFormat('jpeg'));
+        self::assertNull($variation->guessOutputFormat('mp4'));
+        self::assertFalse($variation->cloneWithOutputFormat(Format::WEBP)->acceptsFormat('mp4'));
+        self::assertTrue((new Variation('test_variation', null, $this->transformerChain, processorContainer: $processorContainer))->acceptsFormat('mp4'));
     }
 
     public function testGuessOutputFormat(): void
