@@ -2,7 +2,7 @@
   "entrypoints": {
     "joli-media-sylius-admin": {
       "css": [
-        "/bundles/jolimediasylius/joli-media-sylius-admin.91d07566.css"
+        "/bundles/jolimediasylius/joli-media-sylius-admin.c5cce853.css"
       ],
       "js": [
         "/bundles/jolimediasylius/joli-media-sylius-admin.be7cf3be.js"
