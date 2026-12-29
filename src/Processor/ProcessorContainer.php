@@ -12,8 +12,9 @@ use JoliCode\MediaBundle\Rasterizer\RasterizerInterface;
 use JoliCode\MediaBundle\Variation\Variation;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
-class ProcessorContainer
+class ProcessorContainer implements ResetInterface
 {
     /**
      * @var array<string, ProcessorInterface>
@@ -148,7 +149,7 @@ class ProcessorContainer
             return $this->lastRasterization[1] instanceof Binary ? $this->lastRasterization[1] : throw $this->lastRasterization[1];
         }
 
-        $failure = $this->rasterizationFailureCache?->getItem('joli_media_rasterization_failure_' . hash('xxh128', $key));
+        $failure = $this->rasterizationFailureCache?->getItem('joli_media_rasterization_failure_' . hash('sha256', $key));
 
         if (true === $failure?->isHit()) {
             throw new RasterizationFailedException($media, $rasterizer->getName(), (string) $failure->get());
@@ -174,6 +175,12 @@ class ProcessorContainer
         return $binary;
     }
 
+    public function reset(): void
+    {
+        $this->lastRasterization = null;
+        $this->knownRasterizationFailures = [];
+    }
+
     public function isRasterized(Media $media): bool
     {
         return $this->getRasterizationKey($media) === ($this->lastRasterization[0] ?? null) && $this->lastRasterization[1] instanceof Binary;
@@ -190,7 +197,7 @@ class ProcessorContainer
             return $this->lastRasterization[1] instanceof RasterizationFailedException && !$this->lastRasterization[1] instanceof RasterizerUnavailableException;
         }
 
-        return $this->knownRasterizationFailures[$key] ??= true === $this->rasterizationFailureCache?->hasItem('joli_media_rasterization_failure_' . hash('xxh128', $key));
+        return $this->knownRasterizationFailures[$key] ??= true === $this->rasterizationFailureCache?->hasItem('joli_media_rasterization_failure_' . hash('sha256', $key));
     }
 
     /**

@@ -64,7 +64,7 @@ The following template displays the thumbnail of a video, then plays the video w
 
     <twig:joli:Img path="{{ product.video }}" variation="thumbnail" alt="{{ product.name }}"/>
 
-    <video controls preload="none" poster="{{ product.video|joli_media_url('video_poster') }}">
+    <video controls preload="none" poster="{{ product.video|joli_media_url('thumbnail') }}">
         <source src="{{ product.video|joli_media_url }}" type="{{ (product.video|joli_media).mimeType }}">
     </video>
 
@@ -73,7 +73,7 @@ With the default storage strategy, the file of a video variation is named after 
 Keeping a variation for the images
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The ``use_rasterizers`` setting, on a library or on a variation, tells whether the variations apply to the media that a rasterizer handles. It is ``true`` by default, and a variation can override the value of its library:
+The ``use_rasterizers`` setting, on a library or on a variation, tells whether the variations apply to the media that a rasterizer handles. It is ``true`` by default, and a variation can override the value of its library. The variations that the `admin bridges <../bridges/index.rst>`_ add to the library always apply to the videos, to display their thumbnail:
 
 .. code-block:: yaml
 
@@ -92,7 +92,7 @@ The ``use_rasterizers`` setting, on a library or on a variation, tells whether t
                         transformers:
                             thumbnail: { width: 300, height: 200 }
 
-The `auto_formats <variations.rst>`_ and `pixel ratios <../misc-features/srcset.rst>`_ multiply the files generated for each video too: keeping the variations that do not need a video thumbnail away from them saves storage and generation time.
+The `auto_formats <variations.rst#auto-formats>`_ and `pixel ratios <../misc-features/srcset.rst>`_ multiply the files generated for each video too: keeping the variations that do not need a video thumbnail away from them saves storage and generation time.
 
 A variation can also be restricted to some formats with a `variation voter <variation-voters.rst>`_. The following one only applies to the MP4, QuickTime and WebM videos:
 
@@ -122,7 +122,8 @@ Performance
 ffmpeg needs a file it can seek into, so the rasterizer copies the video from the storage of the library to a private folder of the temporary directory of the system, without loading it in memory, and removes this copy when it is done. With a remote storage, this is a download of the whole video. Each variation generated on demand, when its URL is first requested, is a separate request: it downloads the video and runs ffmpeg again. Hence the following advice:
 
 - generate the variations of the videos when they are uploaded, with the ``must_store_when_creating_media`` setting, and `in the background <../misc-features/url-generation.rst#generating-the-variation-files-in-the-background>`_ with ``generate_asynchronously``. This is the recommended setup for the videos, not a mere optimization: the variations generated in a row, as these settings do, share a single extraction, and no web request waits for ffmpeg;
-- install the `symfony/lock <https://symfony.com/doc/current/components/lock.html>`_ component: when several requests ask for the same missing variation at the same time, a single one generates it, and the others wait for it rather than running ffmpeg too;
+- after enabling the rasterizer on a library that already holds videos, generate their variations with the ``joli:media:batch-convert`` `command <../misc-features/commands.rst>`_, before the pages display them;
+- install the `symfony/lock <https://symfony.com/doc/current/components/lock.html>`_ component: the variations of a video are then generated one at a time, and the requests that ask for its other variations wait rather than copying the video and running ffmpeg too. With several servers, configure a lock store that they share, such as Redis or a database, in the ``framework.lock`` setting. Without this component, nothing limits the number of ffmpeg processes that concurrent requests start;
 - keep the variations that do not need a video thumbnail away from the videos, with ``use_rasterizers: false``;
 - the temporary directory must have room for the largest video. A ``filesize`` `voter <variation-voters.rst>`_ keeps the larger videos away from a variation.
 
@@ -140,10 +141,10 @@ When a rasterization fails
 A media that cannot be rasterized - a corrupted video, a file holding no video track, or a video that ffmpeg takes too long to read - is remembered, so that it is not copied and submitted to ffmpeg again each time its thumbnail is displayed:
 
 - ``Resolver::isMediaProcessable()`` then answers ``false`` for it: the admin bridges display an icon instead of its thumbnail, its variations are no longer generated, and their URLs answer a 404;
-- the failure is remembered for a day, or for an hour when ffmpeg timed out, or until the file of the media changes. The failures are stored in the ``joli_media.media_property_accessor_cache`` pool: clear it to submit the media again sooner, with ``php bin/console cache:pool:clear joli_media.media_property_accessor_cache``;
+- the failure is remembered until the media is replaced, for a day, or for an hour when ffmpeg timed out. The failures are stored in the ``joli_media.rasterization_failure_cache`` pool: clear it to submit the media again sooner, with ``php bin/console cache:pool:clear joli_media.rasterization_failure_cache``;
 - the failure is logged as an error, and the conversion throws an ``UnprocessableMediaException``, which `Messenger <../misc-features/url-generation.rst#generating-the-variation-files-in-the-background>`_ does not retry.
 
-A failure that does not depend on the media, such as a missing ffmpeg binary or a full temporary directory, is not remembered: the media is submitted again on the next attempt, and Messenger retries the message. Run the ``joli:media:debug:processors`` command to check that ffmpeg can be executed.
+A failure that does not depend on the media, such as a missing ffmpeg binary, a full temporary directory, or an ffmpeg process killed by the system, is not remembered: the media is submitted again on the next attempt, and Messenger retries the message. Run the ``joli:media:debug:processors`` command to check that ffmpeg can be executed.
 
 A thumbnail displayed before its first attempt shows a broken image if the video cannot be read: it is displayed as an icon from then on.
 

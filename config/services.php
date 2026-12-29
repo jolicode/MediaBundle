@@ -163,6 +163,7 @@ return static function (ContainerConfigurator $container): void {
             '$transformationProcessor' => service('joli_media.transformation_processor'),
             '$logger' => service('logger')->ignoreOnInvalid(),
             '$lockFactory' => service('lock.factory')->ignoreOnInvalid(),
+            '$processorContainer' => service('joli_media.processor_container'),
         ])
         ->public()
         ->alias(Converter::class, 'joli_media.converter')
@@ -345,11 +346,16 @@ return static function (ContainerConfigurator $container): void {
             '$logger' => service('logger')->ignoreOnInvalid(),
         ])
 
+        ->set('joli_media.rasterization_failure_cache')
+        ->parent('cache.app')
+        ->tag('cache.pool')
+
         ->set('joli_media.processor_container', ProcessorContainer::class)
         ->args([
             '$rasterizers' => tagged_iterator('joli_media.rasterizer'),
-            '$rasterizationFailureCache' => service('joli_media.media_property_accessor_cache'),
+            '$rasterizationFailureCache' => service('joli_media.rasterization_failure_cache'),
         ])
+        ->tag('kernel.reset', ['method' => 'reset'])
 
         // post-processors
         ->set('.joli_media.post_processor.gifsicle', GifsiclePostProcessor::class)

@@ -2,6 +2,7 @@
 
 namespace JoliCode\MediaBundle\Variation;
 
+use JoliCode\MediaBundle\Binary\Binary;
 use JoliCode\MediaBundle\Model\Format;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Model\MediaVariation;
@@ -193,8 +194,13 @@ class Variation
             $this->processorContainer?->getRasterizer($mediaFormat)?->getOutputFormat(),
         ];
 
+        // the pre-processors only look at the format of the binary, which the media is not read for
+        $binary = new Binary($format?->getMimeType() ?? 'application/octet-stream', $mediaFormat, '');
+
         foreach ($this->getPreProcessors() as $preProcessor) {
-            $formats[] = $preProcessor->getDefaultOutputFormat();
+            if ($preProcessor->supports($binary)) {
+                $formats[] = $preProcessor->getDefaultOutputFormat();
+            }
         }
 
         $candidates = [$this];

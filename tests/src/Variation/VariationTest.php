@@ -220,6 +220,16 @@ class VariationTest extends BaseTestCase
         self::assertSame($variation->getStorageCandidates('tiff'), $variation->getStorageCandidates('tiff'));
     }
 
+    public function testTheStorageCandidatesOnlyHoldThePreProcessorsThatSupportTheMedia(): void
+    {
+        $variation = new Variation('test_variation', null, $this->transformerChain, globalPreProcessors: new ServiceLocator([
+            HeifPreProcessor::class => static fn (): PreProcessorInterface => new HeifPreProcessor(new Imagine()),
+        ]));
+
+        self::assertSame([$variation], $variation->getStorageCandidates('png'));
+        self::assertSame([null, Format::JPEG], array_map(static fn (Variation $candidate): ?Format => $candidate->getFormat(), $variation->getStorageCandidates('heic')));
+    }
+
     public function testTheStorageCandidatesOfARasterizedMediaHaveTheFormatOfItsRasterizer(): void
     {
         $processorContainer = new ProcessorContainer([new StubRasterizer(null)]);

@@ -190,6 +190,7 @@ class JoliMediaSonataAdminBundle extends AbstractBundle
                     'variations' => [
                         'joli_media_sonata_admin' => [
                             'auto_formats' => [],
+                            'use_rasterizers' => true,
                             'pixel_ratios' => [1],
                             'transformers' => [
                                 'resize' => [
@@ -202,6 +203,7 @@ class JoliMediaSonataAdminBundle extends AbstractBundle
                         ],
                         'joli_media_sonata_admin_large' => [
                             'auto_formats' => [],
+                            'use_rasterizers' => true,
                             'pixel_ratios' => [1],
                             'transformers' => [
                                 'resize' => [
@@ -214,6 +216,7 @@ class JoliMediaSonataAdminBundle extends AbstractBundle
                         ],
                         'joli_media_sonata_admin_small' => [
                             'auto_formats' => [],
+                            'use_rasterizers' => true,
                             'pixel_ratios' => [1],
                             'transformers' => [
                                 'thumbnail' => [

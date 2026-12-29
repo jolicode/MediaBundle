@@ -9,6 +9,7 @@ use JoliCode\MediaBundle\Exception\RasterizerUnavailableException;
 use JoliCode\MediaBundle\Model\Format;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Processor\AbstractProcessCreator;
+use Symfony\Component\Process\Exception\ProcessSignaledException;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
 
@@ -93,6 +94,8 @@ readonly class VideoRasterizer extends AbstractProcessCreator implements Rasteri
                     $process->run();
                 } catch (ProcessTimedOutException $e) {
                     throw new RasterizationTimedOutException($media, $this->getName(), $e->getMessage(), $e);
+                } catch (ProcessSignaledException $e) {
+                    throw new RasterizerUnavailableException($media, $this->getName(), $e->getMessage(), $e);
                 }
 
                 if ($process->isSuccessful() && is_file($target) && filesize($target) > 0) {
@@ -130,7 +133,12 @@ readonly class VideoRasterizer extends AbstractProcessCreator implements Rasteri
         }
 
         // an unreadable video may output an error per packet
-        $errorOutput = trim($process->getErrorOutput());
+        $errorOutput = trim((string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', $process->getErrorOutput()));
+
+        // killed by a signal, such as the OOM killer, or out of disk space: the video is not to blame
+        if ($process->getExitCode() > 128 || str_contains($errorOutput, 'No space left on device')) {
+            return new RasterizerUnavailableException($media, $this->getName(), \sprintf('ffmpeg was interrupted (exit code %d): %s', $process->getExitCode(), substr($errorOutput, -self::MAX_REASON_LENGTH)));
+        }
 
         if (\strlen($errorOutput) > self::MAX_REASON_LENGTH) {
             $errorOutput = '...' . substr($errorOutput, -self::MAX_REASON_LENGTH);

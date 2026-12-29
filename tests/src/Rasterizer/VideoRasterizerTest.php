@@ -116,7 +116,27 @@ class VideoRasterizerTest extends BaseTestCase
             self::assertStringContainsString('Invalid data found in packet 199', $e->getMessage());
             self::assertStringNotContainsString('Invalid data found in packet 0', $e->getMessage());
             self::assertLessThan(1300, \strlen($e->getMessage()));
+            self::assertStringNotContainsString("\n", $e->getMessage());
         }
+    }
+
+    public function testAFfmpegKilledBySignalMakesTheRasterizerUnavailable(): void
+    {
+        $rasterizer = new VideoRasterizer($this->createFakeBinary('kill -KILL $$'));
+
+        $this->expectException(RasterizerUnavailableException::class);
+
+        $rasterizer->rasterize($this->storeVideo('folder/video.mp4'));
+    }
+
+    public function testAFullDiskMakesTheRasterizerUnavailable(): void
+    {
+        $rasterizer = new VideoRasterizer($this->createFakeBinary('echo "frame.jpeg: No space left on device" >&2; exit 1'));
+
+        $this->expectException(RasterizerUnavailableException::class);
+        $this->expectExceptionMessage('No space left on device');
+
+        $rasterizer->rasterize($this->storeVideo('folder/video.mp4'));
     }
 
     public function testAVideoWithoutAnyFrameFails(): void
