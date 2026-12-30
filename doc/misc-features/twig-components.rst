@@ -2,7 +2,7 @@ Twig components
 ===============
 
 .. meta::
-    :description: Display media in Symfony templates with the JoliMediaBundle Twig components: img and picture tags, srcset, lazy loading and modern image formats.
+    :description: Display media in Symfony templates with the JoliMediaBundle Twig components: img, picture and video tags, srcset, lazy loading and modern image formats.
 
 The bundle provides a set of Twig components to display media in your templates using HTML best practices.
 
@@ -567,6 +567,39 @@ will generate the following HTML:
 If the list of the variation names provided in the ``srcset`` attribute resolve to multiple different mime types, then the component will throw an exception. This is to ensure that the ``<source>`` tag is valid and that the browser can choose the best source depending on the device's screen size, resolution, and other factors. You can fix such cases by using multiple ``twig:joli:Source`` components, one for each mime type.
 
 If you prefer to output the complete HTML by hand and only let the bundle generate media URLs, have a look at `the Twig filters provided by the bundle to generate URLs <url-generation.rst#twig-extension>`_.
+
+``<video>`` tag
+---------------
+
+The ``joli:Video`` component plays a video, with a frame of the video as its poster:
+
+.. code-block:: html+twig
+
+    <twig:joli:Video path="trailers/teaser.mp4" poster="thumbnail"/>
+
+generates:
+
+.. code-block:: html
+
+    <video controls preload="none" poster="/path/to/cache/thumbnail/trailers/teaser.6f0ab1e7.jpeg" width="800" height="450">
+        <source src="/path/to/original/trailers/teaser.mp4" type="video/mp4">
+    </video>
+
+The ``poster`` attribute is the name of a variation. It needs a `rasterizer <../variations/rasterizers.rst>`_ to extract the frame, and the tag has no poster when the video cannot be rasterized. The ``width`` and ``height`` attributes are the ones of the poster when they are known, which lets the browser reserve the space of the video. Set them yourself, or skip them with ``skipAutoDimensions``, as with the ``joli:Img`` component.
+
+The other attributes are passed to the ``<video>`` tag as they are. The component adds ``controls``, and ``preload="none"`` when there is a poster, ``preload="metadata"`` otherwise. With ``autoplay``, it also adds ``muted`` and ``playsinline``, as browsers only start a video by themselves when it is muted. Set an attribute to ``false`` to remove it:
+
+.. code-block:: html+twig
+
+    <twig:joli:Video media="{{ media }}" poster="thumbnail" autoplay loop controls="{{ false }}" class="hero"/>
+
+The content of the component is displayed by the browsers that cannot play the video:
+
+.. code-block:: html+twig
+
+    <twig:joli:Video media="{{ media }}">
+        <a href="{{ media.url }}">Download the video</a>
+    </twig:joli:Video>
 
 Placeholders
 ------------

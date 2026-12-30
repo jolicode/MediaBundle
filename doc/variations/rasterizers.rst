@@ -58,15 +58,13 @@ The original file is left untouched, and its own URL still points at it.
 
     Enabling a rasterizer changes the URL that the ``joli_media_url`` filter returns for a variation of these media: a template that used it as the ``src`` of a ``<video>`` tag now receives an image. Use the URL of the media itself, ``joli_media_url`` without a variation, for the video file.
 
-The following template displays the thumbnail of a video, then plays the video with its frame as a poster:
+The following template displays the thumbnail of a video, then plays the video with its frame as a poster, using the `joli:Video component <../misc-features/twig-components.rst#video-tag>`_:
 
 .. code-block:: html+twig
 
     <twig:joli:Img path="{{ product.video }}" variation="thumbnail" alt="{{ product.name }}"/>
 
-    <video controls preload="none" poster="{{ product.video|joli_media_url('thumbnail') }}">
-        <source src="{{ product.video|joli_media_url }}" type="{{ (product.video|joli_media).mimeType }}">
-    </video>
+    <twig:joli:Video path="{{ product.video }}" poster="thumbnail"/>
 
 With the default storage strategy, the file of a video variation is named after the path of the video and the format of the variation, as the variation of a video is not a video: the ``thumbnail`` variation of ``trailers/teaser.mp4`` is stored as ``thumbnail/trailers/teaser.<hash>.jpeg``. This is also how the bundle names the variations of the images it converts to another format.
 

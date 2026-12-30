@@ -8,6 +8,7 @@
 - feature - Add a `use_rasterizers` setting, on a library or on a variation, to keep variations away from the media that a rasterizer handles, such as the videos - see the [documentation](doc/variations/rasterizers.rst#keeping-a-variation-for-the-images)
 - feature - A media that cannot be rasterized is remembered until it changes, for a day, or for an hour when the rasterization timed out, in the `joli_media.rasterization_failure_cache` pool: `Resolver::isMediaProcessable()` then answers `false` for it, and its conversion throws an `UnprocessableMediaException`, which Messenger does not retry - see the [documentation](doc/variations/rasterizers.rst#when-a-rasterization-fails)
 - feature - When the `symfony/lock` component is installed, the variations of a video are generated one at a time, the other requests waiting for them rather than running ffmpeg too
+- feature - Add a `joli:Video` Twig component, with a poster taken from a variation - see the [documentation](doc/misc-features/twig-components.rst#video-tag)
 - feature - The EasyAdmin, SonataAdmin and Sylius bridges display the thumbnail of the videos, instead of an icon, when the `video` rasterizer is enabled, use it as the poster of their video players, and no longer preload the videos
 - feature - The `joli:media:debug:processors` command and the profiler list the rasterizers and the formats they read, and tell whether the ffmpeg binary can be executed
 - feature - Add `Media::readStream()`, to read a media without loading it in memory

@@ -63,6 +63,7 @@ use JoliCode\MediaBundle\Transformer\Widen;
 use JoliCode\MediaBundle\Twig\Components\Img;
 use JoliCode\MediaBundle\Twig\Components\Picture;
 use JoliCode\MediaBundle\Twig\Components\Source;
+use JoliCode\MediaBundle\Twig\Components\Video;
 use JoliCode\MediaBundle\Twig\JoliMediaExtension;
 use JoliCode\MediaBundle\Validator\MediaValidator;
 use JoliCode\MediaBundle\Variation\Variation;
@@ -607,6 +608,14 @@ return static function (ContainerConfigurator $container): void {
         ->set('joli_media.twig.component.source', Source::class)
         ->args([
             '$srcsetBuilder' => service('joli_media.srcset_builder'),
+            '$logger' => service('logger')->ignoreOnInvalid(),
+        ])
+        ->tag('twig.component')
+
+        ->set('joli_media.twig.component.video', Video::class)
+        ->args([
+            '$resolver' => service('joli_media.resolver'),
+            '$libraries' => service('joli_media.library_container'),
             '$logger' => service('logger')->ignoreOnInvalid(),
         ])
         ->tag('twig.component')

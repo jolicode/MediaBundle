@@ -185,7 +185,9 @@ class MediaAdminControllerTest extends WebTestCase
         // the path of the video ends up in the name of its variations
         $this->assertSame('/media/cache/joli-media-easy-admin/video.6d733a42.jpeg', $file['thumbnailUrl']);
         $this->assertSame('video', $file['mediaType']);
-        $this->assertStringContainsString('<video controls preload="none" poster="/media/cache/joli-media-easy-admin-large/video.6d733a42.jpeg"', $file['mediaTemplate']);
+        $video = (new Crawler($file['mediaTemplate']))->filter('video');
+        $this->assertSame('none', $video->attr('preload'));
+        $this->assertSame('/media/cache/joli-media-easy-admin-large/video.6d733a42.jpeg', $video->attr('poster'));
 
         $this->client->request(Request::METHOD_GET, $file['thumbnailUrl']);
 

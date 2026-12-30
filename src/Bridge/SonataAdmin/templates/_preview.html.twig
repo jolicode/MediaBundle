@@ -12,12 +12,10 @@
                 <a href="{{ media.url }}">{{ 'document.download'|trans }}</a>
             </audio>
         {% elseif media.fileType == 'video' %}
-            {% set className = className|default('') %}
-            <video controls preload="none"{% if joli_media_admin_has_thumbnail(media) %} poster="{{ media|joli_media_url('joli_media_sonata_admin_large') }}"{% endif %}{% if className %} class="{{ className }}"{% endif %}>
-                <source src="{{ media.url }}">
+            <twig:joli:Video media="{{ media }}" poster="joli_media_sonata_admin_large" preload="none" class="{{ className|default('') ?: false }}">
                 {{ 'browser.video.unsupported'|trans }}
                 <a href="{{ media.url }}">{{ 'document.download'|trans }}</a>
-            </video>
+            </twig:joli:Video>
         {% else %}
             <span class="gallery-list-item">
                 <span class="gallery-list-item__preview">
