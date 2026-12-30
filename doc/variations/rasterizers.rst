@@ -90,7 +90,7 @@ The ``use_rasterizers`` setting, on a library or on a variation, tells whether t
                         transformers:
                             thumbnail: { width: 300, height: 200 }
 
-The `auto_formats <variations.rst#auto-formats>`_ and `pixel ratios <../misc-features/srcset.rst>`_ multiply the files generated for each video too: keeping the variations that do not need a video thumbnail away from them saves storage and generation time.
+The `auto_formats <variations.rst#auto_formats>`_ and `pixel ratios <../misc-features/srcset.rst>`_ multiply the files generated for each video too: keeping the variations that do not need a video thumbnail away from them saves storage and generation time.
 
 A variation can also be restricted to some formats with a `variation voter <variation-voters.rst>`_. The following one only applies to the MP4, QuickTime and WebM videos:
 
