@@ -1,7 +1,8 @@
 {%- trans_default_domain 'JoliMediaEasyAdminBundle' -%}
 
 {%- if media.fileType == 'image' -%}
-    {{- include('@JoliMediaEasyAdmin/_as_image.html.twig') -}}
+    {%- set dimensions = media.pixelDimensions -%}
+    <img src="{{ media.url }}" alt=""{% if dimensions %} width="{{ dimensions.width }}" height="{{ dimensions.height }}"{% endif %}>
 {%- elseif media.fileType == 'audio' -%}
     <audio controls>
         <source src="{{ media.url }}">
