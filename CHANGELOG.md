@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - fix - Searching in the media picker opened from the toolbar of an EasyAdmin text editor no longer fails with a 405 error
+- fix - The HTML code of an image in the admin bridges points to the original file instead of the admin thumbnail
 
 ## [0.14.0] - 2026-12-28
 
