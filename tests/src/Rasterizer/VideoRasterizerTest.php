@@ -120,6 +120,19 @@ class VideoRasterizerTest extends BaseTestCase
         }
     }
 
+    public function testAnInvalidVideoIsBlamedEvenWithAnExitCodeAbove128(): void
+    {
+        $rasterizer = new VideoRasterizer($this->createFakeBinary('echo "moov atom not found" >&2; exit 183'));
+
+        try {
+            $rasterizer->rasterize($this->storeVideo('folder/video.mp4'));
+            self::fail('The rasterization should have failed.');
+        } catch (RasterizationFailedException $e) {
+            self::assertNotInstanceOf(RasterizerUnavailableException::class, $e);
+            self::assertStringContainsString('exit code 183', $e->getMessage());
+        }
+    }
+
     public function testAFfmpegKilledBySignalMakesTheRasterizerUnavailable(): void
     {
         $rasterizer = new VideoRasterizer($this->createFakeBinary('kill -KILL $$'));

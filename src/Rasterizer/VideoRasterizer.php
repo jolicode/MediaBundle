@@ -136,8 +136,9 @@ readonly class VideoRasterizer extends AbstractProcessCreator implements Rasteri
         $errorOutput = trim((string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', $process->getErrorOutput()));
 
         // killed by a signal, such as the OOM killer, or out of disk space: the video is not to blame
-        if ($process->getExitCode() > 128 || str_contains($errorOutput, 'No space left on device')) {
-            return new RasterizerUnavailableException($media, $this->getName(), \sprintf('ffmpeg was interrupted (exit code %d): %s', $process->getExitCode(), substr($errorOutput, -self::MAX_REASON_LENGTH)));
+        // ffmpeg itself exits with codes above 128, 183 for an invalid video
+        if ($process->hasBeenSignaled() || str_contains($errorOutput, 'No space left on device')) {
+            return new RasterizerUnavailableException($media, $this->getName(), \sprintf('ffmpeg was interrupted (exit code %s): %s', $process->getExitCode() ?? 'none', substr($errorOutput, -self::MAX_REASON_LENGTH)));
         }
 
         if (\strlen($errorOutput) > self::MAX_REASON_LENGTH) {
