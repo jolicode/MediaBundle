@@ -1,0 +1,13 @@
+{% import '@JoliMediaSylius/admin/shared/helper/name_field.html.twig' as name_field %}
+
+{% set media = data %}
+{% set criteria = app.request.query.all('criteria') %}
+{% set is_recursive = criteria['search']['value']|default('') != '' %}
+
+<span data-component="media-name">{{ is_recursive ? media.path : media.filename }}</span>
+<form action="{{ path('joli_media_sylius_admin_rename') }}" data-component="media-rename-form" method="POST" hidden>
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('media_rename') }}">
+    <input type="hidden" name="oldPath" value="{{ media.path }}">
+    <input type="hidden" name="newPath" value="">
+    {{ name_field.render('media-rename', 'action.rename'|trans(domain: 'JoliMediaSyliusBundle'), { value: media.filename, 'aria-label': media.filename }) }}
+</form>

@@ -1,0 +1,15 @@
+{% macro render(target) %}
+    {% import '@SyliusShadcnAdminUi/shared/helper/ui.html.twig' as ui %}
+
+    {% trans_default_domain 'JoliMediaSyliusBundle' %}
+
+    <button
+        type="button"
+        class="{{ ui.button_class('outline', 'sm', 'clipboard-btn') }}"
+        data-clipboard-target="{{ target }}"
+        data-clipboard-copied="{{ 'action.copied'|trans }}"
+    >
+        {{ ux_icon('tabler:copy', { 'data-icon': 'inline-start', 'aria-hidden': 'true' }) }}
+        <span data-clipboard-label>{{ 'action.copy'|trans }}</span>
+    </button>
+{% endmacro %}

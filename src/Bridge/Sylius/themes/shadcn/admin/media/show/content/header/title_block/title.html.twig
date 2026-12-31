@@ -1,0 +1,14 @@
+{% import '@JoliMediaSylius/admin/shared/helper/name_field.html.twig' as name_field %}
+{% import '@SyliusShadcnAdminUi/shared/helper/header.html.twig' as header %}
+
+{% set media = hookable_metadata.context.media %}
+
+<div class="min-w-0 flex-1" data-component="media-rename">
+    <div data-component="media-name">{{ header.h1(media.filename, null, null) }}</div>
+    <form data-component="media-rename-form" name="media-rename-form" action="{{ path('joli_media_sylius_admin_rename') }}" method="POST" hidden>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('media_rename') }}">
+        <input type="hidden" name="oldPath" value="{{ media.path }}">
+        <input type="hidden" name="newPath" value="">
+        {{ name_field.render('media-rename', 'action.rename'|trans(domain: 'JoliMediaSyliusBundle'), { value: media.filename, 'aria-label': media.filename }) }}
+    </form>
+</div>

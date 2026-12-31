@@ -15,13 +15,13 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 
 #[CoversClass(MediaAdminController::class)]
-final class MediaAdminControllerTest extends WebTestCase
+class MediaAdminControllerTest extends WebTestCase
 {
-    private KernelBrowser $client;
+    protected KernelBrowser $client;
 
     protected function setUp(): void
     {
-        $this->client = self::createClient();
+        $this->client = static::createClient(['environment' => static::getEnvironment()]);
 
         if (self::$kernel instanceof Kernel) {
             $application = new Application(self::$kernel);
@@ -38,8 +38,8 @@ final class MediaAdminControllerTest extends WebTestCase
         $this->assertSelectorTextContains('title', 'Media library');
 
         // Breadcrumbs
-        $this->assertSelectorTextContains('ol.breadcrumb li.breadcrumb-item:first-child', 'Dashboard');
-        $this->assertSelectorTextContains('ol.breadcrumb li.breadcrumb-item.active', 'Media library');
+        $this->assertSelectorTextContains(static::getFirstBreadcrumbSelector(), 'Dashboard');
+        $this->assertSelectorTextContains(static::getActiveBreadcrumbSelector(), 'Media library');
 
         // List of directories
         $this->assertSame(3, $this->getDirectoryCount($crawler));
@@ -175,8 +175,8 @@ final class MediaAdminControllerTest extends WebTestCase
         $this->assertSelectorTextContains('title', 'restrict.pdf');
 
         // Breadcrumbs
-        $this->assertSelectorTextContains('ol.breadcrumb li.breadcrumb-item:first-child', 'Dashboard');
-        $this->assertSelectorTextContains('ol.breadcrumb li.breadcrumb-item.active', 'restrict.pdf');
+        $this->assertSelectorTextContains(static::getFirstBreadcrumbSelector(), 'Dashboard');
+        $this->assertSelectorTextContains(static::getActiveBreadcrumbSelector(), 'restrict.pdf');
 
         // URL
         $this->assertSelectorExists('[data-test-media-url]');
@@ -310,7 +310,7 @@ final class MediaAdminControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
 
         // Verify we're in the renamed directory
-        $this->assertSelectorTextContains('ol.breadcrumb li.breadcrumb-item.active', 'renamed_directory');
+        $this->assertSelectorTextContains(static::getActiveBreadcrumbSelector(), 'renamed_directory');
 
         // Test flash message
         $this->assertSelectorExists('[data-test-sylius-flash-message]');
@@ -561,6 +561,21 @@ final class MediaAdminControllerTest extends WebTestCase
     protected static function getKernelClass(): string
     {
         return Kernel::class;
+    }
+
+    protected static function getEnvironment(): string
+    {
+        return 'test';
+    }
+
+    protected static function getFirstBreadcrumbSelector(): string
+    {
+        return 'ol.breadcrumb li.breadcrumb-item:first-child';
+    }
+
+    protected static function getActiveBreadcrumbSelector(): string
+    {
+        return 'ol.breadcrumb li.breadcrumb-item.active';
     }
 
     private function getUploadForm(Crawler $crawler): Form

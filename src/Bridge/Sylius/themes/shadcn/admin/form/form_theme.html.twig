@@ -1,0 +1,52 @@
+{% block joli_media_sylius_admin_choice_widget %}
+    {% import '@JoliMediaSylius/admin/shared/helper/modal.html.twig' as modal %}
+    {% import '@SyliusShadcnAdminUi/shared/helper/button.html.twig' as button %}
+
+    <template id="template-null-label-{{ id }}">
+        {{ include('@JoliMediaSylius/admin/form/null_label.html.twig') }}
+    </template>
+
+    <div class="media-choice" data-component="media-choice" data-media-id="{{ id }}"{% if media is empty %} data-empty{% endif %}>
+        <span id="joli-media-container_{{ id }}">
+            {% if media is not empty %}
+                {{ include('@JoliMediaSylius/_preview.html.twig', { className: 'media-preview' }) }}
+            {% else %}
+                {{ include('@JoliMediaSylius/admin/form/null_label.html.twig') }}
+            {% endif %}
+        </span>
+        <span class="mt-2 flex flex-wrap items-center gap-2">
+            {{ button.default({
+                url: path('joli_media_sylius_admin_choose', { key: folder }),
+                size: 'small',
+                icon: 'tabler:plus',
+                text: 'action.choose_a_file'|trans(domain: 'JoliMediaSyliusBundle'),
+                attr: {
+                    'data-base-path': path('joli_media_sylius_admin_choose'),
+                    'data-component': 'media-choice-edit',
+                },
+            }) }}
+            {{ button.default({
+                size: 'small',
+                variant: 'ghost',
+                class: 'text-destructive hover:text-destructive hide-when-empty',
+                icon: 'tabler:circle-minus',
+                text: 'action.remove'|trans(domain: 'JoliMediaSyliusBundle'),
+                attr: { 'data-component': 'media-choice-delete' },
+            }) }}
+        </span>
+        {{- block('form_widget_simple') -}}
+    </div>
+    <dialog id="modal-media-choice_{{ id }}" class="{{ modal.classes() }}" data-component="modal">
+        <div class="min-h-0 overflow-y-auto p-4" data-component="media-choice-modal-body"></div>
+        <div class="{{ modal.footer_classes() }}">
+            {{ button.default({
+                text: 'action.cancel'|trans(domain: 'JoliMediaSyliusBundle'),
+                attr: { 'data-component': 'modal-close' },
+            }) }}
+        </div>
+    </dialog>
+{% endblock %}
+
+{% block null_label %}
+    {{ include('@JoliMediaSylius/admin/form/null_label.html.twig') }}
+{% endblock %}

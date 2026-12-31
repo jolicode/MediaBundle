@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JoliCode\MediaBundle\Bridge\Sylius;
 
+use JoliCode\MediaBundle\Bridge\Sylius\DependencyInjection\Compiler\ShadcnThemePass;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -81,6 +82,14 @@ final class JoliMediaSyliusBundle extends AbstractBundle
         ;
     }
 
+    public function build(ContainerBuilder $container): void
+    {
+        $container->addCompilerPass(new ShadcnThemePass(
+            $this->getPath() . '/templates',
+            $this->getPath() . '/themes/shadcn',
+        ));
+    }
+
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $bundles = $builder->getParameter('kernel.bundles');
@@ -89,8 +98,8 @@ final class JoliMediaSyliusBundle extends AbstractBundle
             throw new \RuntimeException('The "JoliMediaBundle" bundle needs to be registered in order to use JoliMediaSyliusBundle.');
         }
 
-        if (!isset($bundles['SyliusBootstrapAdminUiBundle']) && !isset($bundles['SyliusAdminBundle'])) {
-            throw new \RuntimeException('The "SyliusBootstrapAdminUiBundle" or the "SyliusAdminBundle" bundle needs to be registered in order to use JoliMediaSyliusBundle.');
+        if (!isset($bundles['SyliusBootstrapAdminUiBundle']) && !isset($bundles['SyliusShadcnAdminUiBundle']) && !isset($bundles['SyliusAdminBundle'])) {
+            throw new \RuntimeException('The "SyliusBootstrapAdminUiBundle", the "SyliusShadcnAdminUiBundle" or the "SyliusAdminBundle" bundle needs to be registered in order to use JoliMediaSyliusBundle.');
         }
 
         $container->import('../config/services.php');

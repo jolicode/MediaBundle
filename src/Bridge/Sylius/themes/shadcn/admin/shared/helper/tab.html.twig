@@ -1,0 +1,13 @@
+{% macro render(panel, label, active = false) %}
+    <button
+        type="button"
+        role="tab"
+        id="{{ panel }}-tab"
+        class="-mb-px border-b-2 border-transparent px-3 pb-3 font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:text-foreground focus-visible:underline data-[state=active]:border-primary data-[state=active]:text-foreground"
+        aria-controls="{{ panel }}"
+        aria-selected="{{ active ? 'true' : 'false' }}"
+        data-admin--tabs-target="tab"
+        data-action="admin--tabs#select keydown->admin--tabs#keydown"
+        data-active="{{ active ? 'true' : 'false' }}"
+    >{{ label }}</button>
+{% endmacro %}

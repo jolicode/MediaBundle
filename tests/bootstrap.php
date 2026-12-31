@@ -18,21 +18,23 @@ if (!file_exists($file)) {
 }
 $autoload = require $file;
 
-$kernel = new Kernel();
+foreach (['test', 'test_shadcn'] as $environment) {
+    $kernel = new Kernel($environment);
 
-// delete the existing cache directory to avoid issues
-(new Filesystem())->remove($kernel->getCacheDir());
+    // delete the existing cache directory to avoid issues
+    (new Filesystem())->remove($kernel->getCacheDir());
 
-$application = new Application($kernel);
-$application->setAutoExit(false);
+    $application = new Application($kernel);
+    $application->setAutoExit(false);
 
-$input = new ArrayInput(['command' => 'doctrine:database:drop', '--no-interaction' => true, '--force' => true]);
-$application->run($input, new ConsoleOutput());
+    $input = new ArrayInput(['command' => 'doctrine:database:drop', '--no-interaction' => true, '--force' => true]);
+    $application->run($input, new ConsoleOutput());
 
-$input = new ArrayInput(['command' => 'doctrine:schema:create']);
-$application->run($input, new ConsoleOutput());
+    $input = new ArrayInput(['command' => 'doctrine:schema:create']);
+    $application->run($input, new ConsoleOutput());
 
-$input = new ArrayInput(['command' => 'doctrine:fixtures:load', '--no-interaction' => true]);
-$application->run($input, new ConsoleOutput());
+    $input = new ArrayInput(['command' => 'doctrine:fixtures:load', '--no-interaction' => true]);
+    $application->run($input, new ConsoleOutput());
+}
 
 unset($input, $application);

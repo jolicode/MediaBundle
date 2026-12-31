@@ -1,0 +1,67 @@
+/* ==========================================================================
+   Shadcn theme
+
+   Loaded after the styles of the bundle: gives the design tokens of
+   SyliusShadcnAdminUiBundle, which follow the light and dark modes, to the
+   variables coming from the Bootstrap themes.
+   ========================================================================== */
+
+:root {
+  --jm-color-primary: var(--muted-foreground);
+  --jm-color-secondary: var(--foreground);
+  --jm-color-gray: var(--muted-foreground);
+  --jm-color-gray-100: var(--muted);
+  --jm-color-gray-200: var(--border);
+  --jm-color-white: var(--card);
+  --jm-border-color: var(--border);
+  --jm-uploader-color: var(--muted-foreground);
+  --jm-uploader-border-color: var(--input);
+  --jm-uploader-bg-color: var(--muted);
+}
+
+/* names shared with the Bootstrap themes: kept inside the elements of the bundle */
+.gallery-grid,
+.gallery-list-item,
+.jm-show-panel,
+.jm-box,
+.folder-choice-content,
+.folder-modal-breadcrumb {
+  --white: transparent;
+  --black: var(--foreground);
+  --gray-50: var(--muted);
+  --gray-100: var(--muted);
+  --gray-200: var(--border);
+  --gray-500: var(--muted-foreground);
+  --gray-700: var(--muted-foreground);
+  --gray-900: var(--foreground);
+  --bs-body-color: var(--foreground);
+  --bs-link-color: var(--foreground);
+  --bs-primary: var(--primary);
+}
+
+/* holds the path of the media: only there for the browser validation */
+.media-choice > input {
+  height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+}
+
+.media-preview {
+  --media-preview-border-color: var(--border);
+  --media-preview-background-primary-color: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --media-preview-color: var(--gallery-grid-item-hover-icon-color, var(--muted-foreground));
+}
+
+/* Tailwind displays the images and icons as blocks, without a size for the latter. */
+.gallery svg,
+.media-preview svg,
+.folder-choice-content svg,
+.uploader-preview svg {
+  width: 1em;
+  height: 1em;
+}
+
+.badge-danger {
+  color: var(--destructive);
+}

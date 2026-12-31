@@ -1,0 +1,11 @@
+{% trans_default_domain 'JoliMediaSyliusBundle' %}
+
+{% set media = data %}
+
+{% if media.isStored %}
+    <span class="flex justify-center max-md:justify-start [&_svg]:size-5">
+        {{ include('@JoliMediaSylius/_as_image.html.twig', { variation: 'joli_media_sylius_admin_small' }) }}
+    </span>
+{% else %}
+    <twig:shadcn:Badge variant="destructive" title="{{ 'media.inaccessible.explanation'|trans({ '%media%': media.filename }) }}">{{ 'media.inaccessible.label'|trans }}</twig:shadcn:Badge>
+{% endif %}

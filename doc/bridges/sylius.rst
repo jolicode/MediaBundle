@@ -44,6 +44,23 @@ Then, import the bundle configuration in the ``config/packages/joli_media_sylius
 
     The media library of the admin manages the `default library <../getting-started/configuration.rst>`_ of the bundle. The other libraries are not browsable in the admin.
 
+Using the Shadcn Admin UI
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The integration works with the Sylius admin, and with both admin themes of Sylius Stack: ``sylius/bootstrap-admin-ui`` and ``sylius/shadcn-admin-ui``. The templates matching the registered theme are used automatically, there is nothing to configure.
+
+With ``sylius/shadcn-admin-ui``, Tailwind CSS has to scan the templates of the integration to generate the classes they use. Add them to the stylesheet of your admin, then build it again:
+
+.. code-block:: css
+
+    /* filepath: assets/styles/admin.css */
+    @import "tailwindcss";
+    @import "../../vendor/sylius/shadcn-admin-ui/assets/styles/theme.css";
+
+    @source "../../vendor/jolicode/media-bundle/src/Bridge/Sylius/themes/shadcn";
+
+The templates of this theme are located in the ``themes/shadcn`` directory of the bridge. They can be overridden like any other template of the bundle, in the ``templates/bundles/JoliMediaSyliusBundle`` directory of your application.
+
 Configuring the Sylius Integration
 ----------------------------------
 

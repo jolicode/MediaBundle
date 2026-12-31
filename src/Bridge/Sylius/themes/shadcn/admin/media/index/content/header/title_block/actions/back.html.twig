@@ -1,0 +1,11 @@
+{% import '@SyliusShadcnAdminUi/shared/helper/button.html.twig' as button %}
+
+{% set current_key = hookable_metadata.context.current_key %}
+
+{% if current_key != '' %}
+    {{ button.default({
+        url: path('joli_media_sylius_admin_explore', { key: current_key|split('/')|slice(0, -1)|join('/') }),
+        icon: 'mdi:arrow-left-bold',
+        text: 'back'|trans(domain: 'JoliMediaSyliusBundle'),
+    }) }}
+{% endif %}

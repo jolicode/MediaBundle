@@ -1,0 +1,8 @@
+{% import '@SyliusShadcnAdminUi/shared/helper/table.html.twig' as table %}
+
+{% set resources = hookable_metadata.context.resources %}
+{% set headers %}{{ table.headers(resources, resources.definition, app.request.attributes) }}{% endset %}
+
+<twig:shadcn:Table:Header class="bg-muted/30 max-md:hidden">
+    <twig:shadcn:Table:Row>{{ headers }}</twig:shadcn:Table:Row>
+</twig:shadcn:Table:Header>

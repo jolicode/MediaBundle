@@ -1,0 +1,9 @@
+{% set config = hookable_metadata.context.config %}
+{% set media = hookable_metadata.context.media %}
+{% set has_tabs = config.isVisible('show_variations_list') and media.variations|length > 0 %}
+
+<div id="tabs-general" class="jm-show-panel"{% if has_tabs %} role="tabpanel" aria-labelledby="tabs-general-tab"{% endif %} data-admin--tabs-target="panel">
+    <dl class="datalist">
+        {% hook 'general' %}
+    </dl>
+</div>

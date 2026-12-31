@@ -1,0 +1,39 @@
+{% import '@JoliMediaSylius/admin/shared/helper/pagination.html.twig' as pagination %}
+
+{% set directories = hookable_metadata.context.directories %}
+{% set medias = hookable_metadata.context.medias %}
+
+{% set criteria = app.request.query.all('criteria') %}
+{% set is_recursive = (criteria['search']['value'] ?? '') != '' %}
+
+<div class="gallery">
+    {% if directories|length > 0 %}
+        <ul class="gallery-grid gallery-grid--folders">
+            {% for directory in directories %}
+                <li class="gallery-grid-item">
+                    <a href="{{ path('joli_media_sylius_admin_explore', { key: directory }) }}" class="gallery-grid-item__link">
+                        <span class="gallery-grid-item__icon">{{ ux_icon('tabler:folder') }}</span>
+                        <span class="gallery-grid-item__name">{{ is_recursive ? directory : directory|joli_media_admin_basename }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if medias|length > 0 %}
+        <ul class="gallery-grid gallery-grid--files">
+            {% for media in medias -%}
+                {% if media.isStored %}
+                    <li class="gallery-grid-item">
+                        <a class="gallery-grid-item__link" href="{{ path('joli_media_sylius_admin_show', { key: media.path }) }}">
+                            <span class="media-preview">
+                                {{ include('@JoliMediaSylius/_as_image.html.twig', { media: media, skipAutoDimensions: true }) }}
+                            </span>
+                            <span class="gallery-grid-item__name">{{ is_recursive ? media.path : media.filename }}</span>
+                        </a>
+                    </li>
+                {% endif %}
+            {%- endfor %}
+        </ul>
+        {{ pagination.footer(medias) }}
+    {% endif %}
+</div>

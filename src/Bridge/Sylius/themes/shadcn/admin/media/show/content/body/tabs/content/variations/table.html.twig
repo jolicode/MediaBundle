@@ -1,0 +1,72 @@
+{% import '@SyliusShadcnAdminUi/shared/helper/button.html.twig' as button %}
+{% import '@SyliusShadcnAdminUi/shared/helper/field/boolean.html.twig' as boolean %}
+
+{% trans_default_domain 'JoliMediaSyliusBundle' %}
+
+{% set config = hookable_metadata.context.config %}
+{% set media = hookable_metadata.context.media %}
+{% set show_stored = config.isVisible('show_variations_stored') %}
+{% set head_class = 'h-10 px-2 text-start align-middle font-medium whitespace-nowrap' %}
+
+<div class="-mx-(--card-spacing) -my-(--card-spacing) overflow-x-auto">
+    <table class="w-full text-sm">
+        <thead class="border-b bg-muted/30">
+            <tr>
+                <th data-column="name" class="{{ head_class }}">{{ 'variation.label'|trans }}</th>
+                {% if show_stored %}
+                    <th data-column="stored" class="{{ head_class }}">{{ 'variation.stored'|trans }}</th>
+                {% endif %}
+                <th data-column="file-size" class="{{ head_class }}">{{ 'media.size.label_long'|trans }}</th>
+                <th data-column="dimensions" class="{{ head_class }}">{{ 'media.dimensions'|trans }}</th>
+                <th data-column="url" class="{{ head_class }}">URL</th>
+                <th data-column="actions" class="{{ head_class }}">{{ 'action.entity_actions'|trans }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for variation in media.variations %}
+                {% set name = variation.variation.name %}
+                {% if config.isVisible('show_variations_list_admin_variations') or not (name starts with 'joli-media-easy-admin' or name starts with 'joli-media-sonata-admin') %}
+                    {% set dimensions = variation.isStored ? variation.pixelDimensions : null %}
+                    <tr class="border-b transition-colors last:border-0 hover:bg-muted/50">
+                        <th data-column="name" class="p-2 text-start font-medium">{{ name }}</th>
+                        {% if show_stored %}
+                            <td data-column="stored" class="p-2">{{ boolean.default(variation.isStored) }}</td>
+                        {% endif %}
+                        <td data-column="file-size" class="p-2 whitespace-nowrap">
+                            {{ variation.isStored ? variation.fileSize|joli_media_admin_readable_filesize : 'N/A' }}
+                        </td>
+                        <td data-column="dimensions" class="p-2 whitespace-nowrap">
+                            {{ dimensions.width is defined ? dimensions.width ~ 'x' ~ dimensions.height : 'N/A' }}
+                        </td>
+                        <td data-column="url" class="min-w-64 p-2">
+                            <a href="{{ variation.url }}" id="media-{{ name }}-url" class="hover:underline"><code class="long-text-break text-xs">{{ variation.url }}</code></a>
+                        </td>
+                        <td data-column="actions" class="p-2">
+                            <div class="flex items-center gap-0.5">
+                                {{ button.default({
+                                    url: variation.url,
+                                    size: 'small',
+                                    variant: 'ghost',
+                                    icon: 'tabler:copy',
+                                    icon_only: true,
+                                    text: 'action.copy'|trans,
+                                    attr: { 'data-clipboard-target': '#media-' ~ name ~ '-url' },
+                                }) }}
+                                {% if config.isVisible('show_variations_action_regenerate') and joli_media_admin_is_granted('REGENERATE_VARIATION', path: media.path, variation: name) %}
+                                    {{ button.default({
+                                        url: path('joli_media_sylius_admin_regenerate_variation', { key: media.path, variation: name }),
+                                        size: 'small',
+                                        variant: 'ghost',
+                                        icon: 'tabler:refresh',
+                                        icon_only: true,
+                                        text: 'action.regenerate'|trans,
+                                    }) }}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

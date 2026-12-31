@@ -5,7 +5,12 @@
         "/bundles/jolimediasylius/joli-media-sylius-admin.91d07566.css"
       ],
       "js": [
-        "/bundles/jolimediasylius/joli-media-sylius-admin.be7cf3be.js"
+        "/bundles/jolimediasylius/joli-media-sylius-admin.87126444.js"
+      ]
+    },
+    "joli-media-sylius-admin-shadcn": {
+      "css": [
+        "/bundles/jolimediasylius/joli-media-sylius-admin-shadcn.7dc2d0a6.css"
       ]
     }
   }

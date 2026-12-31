@@ -1,0 +1,12 @@
+{% import '@JoliMediaSylius/admin/shared/helper/name_field.html.twig' as name_field %}
+
+{% set key = app.request.attributes.get('key', '') %}
+{% set message = 'directory.name'|trans(domain: 'JoliMediaSyliusBundle') %}
+
+{% if key != '' %}
+    <form data-component="directory-rename-form" action="{{ path('joli_media_sylius_admin_rename_directory') }}" method="POST" hidden>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('media_rename_directory') }}">
+        <input type="hidden" name="oldPath" value="{{ key }}">
+        {{ name_field.render('directory-rename', 'action.rename'|trans(domain: 'JoliMediaSyliusBundle'), { value: key|joli_media_admin_basename, placeholder: message, 'aria-label': message }) }}
+    </form>
+{% endif %}

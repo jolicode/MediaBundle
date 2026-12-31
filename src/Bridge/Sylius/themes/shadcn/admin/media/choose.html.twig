@@ -1,0 +1,139 @@
+{% import '@JoliMediaSylius/admin/shared/helper/name_field.html.twig' as name_field %}
+{% import '@JoliMediaSylius/admin/shared/helper/pagination.html.twig' as pagination %}
+{% import '@SyliusShadcnAdminUi/shared/helper/button.html.twig' as button %}
+
+{% trans_default_domain 'JoliMediaSyliusBundle' %}
+
+<meta name="current-key" content="{{ current_key }}">
+
+<div data-component="media-tools">
+    <div class="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
+        <div class="folder-modal-breadcrumb" data-component="folder-breadcrumb">
+            {% if current_key %}
+                {% set parts = current_key|split('/') %}
+                <a href="{{ path('joli_media_sylius_admin_choose') }}" data-folder-path="">
+                    {{ 'media_library'|trans }}
+                </a>
+                {% for part in parts %}
+                    {% if part %}
+                        <span class="breadcrumb-separator">/</span>
+                        {% set path_so_far = parts|slice(0, loop.index)|join('/') %}
+                        {% if loop.last %}
+                            <span class="breadcrumb-current">{{ part }}</span>
+                        {% else %}
+                            <a href="{{ path('joli_media_sylius_admin_choose', { key: path_so_far }) }}" data-folder-path="{{ path_so_far }}">{{ part }}</a>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <span class="breadcrumb-current">{{ 'media_library'|trans }}</span>
+            {% endif %}
+        </div>
+        <div class="flex gap-2">
+            {{ button.primary({
+                url: '#',
+                icon: 'tabler:plus',
+                text: 'media.add'|trans,
+                attr: { 'data-component': 'media-add' },
+            }) }}
+            {{ button.default({
+                icon: 'tabler:folder-plus',
+                icon_only: true,
+                text: 'directory.create'|trans,
+                attr: { 'data-component': 'directory-create' },
+            }) }}
+        </div>
+    </div>
+
+    <form class="mb-4 flex max-w-md items-center gap-2" data-component="media-search">
+        <twig:shadcn:Input type="search" data-component="media-search-input" aria-label="{{ 'media.search_label'|trans }}" placeholder="{{ 'media.search_label'|trans }}" value="{{ search }}" autocomplete="off" />
+        {{ button.default({ type: 'submit', icon: 'tabler:search', text: 'action.search'|trans }) }}
+    </form>
+
+    <form class="mb-4"
+          data-component="directory-create-form"
+          action="{{ path('joli_media_sylius_admin_create_directory') }}"
+          method="POST"
+          hidden
+    >
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token_create }}">
+        <input type="hidden" name="parentPath" data-component="directory-create-parent-path" value="{{ current_key }}">
+        <input type="hidden" name="_search" data-component="directory-create-search" value="{{ search }}">
+        {{ name_field.render('directory-create', 'sylius.ui.create'|trans(domain: 'messages'), { name: 'name', placeholder: 'directory.name'|trans, 'aria-label': 'directory.name'|trans }) }}
+    </form>
+
+    <div class="uploader-container mb-4" data-component="uploader-container">
+        {{ form_start(create_media_form, { attr: {
+            class: 'uploader',
+            'data-component': 'uploader',
+            'data-uploader-config': config.uploadOptions|json_encode(constant('JSON_THROW_ON_ERROR')),
+        } }) }}
+        {{ form_widget(create_media_form.path) }}
+        {{ form_widget(create_media_form.file, { attr: { class: 'uploader-hidden-input' } }) }}
+        {{ form_widget(create_media_form._token) }}
+        <div class="uploader-preview-template" data-component="uploader-preview-template">
+            {{ include('@JoliMediaSylius/uploaded_file_preview.html.twig') }}
+        </div>
+        {{ form_end(create_media_form) }}
+    </div>
+
+    <div class="gallery">
+        {% if current_key %}
+            <ul class="gallery-grid gallery-grid--folders">
+                {% set parent_key = current_key|split('/')|slice(0, -1)|join('/') %}
+                <li class="gallery-grid-item gallery-grid-item--back">
+                    <a href="{{ path('joli_media_sylius_admin_choose', { key: parent_key }) }}" class="gallery-grid-item__link" data-folder-path="{{ parent_key }}">
+                        <span class="gallery-grid-item__icon">{{ ux_icon('tabler:folder-up') }}</span>
+                        <span class="gallery-grid-item__name">{{ 'action.parent'|trans }}</span>
+                    </a>
+                </li>
+            </ul>
+        {% endif %}
+
+        {% if directories|length > 0 %}
+            <ul class="gallery-grid gallery-grid--folders">
+                {% for directory in directories %}
+                    <li class="gallery-grid-item" {{ sylius_test_html_attribute('directory-row') }}>
+                        <a href="{{ path('joli_media_sylius_admin_choose', { key: directory }) }}" class="gallery-grid-item__link" data-folder-path="{{ directory }}">
+                            <span class="gallery-grid-item__icon">
+                                {{ ux_icon('tabler:folder') }}
+                            </span>
+                            <span class="gallery-grid-item__name">{{ directory|split('/')|last }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <ul class="gallery-grid gallery-grid--files">
+        {% for media in medias %}
+            {% if media.isStored %}
+                <li class="gallery-grid-item" {{ sylius_test_html_attribute('row') }}>
+                    <a class="gallery-grid-item__link"
+                       href="#"
+                       data-media-folder="{{ current_key }}"
+                       data-media-url="{{ media.path }}"
+                       data-media-full-url="{{ media.url }}"
+                       data-media-type="{{ media.fileType }}"
+                       data-media-template="{{ include('@JoliMediaSylius/_preview.html.twig', { media: media, className: 'media-preview' })|escape }}"
+                       data-media-original-template="{{ include('@JoliMediaSylius/_preview.html.twig', { media: media, variation: false })|escape }}"
+                    >
+                        <span class="media-preview">
+                            {{ include('@JoliMediaSylius/_as_image.html.twig', { media: media, skipAutoDimensions: true }) }}
+                        </span>
+                        <span class="gallery-grid-item__name">{{ media.filename }}</span>
+                    </a>
+                </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if medias is empty and directories is empty %}
+            <li class="flex items-center gap-2 text-muted-foreground">
+                {{ ux_icon('tabler:info-circle', { class: 'size-4' }) }} {{ 'no_file_found'|trans }}
+            </li>
+        {% endif %}
+        </ul>
+
+        {{ pagination.footer(medias) }}
+    </div>
+</div>

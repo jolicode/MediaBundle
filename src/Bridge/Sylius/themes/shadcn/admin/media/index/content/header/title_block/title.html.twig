@@ -1,0 +1,11 @@
+{% import '@SyliusShadcnAdminUi/shared/helper/header.html.twig' as header %}
+
+{% trans_default_domain 'JoliMediaSyliusBundle' %}
+
+{% set title = hookable_metadata.configuration.title|default(null) %}
+{% set subheader = hookable_metadata.configuration.subheader|default(null) %}
+{% set icon = hookable_metadata.configuration.icon|default(null) %}
+
+<div class="min-w-0 flex-1">
+    {{ header.h1(title|trans, icon, subheader|trans) }}
+</div>

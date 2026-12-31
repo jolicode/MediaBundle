@@ -1,0 +1,22 @@
+{# A text input followed by its "submit" and "cancel" buttons, used to create or rename a media or a directory. #}
+{% macro render(component, submit_label, attributes = { }) %}
+    {% import '@SyliusShadcnAdminUi/shared/helper/button.html.twig' as button %}
+
+    {% trans_default_domain 'JoliMediaSyliusBundle' %}
+
+    <div class="flex w-full max-w-sm items-center gap-1.5">
+        <twig:shadcn:Input type="text" data-component="{{ component }}-input" {{ ...attributes }} />
+        {{ button.primary({
+            type: 'submit',
+            icon: 'tabler:check',
+            icon_only: true,
+            text: submit_label,
+        }) }}
+        {{ button.default({
+            icon: 'tabler:x',
+            icon_only: true,
+            text: 'action.cancel'|trans,
+            attr: { 'data-component': component ~ '-cancel' },
+        }) }}
+    </div>
+{% endmacro %}
