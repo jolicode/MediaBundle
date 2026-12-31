@@ -9,6 +9,7 @@ use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Model\MediaVariation;
 use JoliCode\MediaBundle\Model\NullMedia;
 use JoliCode\MediaBundle\Processor\ProcessorContainer;
+use JoliCode\MediaBundle\Rasterizer\RasterizerInterface;
 use JoliCode\MediaBundle\Variation\Variation;
 use League\Flysystem\PathTraversalDetected;
 use League\Flysystem\WhitespacePathNormalizer;
@@ -50,28 +51,7 @@ readonly class Resolver
             $variation = $media->getLibrary()->getVariationContainer()->get($variation);
         }
 
-        $mediaFormat = $media->getFormat();
-
-        if (!$this->acceptsFormat($variation, $mediaFormat)) {
-            return null;
-        }
-
-        $outputFormat = $variation->getFormat()->value ?? $mediaFormat;
-        $outputFormats = [$outputFormat];
-
-        if ($fallbackOutputFormat = Format::fromName($outputFormat)?->getFallbackOutputFormat()?->value) {
-            $outputFormats[] = $fallbackOutputFormat;
-        }
-
-        foreach ($outputFormats as $outputFormat) {
-            $processors = $this->processorContainer->getProcessors($mediaFormat, $outputFormat, $variation);
-
-            if ([] !== $processors) {
-                return $outputFormat;
-            }
-        }
-
-        return null;
+        return $variation->guessOutputFormat($media->getFormat(), $this->processorContainer);
     }
 
     /**
@@ -91,13 +71,25 @@ readonly class Resolver
             return false;
         }
 
+        $isRasterized = $this->processorContainer->getRasterizer($mediaFormat) instanceof RasterizerInterface;
+
+        // not submitted again until it changes
+        if ($isRasterized && $this->processorContainer->hasRasterizationFailed($media)) {
+            return false;
+        }
+
         if (null === $variation) {
             return true;
         }
 
         $variation = $this->getVariation($variation, $media->getLibrary()->getName());
 
-        return $this->processorContainer->canProcessInputFormat($mediaFormat, $variation) && $this->acceptsFormat($variation, $mediaFormat);
+        if (!$this->processorContainer->canProcessInputFormat($mediaFormat, $variation) || !$variation->acceptsFormat($mediaFormat, $this->processorContainer)) {
+            return false;
+        }
+
+        // the rasterization is costly: only run it for a variation that can be generated
+        return !$isRasterized || null !== $variation->guessOutputFormat($mediaFormat, $this->processorContainer);
     }
 
     /**
@@ -210,11 +202,6 @@ readonly class Resolver
         }
 
         return $this->resolveMediaVariation($media, $variation, $libraryName);
-    }
-
-    private function acceptsFormat(Variation $variation, string $mediaFormat): bool
-    {
-        return $variation->rasterizesSvg() || Format::SVG !== Format::fromName($mediaFormat);
     }
 
     private function getVariation(Variation|string $variation, ?string $libraryName = null): Variation

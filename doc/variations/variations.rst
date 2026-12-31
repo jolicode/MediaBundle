@@ -176,6 +176,13 @@ If not defined (or set to ``null``), the value of the ``rasterize_svg`` option d
                             heighten:
                                 height: 168
 
+use_rasterizers
+~~~~~~~~~~~~~~~
+
+This is a boolean that defines whether the variation applies to the media that a `rasterizer <rasterizers.rst>`_ handles, such as the videos. When it is ``false``, the variation is not generated for these media, and the Twig components output their original file instead.
+
+If not defined (or set to ``null``), the value of the ``use_rasterizers`` option defined in the library configuration, ``true`` by default, is used instead. The variation clones inherit the value of the variation they are cloned from. See `Keeping a variation for the images <rasterizers.rst#keeping-a-variation-for-the-images>`_.
+
 transformers
 ~~~~~~~~~~~~
 

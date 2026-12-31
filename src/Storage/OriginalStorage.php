@@ -560,6 +560,14 @@ class OriginalStorage
         return null;
     }
 
+    /**
+     * @return resource
+     */
+    public function readStream(string $path)
+    {
+        return $this->filesystem->readStream($this->strategy->getPath($path));
+    }
+
     public function setLibrary(Library $library): void
     {
         $this->library = $library;

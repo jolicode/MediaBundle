@@ -14,7 +14,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'joli:media:debug:processors',
-    description: 'Display the pre-processors, processors and post-processors, and whether their binaries are available',
+    description: 'Display the rasterizers, pre-processors, processors and post-processors, and whether their binaries are available',
 )]
 class ProcessorsCommand extends Command
 {
@@ -43,11 +43,30 @@ class ProcessorsCommand extends Command
 
         $ioStyle->title('JoliMedia processing chain');
 
+        $this->displayRasterizers($ioStyle, $status);
         $this->displayPreProcessors($ioStyle, $status);
         $this->displayProcessors($ioStyle, $status);
         $this->displayPostProcessors($ioStyle, $status);
 
         return $this->displayDiagnosis($ioStyle, $status, (bool) $input->getOption('no-fail'));
+    }
+
+    private function displayRasterizers(SymfonyStyle $ioStyle, ProcessingChainStatus $status): void
+    {
+        $ioStyle->section('Rasterizers');
+        $rows = [];
+
+        foreach ($status->rasterizers as $rasterizer) {
+            $rows[] = [
+                $rasterizer->name,
+                $this->describeStatus($rasterizer),
+                [] === $rasterizer->inputFormats ? '-' : implode(', ', $rasterizer->inputFormats),
+                [] === $rasterizer->outputFormats ? '-' : implode(', ', $rasterizer->outputFormats),
+                $this->describeBinaries($rasterizer),
+            ];
+        }
+
+        $ioStyle->table(['Name', 'Status', 'Input formats', 'Output format', 'Binaries'], $rows);
     }
 
     private function displayPreProcessors(SymfonyStyle $ioStyle, ProcessingChainStatus $status): void

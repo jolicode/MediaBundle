@@ -140,6 +140,10 @@ joli_media:
 
     processors: ~
 
+    # the videos get variations, generated from one of their frames
+    rasterizers:
+        video: ~
+
 when@wasm:
     joli_media:
         # There is no other process to run in WebAssembly: only Imagine, with
@@ -156,6 +160,9 @@ when@wasm:
                     enabled: false
             imagine:
                 driver: gd
+        # Nor is there any ffmpeg
+        rasterizers:
+            video: false
         # The gd of WebAssembly cannot write AVIF files
         libraries:
             default:

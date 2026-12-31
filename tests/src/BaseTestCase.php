@@ -24,6 +24,7 @@ use JoliCode\MediaBundle\Variation\Variation;
 use JoliCode\MediaBundle\Variation\VariationContainer;
 use League\Flysystem\Filesystem;
 use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
+use League\Flysystem\StorageAttributes;
 use League\Flysystem\UrlGeneration\TemporaryUrlGenerator;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
@@ -294,6 +295,18 @@ class BaseTestCase extends WebTestCase
         });
 
         return $cache;
+    }
+
+    /**
+     * @return string[]
+     */
+    protected function listCacheFiles(): array
+    {
+        return $this->cacheFilesystem->listContents('', true)
+            ->filter(static fn (StorageAttributes $attributes): bool => $attributes->isFile())
+            ->map(static fn (StorageAttributes $attributes): string => $attributes->path())
+            ->toArray()
+        ;
     }
 
     /**

@@ -67,3 +67,32 @@
 .media-preview:not(:has(img)):not(:is(img)) {
   background: var(--media-preview-background-color);
 }
+
+/* the thumbnail of a video is told apart from a picture */
+.media-preview:has(img[data-media-type="video"]) {
+  position: relative;
+}
+
+.media-preview:has(img[data-media-type="video"])::before,
+.media-preview:has(img[data-media-type="video"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+.media-preview:has(img[data-media-type="video"])::before {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 55%);
+}
+
+.media-preview:has(img[data-media-type="video"])::after {
+  width: 0;
+  height: 0;
+  border-width: 0.4rem 0 0.4rem 0.7rem;
+  border-style: solid;
+  border-color: transparent transparent transparent #fff;
+  translate: 0.075rem 0;
+}

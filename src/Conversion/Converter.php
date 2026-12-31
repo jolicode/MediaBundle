@@ -5,10 +5,13 @@ namespace JoliCode\MediaBundle\Conversion;
 use JoliCode\MediaBundle\Library\LibraryContainer;
 use JoliCode\MediaBundle\Model\Media;
 use JoliCode\MediaBundle\Model\MediaVariation;
+use JoliCode\MediaBundle\Processor\ProcessorContainer;
+use JoliCode\MediaBundle\Rasterizer\RasterizerInterface;
 use JoliCode\MediaBundle\Resolver\Resolver;
-use JoliCode\MediaBundle\Transformation\Transformation;
 use JoliCode\MediaBundle\Transformation\TransformationProcessor;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\SharedLockInterface;
 
 readonly class Converter
 {
@@ -17,6 +20,8 @@ readonly class Converter
         private Resolver $resolver,
         private TransformationProcessor $transformationProcessor,
         private ?LoggerInterface $logger = null,
+        private ?LockFactory $lockFactory = null,
+        private ?ProcessorContainer $processorContainer = null,
     ) {
     }
 
@@ -67,13 +72,26 @@ readonly class Converter
             return ConversionResult::AlreadyStored;
         }
 
-        $transformation = new Transformation(
-            $mediaVariation->getMedia()->getBinary(),
-            $mediaVariation,
-        );
-        $mediaVariation->store(
-            $this->transformationProcessor->process($transformation),
-        );
+        $media = $mediaVariation->getMedia();
+        $lock = null;
+
+        // a single rasterization at a time per media: the other requests wait for its variations
+        if ($this->processorContainer?->getRasterizer($media->getFormat()) instanceof RasterizerInterface) {
+            $lock = $this->lockFactory?->createLock('joli_media_rasterization_' . hash('sha256', $media->getLibrary()->getName() . '/' . $media->getPath()));
+            $lock?->acquire(true);
+        }
+
+        try {
+            if (!$force && $lock instanceof SharedLockInterface && $mediaVariation->getStorage()->isStored($media->getPath(), $mediaVariation->getVariation())) {
+                return ConversionResult::AlreadyStored;
+            }
+
+            $mediaVariation->store(
+                $this->transformationProcessor->processMediaVariation($mediaVariation),
+            );
+        } finally {
+            $lock?->release();
+        }
 
         return ConversionResult::Stored;
     }

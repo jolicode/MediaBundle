@@ -171,6 +171,7 @@ class JoliMediaEasyAdminBundle extends AbstractBundle
                     'variations' => [
                         'joli_media_easy_admin' => [
                             'auto_formats' => [],
+                            'use_rasterizers' => true,
                             'pixel_ratios' => [1],
                             'transformers' => [
                                 'resize' => [
@@ -183,6 +184,7 @@ class JoliMediaEasyAdminBundle extends AbstractBundle
                         ],
                         'joli_media_easy_admin_large' => [
                             'auto_formats' => [],
+                            'use_rasterizers' => true,
                             'pixel_ratios' => [1],
                             'transformers' => [
                                 'resize' => [
@@ -195,6 +197,7 @@ class JoliMediaEasyAdminBundle extends AbstractBundle
                         ],
                         'joli_media_easy_admin_small' => [
                             'auto_formats' => [],
+                            'use_rasterizers' => true,
                             'pixel_ratios' => [1],
                             'transformers' => [
                                 'thumbnail' => [

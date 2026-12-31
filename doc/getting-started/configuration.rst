@@ -8,6 +8,7 @@ The bundle can be configured in the ``config/packages/joli_media.yaml`` file wit
 
 - ``libraries``: defines the media libraries configuration
 - ``default_library``: defines the library to use by default
+- ``rasterizers``: enables the `rasterizers <../variations/rasterizers.rst>`_, which give variations to the videos
 - ``pre_processors``: defines the media pre-processors configuration
 - ``processors``: defines the media processors configuration
 - ``post_processors``: defines the media post processors configuration
@@ -49,6 +50,7 @@ A library is defined by a name and contains the multiple information:
 - ``auto_formats`` is a list of formats (default: ``[]``, ``avif`` and ``webp`` are supported) the variations are automatically duplicated into, in addition to their own format. The Twig components output one ``<source>`` tag per format, in this order. See the `Variation configuration <../variations/variations.rst#auto_formats>`_ section for more information. It replaces the ``enable_auto_webp`` boolean, deprecated since 0.13.0
 - ``placeholder`` (default: ``none``) enables a placeholder displayed by the Twig components while an image loads: ``average_color`` fills the image box with the average color of the image, ``thumbhash`` with a tiny blurred preview of it. See the `Twig components documentation <../misc-features/twig-components.rst#placeholders>`_
 - ``rasterize_svg`` is a boolean (default: ``false``) that lets the variations of the library rasterize the SVG media into PNG, WebP, AVIF, JPEG or GIF images - see the `SVG rasterization documentation <../variations/processors.rst#rasterizing-svg-images>`_. Each variation can override it with its own ``rasterize_svg`` attribute.
+- ``use_rasterizers`` is a boolean (default: ``true``) that tells whether the variations of the library apply to the media that a `rasterizer <../variations/rasterizers.rst>`_ handles, such as the videos. Each variation can override it with its own ``use_rasterizers`` attribute.
 - ``pixel_ratios``: an array of pixel ratios (default: ``[1]``) that will be applied by default to all variations. For example, if you define a variation named ``thumbnail`` with a width of ``100px``, and the pixel ratios ``[1, 2]``, two variations will be generated: ``thumbnail`` (100px width) and ``thumbnail@2x`` (200px width). You can override this configuration on each variation.
 
 Processors configuration

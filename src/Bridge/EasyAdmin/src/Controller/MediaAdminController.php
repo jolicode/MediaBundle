@@ -19,6 +19,7 @@ use JoliCode\MediaBundle\Bridge\Security\Voter\AdminAction;
 use JoliCode\MediaBundle\Conversion\Converter;
 use JoliCode\MediaBundle\Exception\ForbiddenPathException;
 use JoliCode\MediaBundle\Exception\MediaInUseException;
+use JoliCode\MediaBundle\Exception\RasterizationFailedException;
 use JoliCode\MediaBundle\Exception\UnprocessableMediaException;
 use JoliCode\MediaBundle\Library\Library;
 use JoliCode\MediaBundle\Library\LibraryContainer;
@@ -412,7 +413,7 @@ class MediaAdminController extends AbstractController
                         'JoliMediaEasyAdminBundle'
                     )
                 );
-            } catch (UnprocessableMediaException) {
+            } catch (RasterizationFailedException|UnprocessableMediaException) {
                 $this->addFlash(
                     'danger',
                     $this->translator->trans(
@@ -628,7 +629,7 @@ class MediaAdminController extends AbstractController
 
             $media = $storage->createMedia($key, $uploadedFile->getContent());
 
-            if (str_starts_with($media->getMimeType(), 'image/')) {
+            if (str_starts_with($media->getMimeType(), 'image/') || $this->resolver->isMediaProcessable($media)) {
                 $adminVariation = $this->getLibrary()->getVariation('joli_media_easy_admin');
                 $thumbnailUrl = $media->createVariation($adminVariation)->getUrl();
             } else {

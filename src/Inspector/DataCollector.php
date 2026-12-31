@@ -109,7 +109,7 @@ class DataCollector extends AbstractDataCollector
     }
 
     /**
-     * @return array{preProcessors: array<int, array<string, mixed>>, processors: array<int, array<string, mixed>>, postProcessors: array<int, array<string, mixed>>, brokenProcessorsCount: int, limitedToWebp: bool}|null
+     * @return array{rasterizers: array<int, array<string, mixed>>, preProcessors: array<int, array<string, mixed>>, processors: array<int, array<string, mixed>>, postProcessors: array<int, array<string, mixed>>, brokenProcessorsCount: int, limitedToWebp: bool}|null
      */
     public function getProcessors(): ?array
     {
@@ -142,7 +142,7 @@ class DataCollector extends AbstractDataCollector
     /**
      * The binaries are checked now: the profile is read later, possibly from another machine.
      *
-     * @return array{preProcessors: array<int, array<string, mixed>>, processors: array<int, array<string, mixed>>, postProcessors: array<int, array<string, mixed>>, brokenProcessorsCount: int, limitedToWebp: bool}|null
+     * @return array{rasterizers: array<int, array<string, mixed>>, preProcessors: array<int, array<string, mixed>>, processors: array<int, array<string, mixed>>, postProcessors: array<int, array<string, mixed>>, brokenProcessorsCount: int, limitedToWebp: bool}|null
      */
     private function collectProcessingChain(): ?array
     {
@@ -165,6 +165,7 @@ class DataCollector extends AbstractDataCollector
         ];
 
         return [
+            'rasterizers' => array_map($flatten, $status->rasterizers),
             'preProcessors' => array_map($flatten, $status->preProcessors),
             'processors' => array_map($flatten, $status->processors),
             'postProcessors' => array_map($flatten, $status->postProcessors),

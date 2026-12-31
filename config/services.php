@@ -63,6 +63,7 @@ use JoliCode\MediaBundle\Transformer\Widen;
 use JoliCode\MediaBundle\Twig\Components\Img;
 use JoliCode\MediaBundle\Twig\Components\Picture;
 use JoliCode\MediaBundle\Twig\Components\Source;
+use JoliCode\MediaBundle\Twig\Components\Video;
 use JoliCode\MediaBundle\Twig\JoliMediaExtension;
 use JoliCode\MediaBundle\Validator\MediaValidator;
 use JoliCode\MediaBundle\Variation\Variation;
@@ -162,6 +163,8 @@ return static function (ContainerConfigurator $container): void {
             '$resolver' => service('joli_media.resolver'),
             '$transformationProcessor' => service('joli_media.transformation_processor'),
             '$logger' => service('logger')->ignoreOnInvalid(),
+            '$lockFactory' => service('lock.factory')->ignoreOnInvalid(),
+            '$processorContainer' => service('joli_media.processor_container'),
         ])
         ->public()
         ->alias(Converter::class, 'joli_media.converter')
@@ -182,6 +185,7 @@ return static function (ContainerConfigurator $container): void {
             '$preProcessors' => tagged_iterator('joli_media.pre_processor'),
             '$processorDiagnostics' => abstract_arg('processor diagnostics'),
             '$postProcessorDiagnostics' => abstract_arg('post-processor diagnostics'),
+            '$rasterizerDiagnostics' => abstract_arg('rasterizer diagnostics'),
         ])
 
         ->set('joli_media.data_collector.transformation_data_holder', TransformationDataHolder::class)
@@ -343,7 +347,16 @@ return static function (ContainerConfigurator $container): void {
             '$logger' => service('logger')->ignoreOnInvalid(),
         ])
 
+        ->set('joli_media.rasterization_failure_cache')
+        ->parent('cache.app')
+        ->tag('cache.pool')
+
         ->set('joli_media.processor_container', ProcessorContainer::class)
+        ->args([
+            '$rasterizers' => tagged_iterator('joli_media.rasterizer'),
+            '$rasterizationFailureCache' => service('joli_media.rasterization_failure_cache'),
+        ])
+        ->tag('kernel.reset', ['method' => 'reset'])
 
         // post-processors
         ->set('.joli_media.post_processor.gifsicle', GifsiclePostProcessor::class)
@@ -595,6 +608,14 @@ return static function (ContainerConfigurator $container): void {
         ->set('joli_media.twig.component.source', Source::class)
         ->args([
             '$srcsetBuilder' => service('joli_media.srcset_builder'),
+            '$logger' => service('logger')->ignoreOnInvalid(),
+        ])
+        ->tag('twig.component')
+
+        ->set('joli_media.twig.component.video', Video::class)
+        ->args([
+            '$resolver' => service('joli_media.resolver'),
+            '$libraries' => service('joli_media.library_container'),
             '$logger' => service('logger')->ignoreOnInvalid(),
         ])
         ->tag('twig.component')

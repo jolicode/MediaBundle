@@ -7,6 +7,7 @@ use JoliCode\MediaBundle\Bridge\Sylius\Config\Config;
 use JoliCode\MediaBundle\Bridge\Validator\AcceptedExtension;
 use JoliCode\MediaBundle\Conversion\Converter;
 use JoliCode\MediaBundle\Exception\ForbiddenPathException;
+use JoliCode\MediaBundle\Exception\RasterizationFailedException;
 use JoliCode\MediaBundle\Exception\UnprocessableMediaException;
 use JoliCode\MediaBundle\Library\Library;
 use JoliCode\MediaBundle\Library\LibraryContainer;
@@ -379,7 +380,7 @@ class MediaAdminController extends AbstractController
                         'JoliMediaEasyAdminBundle'
                     )
                 );
-            } catch (UnprocessableMediaException) {
+            } catch (RasterizationFailedException|UnprocessableMediaException) {
                 $this->addFlash(
                     'danger',
                     $this->translator->trans(
@@ -578,7 +579,7 @@ class MediaAdminController extends AbstractController
 
             unlink($uploadedFile->getRealPath());
 
-            if (str_starts_with($media->getMimeType(), 'image/')) {
+            if (str_starts_with($media->getMimeType(), 'image/') || $this->resolver->isMediaProcessable($media)) {
                 $adminVariation = $this->getLibrary()->getVariation('joli_media_sylius_admin');
                 $thumbnailUrl = $media->createVariation($adminVariation)->getUrl();
             } else {

@@ -15,6 +15,7 @@ RUN apt-get update \
         cmake \
         wget \
         exiftran \
+        ffmpeg \
         file \
         gifsicle \
         imagemagick \

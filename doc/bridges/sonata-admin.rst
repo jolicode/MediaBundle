@@ -12,6 +12,8 @@ The ``JoliMediaBundle`` provides seamless integration with `Sonata Admin <https:
 .. image:: ../images/bridges/sonata-admin/list-view.png
    :alt: The Sonata Admin media library list view
 
+When the `video rasterizer <../variations/rasterizers.rst>`_ is enabled, the videos are displayed with their thumbnail, which is also the poster of the video player.
+
 Enabling the Sonata Admin Integration
 -------------------------------------
 

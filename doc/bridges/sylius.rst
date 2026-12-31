@@ -12,6 +12,8 @@ The ``JoliMediaBundle`` provides seamless integration with `Sylius <https://syli
 .. image:: ../images/bridges/sylius/list-view.png
    :alt: The Sylius media library list view
 
+When the `video rasterizer <../variations/rasterizers.rst>`_ is enabled, the videos are displayed with their thumbnail, which is also the poster of the video player.
+
 Enabling the Sylius Integration
 -------------------------------
 

@@ -195,6 +195,16 @@ class Media implements StorableInterface
     }
 
     /**
+     * Reads the file without loading it in memory, unlike getBinary().
+     *
+     * @return resource
+     */
+    public function readStream()
+    {
+        return $this->storage->readStream($this->path);
+    }
+
+    /**
      * @return string|null the ThumbHash of the image, as a base64 string
      */
     public function getThumbHash(): ?string

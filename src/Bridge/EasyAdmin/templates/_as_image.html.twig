@@ -1,11 +1,12 @@
 {%- trans_default_domain 'JoliMediaEasyAdminBundle' -%}
 
-{%- if media.fileType == 'image' -%}
+{%- if media.fileType == 'image' or (joli_media_admin_has_thumbnail(media) and not (variation is defined and variation == false)) -%}
     <twig:joli:Img
         media="{{ media }}"
         class="{{ className|default(null) }}"
         variation="{{ variation is defined and variation == false ? null : variation|default('joli_media_easy_admin') }}"
         skipAutoDimensions="{{ skipAutoDimensions|default(false) }}"
+        data-media-type="{{ media.fileType }}"
     />
 {%- else -%}
     {%- if media.filetype == 'pdf' -%}

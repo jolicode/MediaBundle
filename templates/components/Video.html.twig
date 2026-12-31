@@ -1,0 +1,19 @@
+{%- set defaults = this.attributeDefaults -%}
+{%- if attributes.has('autoplay') -%}
+    {%- set defaults = defaults|merge({ muted: true, playsinline: true }) -%}
+{%- endif -%}
+<video
+    {{- attributes.defaults(defaults) }}
+    {% if this.poster is not null -%}
+        poster="{{ this.poster }}"
+    {% endif %}
+    {% if this.width is not null -%}
+        width="{{ this.width }}"
+    {% endif %}
+    {% if this.height is not null -%}
+        height="{{ this.height }}"
+    {% endif %}
+>
+    <source src="{{ this.path }}"{% if this.type is not null %} type="{{ this.type }}"{% endif %}>
+    {% block content %}{% endblock %}
+</video>

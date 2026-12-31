@@ -14,7 +14,7 @@ It provides:
 
 - a `media library <bridges/index.rst>`_ for `EasyAdmin <bridges/easy-admin.rst>`_, `SonataAdmin <bridges/sonata-admin.rst>`_ and `Sylius <bridges/sylius.rst>`_, with a media picker for your forms
 - a storage layer built on `Flysystem <storage/storage.rst>`_, for local files as well as object storages
-- `variations <variations/variations.rst>`_ that resize, crop and convert the images, then `optimize <variations/post-processors.rst>`_ their size
+- `variations <variations/variations.rst>`_ that resize, crop and convert the images, and the `frames of the videos <variations/rasterizers.rst>`_, then `optimize <variations/post-processors.rst>`_ their size
 - `Twig components <misc-features/twig-components.rst>`_ that output ``<img>`` and ``<picture>`` tags, with their ``srcset`` and dimensions
 - the `generation of URLs <misc-features/url-generation.rst>`_ and `srcset attributes <misc-features/srcset.rst>`_ from your own code
 - a `Doctrine column type <misc-features/using-in-doctrine-entities.rst>`_ to link media to your entities

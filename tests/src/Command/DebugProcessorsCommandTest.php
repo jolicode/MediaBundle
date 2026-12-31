@@ -11,6 +11,8 @@ use JoliCode\MediaBundle\Processor\Cwebp;
 use JoliCode\MediaBundle\Processor\Gifsicle;
 use JoliCode\MediaBundle\Processor\Imagine;
 use JoliCode\MediaBundle\Processor\ProcessorContainer;
+use JoliCode\MediaBundle\Rasterizer\VideoRasterizer;
+use JoliCode\MediaBundle\Tests\Rasterizer\StubRasterizer;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -57,6 +59,50 @@ class DebugProcessorsCommandTest extends TestCase
         self::assertStringContainsString('avif, gif, jpeg, png, webp', $commandTester->getDisplay());
         self::assertStringNotContainsString('can only output', $commandTester->getDisplay());
         self::assertStringContainsString('Every registered processor has its binaries available', $commandTester->getDisplay());
+    }
+
+    public function testItDisplaysTheRasterizers(): void
+    {
+        $processorContainer = new ProcessorContainer([new VideoRasterizer(\PHP_BINARY), new StubRasterizer(null)]);
+        $processorContainer->add('imagine', new Imagine(new ImagickImagine()));
+
+        $commandTester = $this->createCommandTester($processorContainer, self::DIAGNOSTICS, rasterizerDiagnostics: [
+            'video' => ['binaries' => ['ffmpeg' => \PHP_BINARY], 'unavailabilityReason' => null],
+        ]);
+
+        self::assertSame(Command::SUCCESS, $commandTester->execute([]));
+        self::assertStringContainsString('Rasterizers', $commandTester->getDisplay());
+        self::assertStringContainsString('ffmpeg: ' . \PHP_BINARY, $commandTester->getDisplay());
+        self::assertStringContainsString('stub', $commandTester->getDisplay());
+        self::assertStringContainsString('Input formats', $commandTester->getDisplay());
+        self::assertStringContainsString('3g2, 3gp, asf', $commandTester->getDisplay());
+    }
+
+    public function testItReportsTheVideoRasterizerWhenItIsNotEnabled(): void
+    {
+        $processorContainer = new ProcessorContainer();
+        $processorContainer->add('imagine', new Imagine(new ImagickImagine()));
+
+        $commandTester = $this->createCommandTester($processorContainer, self::DIAGNOSTICS, rasterizerDiagnostics: [
+            'video' => ['binaries' => ['ffmpeg' => '/nonexistent/ffmpeg'], 'unavailabilityReason' => 'it is not enabled in the "joli_media.rasterizers.video" configuration'],
+        ]);
+
+        // a missing binary only matters once the rasterizer is enabled
+        self::assertSame(Command::SUCCESS, $commandTester->execute([]));
+        self::assertStringContainsString('joli_media.rasterizers.video', $commandTester->getDisplay());
+    }
+
+    public function testItFailsWhenTheVideoRasterizerPointsAtAMissingBinary(): void
+    {
+        $processorContainer = new ProcessorContainer([new VideoRasterizer('/nonexistent/ffmpeg')]);
+        $processorContainer->add('imagine', new Imagine(new ImagickImagine()));
+
+        $commandTester = $this->createCommandTester($processorContainer, self::DIAGNOSTICS, rasterizerDiagnostics: [
+            'video' => ['binaries' => ['ffmpeg' => '/nonexistent/ffmpeg'], 'unavailabilityReason' => null],
+        ]);
+
+        self::assertSame(Command::FAILURE, $commandTester->execute([]));
+        self::assertStringContainsString('rasterizer "video": /nonexistent/ffmpeg', $commandTester->getDisplay());
     }
 
     public function testItFailsWhenARegisteredProcessorPointsAtAMissingBinary(): void
@@ -114,8 +160,9 @@ class DebugProcessorsCommandTest extends TestCase
     /**
      * @param array<string, array{binaries: array<string, string>, unavailabilityReason: string|null}>                              $diagnostics
      * @param array<string, array{binaries: array<string, string>, unavailabilityReason: string|null, disabledReason: string|null}> $postProcessorDiagnostics
+     * @param array<string, array{binaries: array<string, string>, unavailabilityReason: string|null}>                              $rasterizerDiagnostics
      */
-    private function createCommandTester(ProcessorContainer $processorContainer, array $diagnostics, PostProcessorContainer $postProcessorContainer = new PostProcessorContainer(), array $postProcessorDiagnostics = []): CommandTester
+    private function createCommandTester(ProcessorContainer $processorContainer, array $diagnostics, PostProcessorContainer $postProcessorContainer = new PostProcessorContainer(), array $postProcessorDiagnostics = [], array $rasterizerDiagnostics = []): CommandTester
     {
         return new CommandTester(new ProcessorsCommand(new ProcessingChainInspector(
             $processorContainer,
@@ -123,6 +170,7 @@ class DebugProcessorsCommandTest extends TestCase
             [],
             $diagnostics,
             $postProcessorDiagnostics,
+            $rasterizerDiagnostics,
         )));
     }
 }

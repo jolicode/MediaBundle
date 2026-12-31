@@ -61,7 +61,8 @@ class TransformationDataHolder
             );
             $this->data[$key]['duration'] = $this->getStopWatchEvent()?->getDuration();
 
-            if ('image' === $this->data[$key]['fileType']) {
+            // the variation of a rasterized media, such as a video, is an image too
+            if (str_starts_with($binary->getMimeType(), 'image/')) {
                 $pixelDimensions = $binary->getPixelDimensions();
                 $this->data[$key]['outputFileSize'] = $binary->getContentSize();
 
@@ -120,6 +121,17 @@ class TransformationDataHolder
             'operation' => $description,
             'duration' => $this->getStopWatchEvent()?->getLastPeriod()?->getDuration(),
             'metadata' => $this->parsePostProcessorMetadata($metadata),
+        ];
+    }
+
+    public function addRasterizerStep(MediaVariation $mediaVariation, string $rasterizerName, bool $reused = false): void
+    {
+        $this->getStopWatchEvent()?->lap();
+
+        $this->data[$this->getKey($mediaVariation)]['steps'][] = [
+            'operation' => \sprintf($reused ? 'Reused the image of the "%s" rasterizer' : 'Executed the "%s" rasterizer', $rasterizerName),
+            'duration' => $this->getStopWatchEvent()?->getLastPeriod()?->getDuration(),
+            'metadata' => [],
         ];
     }
 
