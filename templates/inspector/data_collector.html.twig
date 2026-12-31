@@ -18,6 +18,33 @@
                 border-top: none;
             }
         }
+        #collector-content .jolicode-media-bundle .table-processors {
+            table-layout: fixed;
+
+            th, td {
+                overflow-wrap: break-word;
+            }
+
+            th:nth-child(1) {
+                width: 23%;
+            }
+
+            th:nth-child(2) {
+                width: 13%;
+            }
+
+            th:nth-child(3) {
+                width: 24%;
+            }
+
+            th:nth-child(4) {
+                width: 15%;
+            }
+
+            th:nth-child(5) {
+                width: 25%;
+            }
+        }
         #collector-content .jolicode-media-bundle .cell-right {
             text-align: right;
         }
@@ -418,7 +445,7 @@
                                     <p>None is registered.</p>
                                 </div>
                             {% else %}
-                                <table>
+                                <table class="table-processors">
                                     <thead>
                                         <tr>
                                             <th scope="col" class="key">Name</th>
