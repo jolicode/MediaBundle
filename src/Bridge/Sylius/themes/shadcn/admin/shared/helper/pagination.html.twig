@@ -1,0 +1,12 @@
+{% macro footer(medias, class = '') %}
+    {% import '@SyliusShadcnAdminUi/shared/helper/pagination.html.twig' as pagination %}
+
+    <div class="{{ ('flex flex-wrap items-center gap-2 ' ~ class)|trim }}">
+        <div class="text-muted-foreground">{{ pagination.results_count(medias) }}</div>
+        <div class="ms-auto" data-component="pagination">
+            {% if medias.haveToPaginate %}
+                {{ pagination.simple(medias) }}
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}

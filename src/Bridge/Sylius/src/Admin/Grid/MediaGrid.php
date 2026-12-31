@@ -41,11 +41,15 @@ final readonly class MediaGrid
                     ->withOptions(['vars' => [
                         'th_class' => 'text-center',
                         'td_class' => 'text-center',
+                        'mobile' => 'meta',
                     ]]),
                 TwigField::create('path', '@JoliMediaSylius/admin/media/grid/field/path.html.twig')
                     ->setPath('.')
                     ->setLabel($this->trans('media.name'))
-                    ->setSortable(true),
+                    ->setSortable(true)
+                    ->withOptions(['vars' => [
+                        'mobile' => 'title',
+                    ]]),
                 TwigField::create('fileType', '@JoliMediaSylius/admin/media/grid/field/file_type.html.twig')
                     ->setLabel($this->trans('media.type.label')),
                 TwigField::create('fileSize', '@JoliMediaSylius/admin/media/grid/field/file_size.html.twig')

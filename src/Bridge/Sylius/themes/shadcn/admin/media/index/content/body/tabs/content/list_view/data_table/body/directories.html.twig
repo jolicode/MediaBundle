@@ -1,0 +1,70 @@
+{% import '@JoliMediaSylius/admin/shared/helper/delete_modal.html.twig' as delete_modal %}
+{% import '@JoliMediaSylius/admin/shared/helper/name_field.html.twig' as name_field %}
+{% import '@SyliusShadcnAdminUi/shared/helper/button.html.twig' as button %}
+
+{% set definition = hookable_metadata.context.resources.definition %}
+
+{% set criteria = app.request.query.all('criteria') %}
+{% set is_recursive = criteria['search']['value']|default('') != '' %}
+
+{% for directory in hookable_metadata.context.directories %}
+    {% set path = path('joli_media_sylius_admin_explore', { key: directory }) %}
+
+    <tr
+        data-slot="table-row"
+        class="item border-b transition-colors hover:bg-muted/50 max-md:flex max-md:flex-wrap max-md:items-center max-md:p-3"
+        data-directory="{{ directory }}"
+        data-delete-directory-path="{{ path('joli_media_sylius_admin_delete_directory') }}"
+        {{ sylius_test_html_attribute('directory-row') }}
+    >
+        {% if definition.actionGroups.bulk is defined and definition.getEnabledActions('bulk')|length > 0 %}
+            <td data-slot="table-cell" class="w-10 max-md:hidden"></td>
+        {% endif %}
+        {% for field in definition.enabledFields|sylius_sort_by('position') %}
+            <td data-slot="table-cell" class="{{ ('p-2 align-middle whitespace-nowrap ' ~ field.options.vars.td_class|default('') ~ (field.name in ['image', 'path'] ? ' max-md:p-1' : ' max-md:hidden'))|tailwind_classes }}">
+                {% if field.name == 'image' %}
+                    {{ ux_icon('tabler:folder', { class: 'mx-auto size-5 text-muted-foreground' }) }}
+                {% elseif field.name == 'fileType' %}
+                    <twig:shadcn:Badge variant="secondary">{{ 'directory.label'|trans(domain: 'JoliMediaSyliusBundle') }}</twig:shadcn:Badge>
+                {% elseif field.name == 'path' %}
+                    <a class="font-medium hover:underline" href="{{ path }}">
+                        <span data-component="directory-name">{{ is_recursive ? directory : directory|joli_media_admin_basename }}</span>
+                    </a>
+                    <form data-component="directory-rename-row-form" action="{{ path('joli_media_sylius_admin_rename_directory') }}" method="POST" hidden>
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('media_rename_directory') }}">
+                        <input type="hidden" name="oldPath" value="{{ directory }}">
+                        <input type="hidden" name="newPath" value="">
+                        {{ name_field.render('directory-rename', 'action.rename'|trans(domain: 'JoliMediaSyliusBundle'), { value: directory|joli_media_admin_basename, 'aria-label': directory }) }}
+                    </form>
+                {% endif %}
+            </td>
+        {% endfor %}
+        {% if definition.actionGroups.item is defined and definition.getEnabledActions('item')|length > 0 %}
+            <td data-slot="table-cell" class="p-2 align-middle whitespace-nowrap max-md:ms-auto max-md:p-0">
+                <div class="flex items-center justify-end gap-0.5">
+                    {{ button.default({
+                        url: path,
+                        size: 'small',
+                        variant: 'ghost',
+                        icon: 'tabler:eye',
+                        icon_only: true,
+                        text: 'sylius.ui.show'|trans,
+                    }) }}
+                    {{ button.default({
+                        size: 'small',
+                        variant: 'ghost',
+                        icon: 'tabler:pencil',
+                        icon_only: true,
+                        text: 'action.rename'|trans(domain: 'JoliMediaSyliusBundle'),
+                        attr: { 'data-component': 'directory-rename-row' },
+                    }) }}
+                    {{ delete_modal.render({
+                        id: directory,
+                        modal_id: 'delete-directory-modal-' ~ loop.index,
+                        path: path('joli_media_sylius_admin_delete_directory', { key: directory }),
+                    }) }}
+                </div>
+            </td>
+        {% endif %}
+    </tr>
+{% endfor %}

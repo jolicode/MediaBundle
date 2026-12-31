@@ -63,6 +63,7 @@ Encore
     .disableSingleRuntimeChunk()
     .enableSourceMaps(!Encore.isProduction())
     .addEntry('joli-media-sylius-admin', './src/Bridge/Sylius/assets/js/joli-media-sylius-admin.js')
+    .addStyleEntry('joli-media-sylius-admin-shadcn', './src/Bridge/Sylius/assets/styles/shadcn.css')
 ;
 const syliusConfig = await Encore.getWebpackConfig();
 syliusConfig.name = 'syliusConfig';

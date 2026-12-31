@@ -1,0 +1,6 @@
+{# The scripts of the media library are set up when the page loads: have Turbo Drive load it entirely. #}
+{% if app.request.attributes.get('_route') starts with 'joli_media_sylius_admin_' %}
+    <meta name="turbo-visit-control" content="reload">
+{% endif %}
+<link rel="stylesheet" href="{{ asset('joli-media-sylius-admin.css', 'joli-media-sylius-admin') }}">
+<link rel="stylesheet" href="{{ asset('joli-media-sylius-admin-shadcn.css', 'joli-media-sylius-admin') }}">

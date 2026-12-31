@@ -1,0 +1,18 @@
+{% import '@SyliusShadcnAdminUi/shared/helper/button.html.twig' as button %}
+
+{% set media = hookable_metadata.context.media %}
+
+<span data-media-key="{{ media.path }}">
+    {{ button.default({
+        url: path('joli_media_sylius_admin_choose'),
+        icon: 'fa7-solid:folder-tree',
+        text: 'action.move_file'|trans(domain: 'JoliMediaSyliusBundle'),
+        attr: { 'data-folder': media.folderPath, 'data-component': 'media-move' },
+    }) }}
+</span>
+
+<form method="post" action="{{ path('joli_media_sylius_admin_move') }}" id="move-form" hidden>
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('media_move') }}">
+    <input type="hidden" name="from" value="{{ media.path }}">
+    <input type="hidden" name="to" id="move_to" value="">
+</form>

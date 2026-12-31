@@ -1,0 +1,5 @@
+{% macro render(media) %}
+    {% import '@JoliMediaSylius/admin/shared/helper/move_modal.html.twig' as move_modal %}
+
+    {{ move_modal.render(media.folderPath) }}
+{% endmacro %}

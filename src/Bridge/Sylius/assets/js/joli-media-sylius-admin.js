@@ -7,7 +7,8 @@ import '../styles/media-choice.css';
 import '../styles/media-preview.css';
 import '../styles/media-show.css';
 import './modal-portal';
-import configureMediaSelector from './components/mediaSelector';
+import { configureModals } from './modal';
+import configureMediaSelector, { listenToMediaSelectors } from './components/mediaSelector';
 import addUploader from '../../../assets/js/components/mediaUploader';
 import configureClipboard from '../../../assets/js/components/clipboard';
 import configurePlaceholders from '../../../assets/js/components/placeholder';
@@ -17,7 +18,9 @@ import configureMediaRename from './components/mediaRename';
 import configureTabsState from './components/tabsState';
 import configureFolderSelector from './components/folderSelector';
 
-document.addEventListener('DOMContentLoaded', () => {
+const start = () => {
+    configureModals();
+    listenToMediaSelectors();
     configureMediaSelector();
     configureTabsState();
     configureClipboard();
@@ -59,4 +62,15 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
-});
+};
+
+// Turbo Drive runs the script again on each visit, without a new DOMContentLoaded event
+if (!window.joliMediaSyliusAdminStarted) {
+    window.joliMediaSyliusAdminStarted = true;
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+    } else {
+        start();
+    }
+}

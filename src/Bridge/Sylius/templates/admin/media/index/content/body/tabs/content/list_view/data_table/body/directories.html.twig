@@ -1,3 +1,5 @@
+{% import '@JoliMediaSylius/admin/shared/helper/delete_modal.html.twig' as delete_modal %}
+
 {% set definition = hookable_metadata.context.resources.definition %}
 {% set directories = hookable_metadata.context.directories %}
 
@@ -46,10 +48,7 @@
                     <button type="button" class="btn btn-icon" data-component="directory-rename-row" data-bs-toggle="tooltip" title="{{ 'Rename'|trans }}">
                         {{ ux_icon('tabler:pencil') }}
                     </button>
-                    {#TODO find another way to detect the component#}
-                    {% set delete_modal = sylius_route_exists('sylius_admin_ui_dashboard') ? 'sylius_bootstrap_admin_ui:delete_modal' : 'sylius_admin:delete_modal' %}
-
-                    {{ component(delete_modal, {
+                    {{ delete_modal.render({
                         id: directory,
                         modal_id: 'delete-directory-modal-' ~ loop.index ,
                         path: path('joli_media_sylius_admin_delete_directory', {'key': directory})

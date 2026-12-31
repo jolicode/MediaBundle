@@ -15,6 +15,7 @@ use Sylius\AdminUi\Symfony\SyliusAdminUiBundle;
 use Sylius\BootstrapAdminUi\Symfony\SyliusBootstrapAdminUiBundle;
 use Sylius\Bundle\GridBundle\SyliusGridBundle;
 use Sylius\Bundle\ResourceBundle\SyliusResourceBundle;
+use Sylius\ShadcnAdminUi\Symfony\SyliusShadcnAdminUiBundle;
 use Sylius\TwigExtra\Symfony\SyliusTwigExtraBundle;
 use Sylius\TwigHooks\SyliusTwigHooksBundle;
 use Sylius\UiTranslations\Symfony\SyliusUiTranslationsBundle;
@@ -30,20 +31,26 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\UX\Icons\UXIconsBundle;
 use Symfony\UX\StimulusBundle\StimulusBundle;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
+use Symfonycasts\TailwindBundle\SymfonycastsTailwindBundle;
+use TalesFromADev\Twig\Extra\Tailwind\Bridge\Symfony\Bundle\TalesFromADevTwigExtraTailwindBundle;
 use Twig\Extra\TwigExtraBundle\TwigExtraBundle;
 
 final class Kernel extends SymfonyKernel
 {
     use MicroKernelTrait;
 
-    public function __construct()
+    /**
+     * The Sylius bridge is tested with SyliusBootstrapAdminUiBundle, or with SyliusShadcnAdminUiBundle
+     * in the "test_shadcn" environment, as both bundles cannot be registered together.
+     */
+    public function __construct(string $environment = 'test')
     {
-        parent::__construct('test', false);
+        parent::__construct($environment, false);
     }
 
     public function registerBundles(): iterable
     {
-        return [
+        $bundles = [
             new DoctrineBundle(),
             new DoctrineFixturesBundle(),
             new EasyAdminBundle(),
@@ -57,7 +64,6 @@ final class Kernel extends SymfonyKernel
             new SecurityBundle(),
             new BabDevPagerfantaBundle(),
             new SyliusAdminUiBundle(),
-            new SyliusBootstrapAdminUiBundle(),
             new SyliusGridBundle(),
             new SyliusResourceBundle(),
             new SyliusTwigHooksBundle(),
@@ -68,6 +74,20 @@ final class Kernel extends SymfonyKernel
             new TwigComponentBundle(),
             new TwigExtraBundle(),
             new UXIconsBundle(),
+        ];
+
+        if ('test_shadcn' === $this->environment) {
+            return [
+                ...$bundles,
+                new SyliusShadcnAdminUiBundle(),
+                new SymfonycastsTailwindBundle(),
+                new TalesFromADevTwigExtraTailwindBundle(),
+            ];
+        }
+
+        return [
+            ...$bundles,
+            new SyliusBootstrapAdminUiBundle(),
         ];
     }
 

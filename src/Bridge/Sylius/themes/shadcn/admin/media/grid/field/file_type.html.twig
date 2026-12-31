@@ -1,0 +1,8 @@
+{% set file_type_badge = {
+    audio: 'bg-orange-500/10 text-orange-700 dark:text-orange-400',
+    image: 'bg-green-500/10 text-green-700 dark:text-green-400',
+    pdf: 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-400',
+    video: 'bg-red-500/10 text-red-700 dark:text-red-400',
+} %}
+
+<twig:shadcn:Badge variant="secondary" class="{{ file_type_badge[data]|default('bg-blue-500/10 text-blue-700 dark:text-blue-400') }}">{{ data|title }}</twig:shadcn:Badge>

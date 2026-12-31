@@ -38,4 +38,11 @@ imports:
     - { resource: '@JoliMediaSyliusBundle/config/app.php' }
 ```
 
+If your admin uses `sylius/shadcn-admin-ui`, also let Tailwind CSS scan the templates of the bundle:
+
+```css
+/* assets/styles/admin.css */
+@source "../../vendor/jolicode/media-bundle/src/Bridge/Sylius/themes/shadcn";
+```
+
 The [Sylius bridge documentation](../../../doc/bridges/sylius.rst) explains how to configure the Sylius resources, the forms and the templates.

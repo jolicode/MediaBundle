@@ -1,0 +1,11 @@
+{% macro render(directoryPath) %}
+    {% import '@JoliMediaSylius/admin/shared/helper/move_modal.html.twig' as move_modal %}
+
+    {{ move_modal.render(directoryPath) }}
+
+    <form method="post" action="{{ path('joli_media_sylius_admin_move_directory') }}" id="move-form" hidden>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('media_move_directory') }}">
+        <input type="hidden" name="from" value="{{ directoryPath }}">
+        <input type="hidden" name="to" id="move_to" value="">
+    </form>
+{% endmacro %}

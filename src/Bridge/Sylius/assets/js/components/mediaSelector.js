@@ -1,3 +1,5 @@
+import { closeModal as hideModal, openModal } from '../modal';
+
 const MEDIA_CHOICE_SELECTOR = '[data-component="media-choice"]';
 const MODAL_BODY_SELECTOR = '[data-component="media-choice-modal-body"]';
 
@@ -198,10 +200,7 @@ const configureMediaChoiceContainer = (mediaChoiceContainer) => {
         const currentModal = document.getElementById(`modal-media-choice_${id}`);
         if (!currentModal) return;
         
-        const bsModal = bootstrap.Modal.getInstance(currentModal) || bootstrap.Modal.getOrCreateInstance(currentModal);
-        if (bsModal) {
-            bsModal.hide();
-        }
+        hideModal(currentModal);
     };
 
 const setFieldValue = (value, template = null) => {
@@ -270,7 +269,7 @@ const getParentControllers = (element) => {
             event.preventDefault();
             event.stopPropagation();
             setFieldValue(target.dataset.mediaUrl, target.dataset.mediaTemplate);
-            // Bootstrap ignores hide() when the modal is not shown
+            // ignored when the modal is not shown
             closeModal();
             return;
         }
@@ -336,8 +335,7 @@ const getParentControllers = (element) => {
             if (modalBody) modalBody.innerHTML = html;
             setupCreateFolder();
             setupSearch();
-            const bsModal = bootstrap.Modal.getOrCreateInstance(modalEl);
-            bsModal.show();
+            openModal(modalEl);
         });
 
         return false;
@@ -436,52 +434,17 @@ const getParentControllers = (element) => {
         });
     };
 
-    if (!modal.dataset.handlersAttached) {
+    if (!modal._handlersAttached) {
         deleteButton.addEventListener("click", handleDelete);
         editButton.addEventListener("click", handleEdit);
-        modal.dataset.handlersAttached = "true";
+        modal._handlersAttached = true;
     }
 
+    mediaChoiceContainer._handleEdit = handleEdit;
     mediaChoiceContainer._handleModalClick = handleModalClick;
     mediaChoiceContainer._handleModalSubmit = handleModalSubmit;
     mediaChoiceContainer.dataset.configured = true;
 };
-
-document.addEventListener("click", (event) => {
-    const editButton = event.target.closest('[data-component="media-choice-edit"]');
-    if (editButton) {
-        const container = getContainerForElement(editButton);
-        if (container && container.dataset.configured !== "true") {
-            configureMediaChoiceContainer(container);
-        }
-    }
-    
-    const modal = event.target.closest('[id^="modal-media-choice_"]');
-    if (modal) {
-        const match = modal.id.match(/modal-media-choice_(.+)/);
-        if (match) {
-            const id = match[1];
-            const container = document.querySelector(`${MEDIA_CHOICE_SELECTOR}[data-media-id="${id}"]`);
-            if (container && container.dataset.configured === "true" && container._handleModalClick) {
-                container._handleModalClick(event);
-            }
-        }
-    }
-});
-
-document.addEventListener("submit", (event) => {
-    const modal = event.target.closest('[id^="modal-media-choice_"]');
-    if (modal) {
-        const match = modal.id.match(/modal-media-choice_(.+)/);
-        if (match) {
-            const id = match[1];
-            const container = document.querySelector(`${MEDIA_CHOICE_SELECTOR}[data-media-id="${id}"]`);
-            if (container && container.dataset.configured === "true" && container._handleModalSubmit) {
-                container._handleModalSubmit(event);
-            }
-        }
-    }
-});
 
 const configureMediaSelector = () => {
     const seenIds = new Set();
@@ -500,22 +463,80 @@ const configureMediaSelector = () => {
     });
 };
 
-document.addEventListener("DOMContentLoaded", configureMediaSelector);
-document.addEventListener("turbo:frame-load", configureMediaSelector);
-document.addEventListener("turbo:stream-render", configureMediaSelector);
-document.addEventListener("turbo:streams:append", configureMediaSelector);
-document.addEventListener("turbo:streams:prepend", configureMediaSelector);
-document.addEventListener("turbo:before-stream-render", configureMediaSelector);
-document.addEventListener("ux:autocomplete:initialize", configureMediaSelector);
+/**
+ * Turbo Drive caches a copy of the page without its listeners: the fields have to be configured
+ * again when it is restored.
+ */
+const resetMediaSelector = () => {
+    document.querySelectorAll('[id^="modal-media-choice_"]').forEach((modal) => {
+        if (modal.open) {
+            hideModal(modal);
+        }
+    });
 
-let debounceTimer = null;
-
-const debouncedConfigure = () => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(configureMediaSelector, 50);
+    document.querySelectorAll(MEDIA_CHOICE_SELECTOR).forEach((container) => {
+        delete container.dataset.configured;
+    });
 };
 
-const observer = new MutationObserver(debouncedConfigure);
-observer.observe(document.body, { childList: true, subtree: true });
+export const listenToMediaSelectors = () => {
+    document.addEventListener("click", (event) => {
+        const editButton = event.target.closest('[data-component="media-choice-edit"]');
+        if (editButton) {
+            const container = getContainerForElement(editButton);
+            if (container && container.dataset.configured !== "true") {
+                configureMediaChoiceContainer(container);
+                // the button got its own listener too late for this click
+                container._handleEdit?.(event);
+            }
+        }
+
+        const modal = event.target.closest('[id^="modal-media-choice_"]');
+        if (modal) {
+            const match = modal.id.match(/modal-media-choice_(.+)/);
+            if (match) {
+                const id = match[1];
+                const container = document.querySelector(`${MEDIA_CHOICE_SELECTOR}[data-media-id="${id}"]`);
+                if (container && container.dataset.configured === "true" && container._handleModalClick) {
+                    container._handleModalClick(event);
+                }
+            }
+        }
+    });
+
+    document.addEventListener("submit", (event) => {
+        const modal = event.target.closest('[id^="modal-media-choice_"]');
+        if (modal) {
+            const match = modal.id.match(/modal-media-choice_(.+)/);
+            if (match) {
+                const id = match[1];
+                const container = document.querySelector(`${MEDIA_CHOICE_SELECTOR}[data-media-id="${id}"]`);
+                if (container && container.dataset.configured === "true" && container._handleModalSubmit) {
+                    container._handleModalSubmit(event);
+                }
+            }
+        }
+    });
+
+    document.addEventListener("turbo:load", configureMediaSelector);
+    document.addEventListener("turbo:before-cache", resetMediaSelector);
+    document.addEventListener("turbo:frame-load", configureMediaSelector);
+    document.addEventListener("turbo:stream-render", configureMediaSelector);
+    document.addEventListener("turbo:streams:append", configureMediaSelector);
+    document.addEventListener("turbo:streams:prepend", configureMediaSelector);
+    document.addEventListener("turbo:before-stream-render", configureMediaSelector);
+    document.addEventListener("ux:autocomplete:initialize", configureMediaSelector);
+
+    let debounceTimer = null;
+
+    const debouncedConfigure = () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(configureMediaSelector, 50);
+    };
+
+    // Turbo Drive replaces the <body>
+    const observer = new MutationObserver(debouncedConfigure);
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+};
 
 export default configureMediaSelector;

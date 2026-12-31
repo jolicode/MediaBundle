@@ -1,0 +1,16 @@
+{% import '@JoliMediaSylius/admin/shared/helper/copy_button.html.twig' as copy_button %}
+
+{% set config = hookable_metadata.context.config %}
+{% set media = hookable_metadata.context.media %}
+
+{% if config.isVisible('show_markdown_code') %}
+    <div class="data-row">
+        <dt>Markdown</dt>
+        <dd class="jm-box">
+            <pre><code id="media-markdown-code" class="long-text-break">
+                {{- include('@JoliMediaSylius/_as_markdown.html.twig')|escape -}}
+            </code></pre>
+            {{ copy_button.render('#media-markdown-code') }}
+        </dd>
+    </div>
+{% endif %}

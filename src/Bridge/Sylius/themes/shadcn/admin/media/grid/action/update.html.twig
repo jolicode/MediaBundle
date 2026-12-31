@@ -1,0 +1,10 @@
+{% import '@SyliusShadcnAdminUi/shared/helper/button.html.twig' as button %}
+
+{{ button.default({
+    size: 'small',
+    variant: 'ghost',
+    icon: 'tabler:pencil',
+    icon_only: true,
+    text: action.label|default('sylius.ui.edit')|trans,
+    attr: { 'data-component': 'media-rename-toggle' },
+}) }}

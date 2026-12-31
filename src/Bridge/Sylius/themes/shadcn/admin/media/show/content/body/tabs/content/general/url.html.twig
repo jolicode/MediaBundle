@@ -1,0 +1,11 @@
+{% import '@JoliMediaSylius/admin/shared/helper/copy_button.html.twig' as copy_button %}
+
+{% set media = hookable_metadata.context.media %}
+
+<div class="data-row">
+    <dt>{{ 'media.url.label_long'|trans(domain: 'JoliMediaSyliusBundle') }}</dt>
+    <dd class="jm-box">
+        <a href="{{ media.url }}" id="media-url" class="flex-1 self-center hover:underline"><code class="long-text-break" {{ sylius_test_html_attribute('media-url') }}>{{ media.url }}</code></a>
+        {{ copy_button.render('#media-url') }}
+    </dd>
+</div>

@@ -1,0 +1,7 @@
+{% import '@SyliusShadcnAdminUi/shared/helper/button.html.twig' as button %}
+
+{{ button.default({
+    icon: 'tabler:pencil',
+    text: 'action.rename'|trans(domain: 'JoliMediaSyliusBundle'),
+    attr: { 'data-component': 'media-rename-toggle' },
+}) }}

@@ -1,0 +1,5 @@
+{% macro render(props) %}
+    {% set delete_modal = sylius_route_exists('sylius_admin_ui_dashboard') ? 'sylius_bootstrap_admin_ui:delete_modal' : 'sylius_admin:delete_modal' %}
+
+    {{ component(delete_modal, props) }}
+{% endmacro %}

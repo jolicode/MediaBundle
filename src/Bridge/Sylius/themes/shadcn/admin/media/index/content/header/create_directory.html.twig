@@ -1,0 +1,9 @@
+{% import '@JoliMediaSylius/admin/shared/helper/name_field.html.twig' as name_field %}
+
+{% set message = 'directory.name'|trans(domain: 'JoliMediaSyliusBundle') %}
+
+<form data-component="directory-create-form" action="{{ path('joli_media_sylius_admin_create_directory') }}" method="POST">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('media_create_directory') }}">
+    <input type="hidden" name="parentPath" data-component="directory-create-parent-path" value="{{ app.request.attributes.get('key', '') }}">
+    {{ name_field.render('directory-create', 'sylius.ui.create'|trans(domain: 'messages'), { name: 'name', placeholder: message, 'aria-label': message }) }}
+</form>

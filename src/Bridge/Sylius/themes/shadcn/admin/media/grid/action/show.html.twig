@@ -1,0 +1,13 @@
+{% import '@SyliusShadcnAdminUi/shared/helper/button.html.twig' as button %}
+
+{% set message = action.label|default('sylius.ui.show')|trans %}
+
+{{ button.default({
+    url: path('joli_media_sylius_admin_show', { key: data.path }),
+    size: 'small',
+    variant: 'ghost',
+    icon: action.icon|default('tabler:eye'),
+    icon_only: true,
+    text: message,
+    attr: sylius_test_form_attribute('show-action', message).attr|default({ }),
+}) }}

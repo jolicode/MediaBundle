@@ -1,3 +1,5 @@
+import { openModal } from '../modal';
+
 let folderChoiceButtonRef = null;
 
 const openFolderChoiceModal = (folderChoiceButton) => {
@@ -223,8 +225,7 @@ const openFolderChoiceModal = (folderChoiceButton) => {
     updateBreadcrumb(currentFolderPath);
     fetchFolder(fetchUrl).then(configureModal);
 
-    const modalInstance = new bootstrap.Modal(modal);
-    modalInstance.show();
+    openModal(modal);
 };
 
 const configureFolderSelector = () => {
